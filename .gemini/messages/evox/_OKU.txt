@@ -1,0 +1,38 @@
+================================================================================
+EVOX PROJE HAFIZASI VE MİMARİ ÖZETİ (_OKU.txt)
+================================================================================
+
+1. KURUMSAL KİMLİK VE HUKUKİ YAPI (SOURCE OF TRUTH)
+- Ticaret Unvanı   : EVOX KIYMETLİ MADENLER TİCARET LİMİTED ŞİRKETİ
+- Şirket Türü      : Tek Ortaklı Limited Şirket (6102 s. TTK) · Belirsiz süreli
+- Tek Ortak/Müdür  : Semih Sonbahar (%100 pay sahibi, süresiz müdür, münferit imza ile temsil ve ilzam)
+- Esas Sermaye     : 5.000.000,00 TL (25,00 TL itibari değerde 200.000 adet pay, %100 nakdî, 24 ay ödeme süresi)
+- Şirket Merkezi   : Efeler Mahallesi, Menderes Caddesi No: 231/B, Buca / İZMİR
+- Oda ve Yetki     : İzmir Ticaret Odası (İZTO — esnaf odası kaydı yapılmaz) · İzmir Ticaret İl Müdürlüğü (KTBS Yetki Belgesi — 2026 Buca harcı 60.000 TL)
+- Ana NACE Kodu    : 47.77.01 (Perakende kuyumculuk)
+- Çıkarılan NACE   : 47.12.01 (Uzmanlaşmamış internet perakende ticareti çıkarılmıştır — web sitesi e-ticaret satışı değildir)
+- Ek/Koşullu NACE  : 46.82.03 (Toptan işlenmemiş altın — Bakanlık yazılı yetkisi olmadan başlanmaz), 46.48.01 (Toptan mamul takı), 47.77.03 (Perakende saat), 47.77.02 (Perakende gümüş), 62.10.00 & 70.20.01 (Yazılım/danışmanlık — Madde 4.7 uyarınca yalnız ayrı kayıtlı işyerinde)
+
+2. İZOLASYON VE İŞ MODELİ AYRIMI (KRİTİK)
+- Belgin İle Sıfır Bağlantı: EVOX bağımsız bir tüzel kişilik ve bağımsız bir projedir. Belgin Kuyumculuk veya belginkuyumculuk.com ile hiçbir hukuki, ticari, teknik, ortaklık veya veritabanı bağlantısı YOKTUR.
+- Web Sitesi Satışı Değildir: Açık e-ticaret web sitesi, ürün vitrini, alışveriş sepeti veya pazaryeri satışı DEĞİLDİR.
+- Satış Kanalları:
+  (1) PHYSICAL_STORE: Buca / İzmir fiziki mağaza perakende satışı ve elden teslim.
+  (2) ORDER_BASED_PHYSICAL_SALE (Ana Sözleşme Madde 4.3.4): Siparişe dayalı fiziki kıymetli maden satışı, sipariş anında fiyat sabitleme, şirket ticari banka hesabına Banka Havalesi/EFT/FAST tahsilatı, gerektiğinde yetkili üretici/toptancıdan şirket kendi nam ve hesabına tedarik (alış faturası şirket adına), müşteriye satış faturası düzenlenmesi ve kararlaştırılan sürede fiziki teslim.
+- Ödeme Kanalı: YALNIZCA Banka Havalesi / EFT / FAST (Kredi kartı, Sanal POS, Fiziki POS, VIP Link, 3D Secure ve nakit gişe tahsilatı kesinlikle yoktur).
+
+3. TEKNİK YIĞIN VE DİZİN YAPISI
+- Konum            : /Users/macair1/projects/EVOX
+- Git Repo         : https://github.com/sagiarvil/evox.git (main)
+- İstemci          : index.html (Sıfır dış bağımlılıklı, sıkı CSP 'default-src none', AES-256-GCM yerel şifreli kasa veya sunucu modu, yerleşik PDF-1.7 + Inter CIDFont + SVG A4 motoru, İZKO gram fiyat karşılaştırma/yapıştırma modülü)
+- Sunucu           : server/evox-api.js (Saf Node.js HTTP API, 127.0.0.1:8785, append-only vps-data/ kasası, audit_chain.jsonl SHA-256 zinciri, Bitcoin OpenTimestamps .ots damgalama)
+- Hukuki Standart  : docs/EVOX_KURUMSAL_YAPI_VE_SOZLESME.md & docs/EVOX_LEGAL_SHIELD_V4_STANDARDI.md (100/100 ağırlıklı kabul matrisi, 4 Paket, BELGE-01..13, TALİMAT, EK-01, EK-02)
+
+================================================================================
+SON OTURUMLAR / DEĞİŞİKLİK GÜNLÜĞÜ
+================================================================================
+- 2026-12-20: EVOX projesi tam kurumsal yönetişim, ajan zekası ve Legal Shield V4.0 dokümantasyon standardına yükseltildi:
+  (1) 20.12.2026 tarihli 6 sayfalık Kuruluş Taslağı (5.000.000,00 TL esas sermaye, 200.000 pay x 25 TL, Semih Sonbahar %100 tek ortak & münferit müdür, Efeler Mah. Menderes Cad. No:231/B Buca/İzmir, Madde 1-14, Madde 4.3.4 sipariş/fiyat sabitleme/tedarik modeli, İZTO NACE 47.77.01 planı, 47.12.01 çıkarımı ve KTBS 60.000 TL yetki belgesi süreci) docs/EVOX_KURUMSAL_YAPI_VE_SOZLESME.md ve server/compliance-config.js içine birebir işlendi.
+  (2) Belgin ile sıfır bağlantı ve "web sitesi e-ticaret satışı değildir" ayrımı AGENTS.md, GEMINI.md, DESIGN.md, YAPMA.txt, docs/EVOX_LEGAL_SHIELD_V4_STANDARDI.md, server/compliance-config.js, server/legal-engine-v3.json, server/legal-engine-v4.json, server/canonical-documents.js ve index.html delil metinlerine işlendi (eski EVOX-6-BLG-COMPAT etiketi geriye dönük mühür doğrulaması korunarak EVOX-V4-CANONICAL yapıldı).
+  (3) 33 uzman ajan (.agents/agents/), 52 beceri (.agents/skills/), 5 çalışma kuralı (.agents/rules/) ve PreToolUse/PostToolUse sıfır-BOM güvenlik kancaları (.agents/hooks.json) kuruldu; tüm kalite kapıları ve birim testleri doğrulandı.
+- 2026-12-20 (Sıfır PENDING Temizliği & Kalıcı Kural Kilidi): Arayüz (index.html işlem ayrıntı hapları, form KDV seçenekleri, örnek kayıtlar ve 14 sayfalık A4 PDF/SVG makeDossier motoru) ile tüm sunucu modülleri (canonical-documents.js, shared-core.js, bank-transfer-engine.js, integrations.js, evox-api.js, evidence-store.js, ots-cron.js, legal-engine-v3/v4.json) içindeki tüm "PENDING" / "PAYMENT_PENDING" / "ETTN PENDING" / "KDV PENDING" / "NOT_CHECKED" ibareleri %100 temizlenerek kurumsal Türkçe durum ifadelerine ("VUK m.231/5 yasal fatura süresinde", "Panel işlem kaydı", "Sunucu zaman damgası kuyruğuna alındı", "Ayrı ERP üzerinden takip edilmektedir" vb.) dönüştürüldü; evox-evidence.test.js içine otomatik sıfır-PENDING regresyon testi ve AGENTS.md / GEMINI.md / YAPMA.txt içine kalıcı yasak kuralı eklendi (0 PENDING, 10/10 test PASS).

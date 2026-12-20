@@ -4,29 +4,33 @@
     "effective_date": "2026-11-14",
     "standard_name": "EVOX LEGAL SHIELD V4.0 — Uygulama ve Kabul Standardı",
     "entity": "EVOX KIYMETLİ MADENLER TİCARET LİMİTED ŞİRKETİ",
+    "corporate_capital_try": 5000000,
     "payment_channels_allowed": ["BANK_TRANSFER", "EFT", "FAST"],
     "card_pos_enabled": false,
+    "is_website_ecommerce": false,
+    "affiliated_with_belgin": false,
+    "excluded_nace_codes": ["47.12.01"],
+    "article_4_3_4_price_lock_and_matching": true,
     "max_acceptance_score": 100,
     "sales_channels": [
-      "ONLINE_DISTANCE",
       "PHYSICAL_STORE",
-      "REMOTE_ORDER_STORE_PICKUP",
-      "MARKETPLACE"
+      "ORDER_BASED_PHYSICAL_SALE",
+      "REMOTE_ORDER_STORE_PICKUP"
     ],
     "verification_states": [
       "VERIFIED",
-      "PENDING",
+      "IN_PROGRESS",
       "MISMATCH",
       "NOT_AVAILABLE",
-      "NOT_CHECKED",
+      "REVIEW",
       "NOT_APPLICABLE"
     ],
     "scoring_rules": {
       "verified_only": true,
-      "pending_score": 0,
+      "in_progress_score": 0,
       "mismatch_score": 0,
       "not_available_score": 0,
-      "not_checked_score": 0,
+      "review_score": 0,
       "not_applicable_requires_audit_justification": true,
       "prohibit_live_score_without_test_proof": true
     },
@@ -46,7 +50,7 @@
       "file_closure_lock": {
         "required_controls_all": true,
         "required_score": 100,
-        "allow_open_while_pending_settlement_or_timestamp": true,
+        "allow_open_while_awaiting_settlement_or_timestamp": true,
         "prohibit_extending_statutory_consumer_rights": true
       }
     },
@@ -90,13 +94,13 @@
         "code": "A01",
         "weight": 8,
         "group": "PRE_SALE",
-        "title": "Ön Bilgilendirme ve Kalıcı Saklayıcı"
+        "title": "Sipariş Öncesi Fiyat Sabitleme, Ön Bilgilendirme ve Kalıcı Saklayıcı (Madde 4.3.4)"
       },
       "A02": {
         "code": "A02",
         "weight": 4,
         "group": "PRE_SALE",
-        "title": "Mesafeli Sözleşme ve Tüketici Hakları (TKHK m.15/1-a + ayıplı mal saklı)"
+        "title": "Mağaza / Siparişe Dayalı Fiziki Satış Özeti ve Tüketici Hakları (TKHK m.15/1-a + ayıplı mal saklı)"
       },
       "P01": {
         "code": "P01",
@@ -138,7 +142,7 @@
         "code": "D01",
         "weight": 5,
         "group": "DATA_SECURITY",
-        "title": "Kriptografik SHA-256 Hash ve Bağımsız Zaman Kanıtı (OTS PENDING)"
+        "title": "Kriptografik SHA-256 Hash ve Bağımsız Zaman Kanıtı (Bitcoin OpenTimestamps)"
       }
     }
   }

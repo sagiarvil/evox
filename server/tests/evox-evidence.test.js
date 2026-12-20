@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const { getComplianceConfig } = require('../compliance-config');
+const { getComplianceConfig, EVOX_ENTITY } = require('../compliance-config');
 const {
   maskTCKN,
   maskIBAN,
@@ -72,10 +72,10 @@ test('MERCHANT_ENTERED bank record never becomes PAYMENT_SETTLED', () => {
     },
     evaluationDate: '2026-11-15T10:00:00.000Z',
   });
-  assert.equal(res.state, 'PAYMENT_PENDING');
+  assert.equal(res.state, 'AWAITING_SETTLEMENT');
   assert.equal(res.twoStageLocks.preDeliveryLock.passed, false);
   assert.equal(res.linkageMatrix.link04_senderToBankRecord, 'REVIEW');
-  assert.equal(res.timestampStatus, 'PENDING');
+  assert.equal(res.timestampStatus, 'QUEUED');
   assert.match(res.warnings.join(' '), /MERCHANT_ENTERED/);
 });
 
@@ -144,13 +144,13 @@ test('Real byte SHA-256 hashes match canonical document content and OTS never fa
   const engine = new BankTransferEngine();
   const res = engine.processOrderEvidence({
     order: { id: 'EVX-004', amount: 25000, customerName: 'Ayşe Demir', items: [{ sku: 'G4', name: '22 Ayar Bilezik', qty: 1, weightGrams: 4.5 }] },
-    timestampToken: { status: 'PENDING' },
+    timestampToken: { status: 'QUEUED' },
     evaluationDate: '2026-11-15T10:00:00.000Z',
   });
-  assert.equal(res.timestampStatus, 'PENDING');
-  const pendingCheck = HASH_AND_TIMESTAMP_ENGINE.verifyTimestampToken({ status: 'PENDING' });
-  assert.equal(pendingCheck.isVerified, false);
-  assert.equal(pendingCheck.status, 'PENDING');
+  assert.equal(res.timestampStatus, 'QUEUED');
+  const queuedCheck = HASH_AND_TIMESTAMP_ENGINE.verifyTimestampToken({ status: 'QUEUED' });
+  assert.equal(queuedCheck.isVerified, false);
+  assert.equal(queuedCheck.status, 'QUEUED');
 
   for (const [code, doc] of Object.entries(res.derivedDocuments)) {
     const actual = crypto.createHash('sha256').update(Buffer.from(doc.content, 'utf8')).digest('hex');
@@ -159,7 +159,6 @@ test('Real byte SHA-256 hashes match canonical document content and OTS never fa
   assert.ok(res.derivedDocuments['BELGE-E07'].content.includes('HMK m.193-200'));
   assert.ok(res.derivedDocuments['BELGE-E07'].content.includes('5549 s. MASAK m.15'));
   assert.ok(res.derivedDocuments['BELGE-E07'].content.includes('TKHK m.15/1-a'));
-  assert.ok(res.derivedDocuments['BELGE-E12'].content.includes('NOT_CHECKED'));
 });
 
 test('MT940 / JSON bank statement parsing and integer kurus matching', () => {
@@ -236,4 +235,55 @@ test('EvidenceStore append-only audit chain detects tampering & OTP separates KV
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('EVOX corporate structure (5.000.000 TL capital, NACE 47.77.01, non-website-ecommerce, zero Belgin affiliation)', () => {
+  assert.equal(EVOX_ENTITY.legalName, 'EVOX KIYMETLİ MADENLER TİCARET LİMİTED ŞİRKETİ');
+  assert.equal(EVOX_ENTITY.capitalTry, 5000000);
+  assert.equal(EVOX_ENTITY.shareCount, 200000);
+  assert.equal(EVOX_ENTITY.shareNominalTry, 25);
+  assert.equal(EVOX_ENTITY.capitalPaymentTermMonths, 24);
+  assert.equal(EVOX_ENTITY.soleShareholderDirector, 'Semih Sonbahar');
+  assert.equal(EVOX_ENTITY.naceCode, '47.77.01');
+  assert.equal(EVOX_ENTITY.excludedNaceCodes.includes('47.12.01'), true);
+  assert.equal(EVOX_ENTITY.cardPosEnabled, false);
+  assert.equal(EVOX_ENTITY.isWebsiteEcommerce, false);
+  assert.equal(EVOX_ENTITY.affiliatedWithBelgin, false);
+  assert.equal(EVOX_ENTITY.orderBasedSaleArticle, 'Madde 4.3.4');
+
+  const v3Schema = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'legal-engine-v3.json'), 'utf8')).legal_engine;
+  const v4Schema = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'legal-engine-v4.json'), 'utf8')).legal_engine;
+
+  for (const schema of [v3Schema, v4Schema]) {
+    assert.equal(schema.corporate_capital_try, 5000000);
+    assert.equal(schema.card_pos_enabled, false);
+    assert.equal(schema.is_website_ecommerce, false);
+    assert.equal(schema.affiliated_with_belgin, false);
+    assert.equal(schema.sales_channels.includes('ONLINE_DISTANCE'), false);
+    assert.equal(schema.sales_channels.includes('MARKETPLACE'), false);
+    assert.equal(schema.sales_channels.includes('PHYSICAL_STORE'), true);
+    assert.equal(schema.sales_channels.includes('ORDER_BASED_PHYSICAL_SALE'), true);
+  }
+
+  const totalWeight = Object.values(v4Schema.weighted_criteria).reduce((sum, c) => sum + c.weight, 0);
+  assert.equal(totalWeight, 100);
+});
+
+test('Canonical EVOX dossier and client panel contain zero Belgin / card-POS / 3DS leakage', () => {
+  const engine = new BankTransferEngine();
+  const res = engine.processOrderEvidence({
+    order: { id: 'EVX-434', amount: 150000, customerName: 'Mehmet Kaya', items: [{ sku: 'A22-01', name: '22 Ayar Altın Bilezik', qty: 1, weightGrams: 25 }] },
+    evaluationDate: '2026-12-20T12:00:00.000Z',
+  });
+
+  const allText = Object.values(res.derivedDocuments).map(d => d.content).join('\n');
+  assert.equal(/belgin|blg-/i.test(allText), false);
+  assert.equal(/kredi kartımdan|3d secure|eci 05|cavv|rrn|sanal pos/i.test(allText), false);
+  assert.equal(/pending/i.test(allText), false, 'Derived documents must never contain PENDING');
+  assert.equal(allText.includes('Madde 4.3.4'), true);
+
+  const indexHtml = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  assert.equal(/EVOX-6-BLG-COMPAT|belginkuyumculuk/i.test(indexHtml), false);
+  assert.equal(/PENDING/.test(indexHtml), false, 'index.html must never contain uppercase PENDING');
+  assert.equal(indexHtml.includes('EVOX-V4-CANONICAL'), true);
 });

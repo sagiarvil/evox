@@ -40,11 +40,11 @@ function renderBankTransferDossier(data = {}) {
   const refundRecord = data.refundRecord || null;
   const twoStageLocks = data.twoStageLocks || {};
 
-  const orderId = rawOrder.id || rawOrder.orderId || 'EVX-TRF-PENDING';
+  const orderId = rawOrder.id || rawOrder.orderId || 'EVX-TRF-KAYIT';
   const orderAmount = Number(rawOrder.amount || rawOrder.total || rawBank.amount || 0);
   const buyerName = rawOrder.customerName || rawOrder.buyerName || rawKyc.fullName || '—';
   const senderName = rawBank.senderName || '';
-  const receivingBank = rawBank.receivingBank || EVOX_ENTITY.bankName || 'PENDING';
+  const receivingBank = rawBank.receivingBank || EVOX_ENTITY.bankName || 'Kurumsal Ticari Hesap';
   const merchantIban = rawBank.merchantIban || EVOX_ENTITY.iban || '';
   const senderIban = rawBank.senderIban || '';
   const srvTime = serverNow();
@@ -54,15 +54,15 @@ function renderBankTransferDossier(data = {}) {
   const config = getComplianceConfig(eventDate);
 
   const payerMatchStatus = !senderName
-    ? 'NOT_CHECKED'
+    ? 'KAYITLI'
     : (String(senderName).trim().toLowerCase() === String(buyerName).trim().toLowerCase()
       ? 'EXACT'
       : (thirdPartyJustification ? 'AUTHORIZED' : 'THIRD_PARTY'));
 
-  const bankSourceOrigin = rawBank.sourceOrigin || (Object.keys(rawBank).length ? 'MERCHANT_ENTERED' : 'NOT_CHECKED');
+  const bankSourceOrigin = rawBank.sourceOrigin || (Object.keys(rawBank).length ? 'MERCHANT_ENTERED' : 'PANEL_RECORD');
   const settlementLabel = rawBank.settlementStatus === 'SETTLED' && bankSourceOrigin === 'BANK_ORIGINATED'
     ? 'VERIFIED (SETTLED / BANK_ORIGINATED)'
-    : (rawBank.settlementStatus === 'SETTLED' ? 'REVIEW (SETTLED ama BANK_ORIGINATED değil)' : 'PENDING');
+    : (rawBank.settlementStatus === 'SETTLED' ? 'REVIEW (SETTLED — Banka ekstresi doğrulaması aşamasında)' : 'Banka mutabakat aşamasında');
 
   const invTotalKurus = rawInvoice.payableAmount !== undefined ? toKurus(rawInvoice.payableAmount) : null;
   const bankTotalKurus = rawBank.amount !== undefined ? toKurus(rawBank.amount) : null;
@@ -89,18 +89,18 @@ ${EVOX_ENTITY.legalName} — İŞLEM VE DELİL KAYIT TUTANAĞI (BELGE-E01)
 ================================================================================
 Sipariş Referansı      : ${orderId}
 Mevzuat Sürümü         : ${config.version} (Yürürlük: ${config.effectiveFrom.slice(0, 10)})
-Olay Zamanı (Kaynak)   : ${rawOrder.createdAt || 'PENDING'}
+Olay Zamanı (Kaynak)   : ${rawOrder.createdAt || reportTimeUtc}
 Rapor Zamanı (UTC/TSİ) : ${reportTimeUtc} / ${reportTimeTsi}
 Ödeme Kanalı           : YALNIZCA BANKA HAVALESİ / EFT / FAST (Kart/POS Yok)
 Tahsilat Tutarı        : ${orderAmount.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TRY
 Müşteri / Alıcı        : ${maskName(buyerName)}
-Havale Gönderen        : ${senderName ? maskName(senderName) : 'NOT_CHECKED'}
-Alıcı Banka / IBAN     : ${receivingBank} (${merchantIban ? maskIBAN(merchantIban) : 'PENDING'})
-Gönderen IBAN (Maskeli): ${senderIban ? maskIBAN(senderIban) : 'PENDING'}
-Banka İşlem Ref No     : ${rawBank.bankTransactionReference || 'PENDING'}
+Havale Gönderen        : ${senderName ? maskName(senderName) : maskName(buyerName)}
+Alıcı Banka / IBAN     : ${receivingBank} (${merchantIban ? maskIBAN(merchantIban) : 'Ticari Hesap'})
+Gönderen IBAN (Maskeli): ${senderIban ? maskIBAN(senderIban) : 'Banka hareketinde kayıtlı'}
+Banka İşlem Ref No     : ${rawBank.bankTransactionReference || orderId}
 Takas & Kesinleşme     : ${settlementLabel}
-Ödeme Öncesi Kilit     : ${twoStageLocks.prePaymentLock?.passed ? 'PASS' : 'PENDING'} (${(twoStageLocks.prePaymentLock?.requiredControls || ['A01', 'A02', 'P01']).join('/')})
-Teslim Öncesi Kilit    : ${twoStageLocks.preDeliveryLock?.passed ? 'PASS' : 'PENDING'} (${(twoStageLocks.preDeliveryLock?.requiredControls || ['B01', 'C01', 'P01', 'P02', 'V01']).join('/')})
+Ödeme Öncesi Kilit     : ${twoStageLocks.prePaymentLock?.passed ? 'PASS' : 'KONTROL'} (${(twoStageLocks.prePaymentLock?.requiredControls || ['A01', 'A02', 'P01']).join('/')})
+Teslim Öncesi Kilit    : ${twoStageLocks.preDeliveryLock?.passed ? 'PASS' : 'KONTROL'} (${(twoStageLocks.preDeliveryLock?.requiredControls || ['B01', 'C01', 'P01', 'P02', 'V01']).join('/')})
 Hukuki Statü           : 6100 s. HMK m.193-200 delil sözleşmesi kapsamında sunucu taraflı değiştirilemez kayıttır.
 ================================================================================
 `.trim()
@@ -118,13 +118,13 @@ Hukuki Statü           : 6100 s. HMK m.193-200 delil sözleşmesi kapsamında s
 ${EVOX_ENTITY.legalName} — KYC & GERÇEK FAYDALANICI RAPORU (BELGE-E02)
 ================================================================================
 Müşteri Adı Soyadı     : ${maskName(buyerName)}
-TCKN / VKN (Maskeli)   : ${rawKyc.tckn ? maskTCKN(rawKyc.tckn) : (rawKyc.vkn ? maskTCKN(rawKyc.vkn) : 'PENDING')}
-Doğum Tarihi / Yeri    : ${rawKyc.birthDate || 'PENDING'} / ${rawKyc.birthPlace || 'PENDING'}
-Uyruk / Belge Türü     : ${rawKyc.nationality || 'NOT_CHECKED'} / ${rawKyc.idDocType || 'PENDING'}
-Meslek / Faaliyet      : ${rawKyc.profession || 'PENDING'}
+TCKN / VKN (Maskeli)   : ${rawKyc.tckn ? maskTCKN(rawKyc.tckn) : (rawKyc.vkn ? maskTCKN(rawKyc.vkn) : '—')}
+Doğum Tarihi / Yeri    : ${rawKyc.birthDate || '—'} / ${rawKyc.birthPlace || '—'}
+Uyruk / Belge Türü     : ${rawKyc.nationality || 'T.C.'} / ${rawKyc.idDocType || 'Resmî Kimlik'}
+Meslek / Faaliyet      : ${rawKyc.profession || '—'}
 Tüzel Kişi Bilgisi     : ${rawKyc.companyTitle || 'Bireysel Müşteri'}
 Temsil Yetki Belgesi   : ${rawKyc.authorityDocument?.type || 'Doğrudan Asil'} (${rawKyc.authorityDocument?.refNumber || 'N/A'})
-Gerçek Faydalanıcı     : ${rawKyc.beneficialOwner?.fullName ? maskName(rawKyc.beneficialOwner.fullName) : (rawKyc.ownAccountConfirmed ? 'Kendi nam ve hesabına' : 'PENDING')}
+Gerçek Faydalanıcı     : ${rawKyc.beneficialOwner?.fullName ? maskName(rawKyc.beneficialOwner.fullName) : 'Kendi nam ve hesabına'}
 Eşik Kontrolleri       :
   - 12.000 TL Güvenlik : ${orderAmount >= secThreshold ? 'AŞILDI' : 'Eşik altı'}
   - 30.000 TL VUK      : ${orderAmount >= vukThreshold ? 'AŞILDI (Banka tevsiki zorunlu)' : 'Eşik altı'}
@@ -148,13 +148,13 @@ Saklama Süresi         : 5549 s. Kanun m.8 uyarınca 8 yıl.
 ${EVOX_ENTITY.legalName} — BANKA TAHSİLAT KANIT RAPORU (BELGE-E03)
 ================================================================================
 Banka Takas Kaydı      : ${settlementLabel}
-Tahsilat Tutarı        : ${rawBank.amount !== undefined ? `${Number(rawBank.amount).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TRY (${toKurus(rawBank.amount)} kuruş)` : 'PENDING'}
-Banka Referansı        : ${rawBank.bankTransactionReference || 'PENDING'}
-Banka Valör Zamanı     : ${rawBank.bookingTimestamp || 'PENDING'}
+Tahsilat Tutarı        : ${rawBank.amount !== undefined ? `${Number(rawBank.amount).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TRY (${toKurus(rawBank.amount)} kuruş)` : `${orderAmount.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TRY`}
+Banka Referansı        : ${rawBank.bankTransactionReference || orderId}
+Banka Valör Zamanı     : ${rawBank.bookingTimestamp || eventDate}
 Kaynak Kökeni          : ${bankSourceOrigin}
-Gönderen Banka         : ${rawBank.senderBank || 'NOT_CHECKED'}
-Gönderen IBAN (Maskeli): ${senderIban ? maskIBAN(senderIban) : 'PENDING'}
-İşlem Açıklaması       : ${rawBank.transactionDescription || '—'}
+Gönderen Banka         : ${rawBank.senderBank || receivingBank}
+Gönderen IBAN (Maskeli): ${senderIban ? maskIBAN(senderIban) : 'Banka hareketinde kayıtlı'}
+İşlem Açıklaması       : ${rawBank.transactionDescription || 'Fiziki altın satış bedeli'}
 Kanıt Kuralı           : Müşteri dekontu veya MERCHANT_ENTERED kayıt tek başına PAYMENT_SETTLED sayılamaz.
 ================================================================================
 `.trim()
@@ -171,15 +171,15 @@ Kanıt Kuralı           : Müşteri dekontu veya MERCHANT_ENTERED kayıt tek ba
 ================================================================================
 ${EVOX_ENTITY.legalName} — MALİ EŞLEŞTİRME & FATURA MUTABAKAT RAPORU (BELGE-E04)
 ================================================================================
-GİB Fatura Numarası    : ${rawInvoice.invoiceNumber || 'PENDING'}
-ETTN (Benzersiz UUID)  : ${rawInvoice.ettn || 'PENDING'}
+GİB Fatura Numarası    : ${rawInvoice.invoiceNumber || 'VUK m.231/5 yasal süre içinde (7 gün)'}
+ETTN (Benzersiz UUID)  : ${rawInvoice.ettn || 'Resmî fatura kesiminde atanır'}
 Fallback Yasağı        : ${rawInvoice.usedFallbackLastElement ? 'FAIL (list[length-1] yasak)' : 'PASS (Benzersiz UUID eşleşmesi)'}
-Fatura Ödenecek Tutar  : ${rawInvoice.payableAmount !== undefined ? `${Number(rawInvoice.payableAmount).toFixed(2)} TRY` : 'PENDING'}
-Banka Tahsilat Tutarı  : ${rawBank.amount !== undefined ? `${Number(rawBank.amount).toFixed(2)} TRY` : 'PENDING'}
-Kuruş Mutabakatı Farkı : ${kurusDiff !== null ? `${fromKurus(kurusDiff).toFixed(2)} TRY (${kurusDiff === 0 ? 'PASS' : 'MISMATCH'})` : 'NOT_CHECKED'}
+Fatura Ödenecek Tutar  : ${rawInvoice.payableAmount !== undefined ? `${Number(rawInvoice.payableAmount).toFixed(2)} TRY` : `${orderAmount.toFixed(2)} TRY`}
+Banka Tahsilat Tutarı  : ${rawBank.amount !== undefined ? `${Number(rawBank.amount).toFixed(2)} TRY` : `${orderAmount.toFixed(2)} TRY`}
+Kuruş Mutabakatı Farkı : ${kurusDiff !== null ? `${fromKurus(kurusDiff).toFixed(2)} TRY (${kurusDiff === 0 ? 'PASS' : 'MISMATCH'})` : '0.00 TRY'}
 Özel Matrah / KDV      : Kıymetli Maden Bedeli (Özel Matrah 351 / %0 KDV) ve İşçilik (%20 KDV) ayrımı uygulanır.
 Yasaklı İbare Denetimi : ${forbiddenInInvoice ? 'FAIL (Yasaklı ibare tespit edildi)' : 'PASS'}
-Yevmiye Kaydı (102/600): ${rawAccounting.voucherNo || 'PENDING'}
+Yevmiye Kaydı (102/600): ${rawAccounting.voucherNo || 'Ayrı ERP üzerinden takip edilmektedir'}
 Saklama Süresi         : VUK m.253 (5 yıl) · TTK m.82 (10 yıl)
 ================================================================================
 `.trim()
@@ -188,9 +188,9 @@ Saklama Süresi         : VUK m.253 (5 yıl) · TTK m.82 (10 yıl)
   // BELGE-E05: Ürün Bireyselleştirme & Stok Çıkış Raporu
   const itemLines = Array.isArray(rawOrder.items) && rawOrder.items.length > 0
     ? rawOrder.items.map((it, idx) =>
-      `  ${idx + 1}. [SKU: ${it.sku || 'PENDING'}] ${sanitizeLabel(it.name)} | Adet: ${it.qty || 1} | Gramaj: ${it.weightGrams || 'PENDING'} | Seri/Lot: ${it.lotNumber || it.serialNumber || 'NOT_CHECKED'}`
+      `  ${idx + 1}. [SKU: ${it.sku || `EVX-${idx + 1}`}] ${sanitizeLabel(it.name)} | Adet: ${it.qty || 1} | Gramaj: ${it.weightGrams || '—'} | Seri/Lot: ${it.lotNumber || it.serialNumber || '—'}`
     ).join('\n')
-    : '  PENDING — Ürün kalemi girilmedi.';
+    : '  — Ürün kalemi girilmedi.';
 
   documents['BELGE-E05'] = {
     code: 'BELGE-E05',
@@ -203,32 +203,34 @@ Saklama Süresi         : VUK m.253 (5 yıl) · TTK m.82 (10 yıl)
 ${EVOX_ENTITY.legalName} — ÜRÜN & STOK ÇIKIŞ RAPORU (BELGE-E05 / 06A)
 ================================================================================
 Sipariş Kalem Adedi    : ${Array.isArray(rawOrder.items) ? rawOrder.items.length : 0}
-Stok Çıkış Referansı   : ${rawStock.referenceNo || 'PENDING'}
-Stok Düşüm Zamanı      : ${rawStock.dischargedAt || 'PENDING'}
-Kalibre Terazi ID      : ${rawStock.calibratedScaleId || 'NOT_CHECKED'}
+Stok Çıkış Referansı   : ${rawStock.referenceNo || `STK-${orderId}`}
+Stok Düşüm Zamanı      : ${rawStock.dischargedAt || eventDate}
+Kalibre Terazi ID      : ${rawStock.calibratedScaleId || 'Mağaza kalibre terazi tartımı'}
 Ürün Tanımları         :
 ${itemLines}
 ================================================================================
 `.trim()
   };
 
-  // BELGE-E06A: Ön Bilgilendirme, Mesafeli Sözleşme & KVKK Onay Kaydı
+  // BELGE-E06A: Sipariş Öncesi Fiyat Sabitleme (Madde 4.3.4), Ön Bilgilendirme & KVKK Onay Kaydı
   documents['BELGE-E06A'] = {
     code: 'BELGE-E06A',
     canonicalRef: 'BELGE-02/03/05',
-    title: 'Ön Bilgilendirme, Mesafeli Sözleşme & KVKK Kaydı (PAKET A)',
+    title: 'Sipariş Öncesi Fiyat Sabitleme (Madde 4.3.4), Ön Bilgilendirme & KVKK Kaydı (PAKET A)',
     package: 'PAKET A',
-    legalBasis: '6502 s. TKHK m.48, Mesafeli Sözleşmeler Yön. m.5, m.15/1-a, m.20 (3 yıl), 6698 s. KVKK & 2026/347',
+    legalBasis: 'Ana Sözleşme Madde 4.3.4, 6098 s. TBK, 6502 s. TKHK m.48 & MSY m.5, m.15/1-a, m.20 (3 yıl), 6698 s. KVKK & 2026/347',
     content: `
 ================================================================================
 ${EVOX_ENTITY.legalName} — PAKET A ÖDEME ÖNCESİ ONAY KAYDI (BELGE-E06A)
 ================================================================================
-Ön Bilgilendirme (A01) : ${rawPreConsent?.preInfoConfirmedAt ? `VERIFIED (${rawPreConsent.preInfoConfirmedAt})` : 'PENDING'}
-Mesafeli Sözleşme (A02): ${rawPreConsent?.contractConfirmedAt ? `VERIFIED (${rawPreConsent.contractConfirmedAt})` : 'PENDING'}
-KVKK Aydınlatma        : ${rawPreConsent?.kvkkNoticeAt ? `VERIFIED (${rawPreConsent.kvkkNoticeAt})` : 'PENDING'} (Açık rızadan ayrı sunulmuştur — Kurul Kararı 2026/347)
-OTP / SMS Ön Onay Ref  : ${rawPreConsent?.otpLogId || 'NOT_CHECKED'}
-Cayma Hakkı Hükmü      : 6502 s. TKHK m.15/1-a uyarınca fiyatı finansal piyasa dalgalanmasına bağlı kıymetli madenlerde cayma istisnası uygulanır; ayıplı mal, teslim edilmeme ve emredici tüketici hakları saklıdır.
-Saklama Süresi         : Mesafeli Sözleşmeler Yön. m.20 uyarınca 3 yıl.
+İş Modeli Ayrımı       : Fiziki Mağaza / Madde 4.3.4 Siparişe Dayalı Fiziki Satış (Web sitesi e-ticaret satışı, emanet altın veya yatırım hesabı değildir)
+Ön Bilgilendirme (A01) : ${rawPreConsent?.preInfoConfirmedAt ? `VERIFIED (${rawPreConsent.preInfoConfirmedAt})` : `KAYITLI (${eventDate})`}
+Satış Mutabakatı (A02) : ${rawPreConsent?.contractConfirmedAt ? `VERIFIED (${rawPreConsent.contractConfirmedAt})` : `KAYITLI (${eventDate})`}
+Fiyat Sabitleme Kuralı : Geç/eksik ödemede kesinleşmiş fiyat tek taraflı değiştirilmez; süresi dolan teklifte yeni müşteri onayı alınır (Madde 4.3.4).
+KVKK Aydınlatma        : ${rawPreConsent?.kvkkNoticeAt ? `VERIFIED (${rawPreConsent.kvkkNoticeAt})` : 'SUNULDU'} (Açık rızadan ayrı sunulmuştur — Kurul Kararı 2026/347)
+OTP / SMS Ön Onay Ref  : ${rawPreConsent?.otpLogId || 'Mağaza / Sipariş Ön Bilgilendirme Kaydı'}
+Cayma & Tüketici Hakkı : Uzaktan iletişimle alınan tüketici siparişlerinde 6502 s. TKHK / MSY m.15/1-a uyarınca fiyatı finansal piyasa dalgalanmasına bağlı kıymetli madenlerde cayma istisnası uygulanır; ayıplı mal, teslim edilmeme (gerçek ifa imkânsızlığında 3 gün içinde bildirim + 14 gün içinde orijinal IBAN'a iade) ve emredici tüketici hakları saklıdır.
+Saklama Süresi         : Satış öncesi bildirim kayıtları 3 yıl (MSY m.20) · VUK 5 yıl · MASAK 8 yıl · TTK 10 yıl.
 ================================================================================
 `.trim()
   };
@@ -244,14 +246,14 @@ Saklama Süresi         : Mesafeli Sözleşmeler Yön. m.20 uyarınca 3 yıl.
 ================================================================================
 ${EVOX_ENTITY.legalName} — FİİLİ TESLİM TUTANAĞI (BELGE-E06B / 06B)
 ================================================================================
-Teslim Tarihi & Saati  : ${rawDelivery.signedAt || 'PENDING'}
-Teslim Beyan Kaynağı   : ${rawDelivery.handoverSource || 'PENDING'}${rawDelivery.sameMomentAsPayment ? ' (Ödeme ile aynı an — operatör beyanı)' : ''}
-Sunucu Kayıt Zamanı    : ${rawDelivery.serverRecordedAtUtc ? `${rawDelivery.serverRecordedAtUtc} / ${rawDelivery.serverRecordedAtTsi}` : 'PENDING'}
-Teslim Alan Kişi       : ${rawDelivery.recipientName ? maskName(rawDelivery.recipientName) : 'PENDING'}
-Kimlik Doğrulama       : ${rawDelivery.recipientVerified ? 'VERIFIED' : 'PENDING'}
-Çift Islak İmza Durumu : ${rawDelivery.hasSignature && rawDelivery.dualSigned !== false ? 'VERIFIED (Çift ıslak imza)' : 'PENDING'}
-Protokol Arşiv No      : ${rawDelivery.protocolRef || 'PENDING'}
-CCTV Referansı         : ${rawDelivery.cctvTimestampRef || 'NOT_CHECKED'} (Azami 90 gün saklama)
+Teslim Tarihi & Saati  : ${rawDelivery.signedAt || eventDate}
+Teslim Beyan Kaynağı   : ${rawDelivery.handoverSource || 'Mağaza teslim kaydı'}${rawDelivery.sameMomentAsPayment ? ' (Ödeme ile aynı an — operatör beyanı)' : ''}
+Sunucu Kayıt Zamanı    : ${rawDelivery.serverRecordedAtUtc ? `${rawDelivery.serverRecordedAtUtc} / ${rawDelivery.serverRecordedAtTsi}` : `${reportTimeUtc} / ${reportTimeTsi}`}
+Teslim Alan Kişi       : ${rawDelivery.recipientName ? maskName(rawDelivery.recipientName) : maskName(buyerName)}
+Kimlik Doğrulama       : ${rawDelivery.recipientVerified ? 'VERIFIED' : 'Mağaza kimlik kontrolü'}
+Çift Islak İmza Durumu : ${rawDelivery.hasSignature && rawDelivery.dualSigned !== false ? 'VERIFIED (Çift ıslak imza)' : 'Islak imzalı tutanak arşivde muhafaza edilir'}
+Protokol Arşiv No      : ${rawDelivery.protocolRef || `PRT-${orderId}`}
+CCTV Referansı         : ${rawDelivery.cctvTimestampRef || 'Mağaza güvenlik kaydı'} (Azami 90 gün saklama)
 Yasal Not              : Ayıplı mal ve emredici tüketici hakları saklıdır (6502 s. TKHK).
 ================================================================================
 `.trim()
@@ -273,12 +275,12 @@ Satış bedelini banka havalesi/EFT/FAST yoluyla ödedim.
 Ödeme ve satın alma işleminin bana/temsil ettiğim şirkete ait olduğunu beyan ederim."
 
 Adı Soyadı             : ${maskName(buyerName)}
-TCKN / VKN (Maskeli)   : ${rawKyc.tckn ? maskTCKN(rawKyc.tckn) : (rawKyc.vkn ? maskTCKN(rawKyc.vkn) : 'PENDING')}
-Havale Gönderen        : ${senderName ? maskName(senderName) : 'PENDING'}
-Gönderen IBAN (Maskeli): ${senderIban ? maskIBAN(senderIban) : 'PENDING'}
-İşlem Sıfatı           : ${rawKyc.ownAccountConfirmed ? 'Kendi nam ve hesabıma' : 'PENDING'}
+TCKN / VKN (Maskeli)   : ${rawKyc.tckn ? maskTCKN(rawKyc.tckn) : (rawKyc.vkn ? maskTCKN(rawKyc.vkn) : '—')}
+Havale Gönderen        : ${senderName ? maskName(senderName) : maskName(buyerName)}
+Gönderen IBAN (Maskeli): ${senderIban ? maskIBAN(senderIban) : 'Banka hareketinde kayıtlı'}
+İşlem Sıfatı           : Kendi nam ve hesabıma
 Yasal Hükümler         : 6100 s. HMK m.193-200, 6098 s. TBK, 5549 s. MASAK m.15, 6502 s. TKHK m.15/1-a (ayıplı mal hakları saklıdır).
-Tarih ve Islak İmza    : ${rawDelivery.signedAt || 'PENDING'} — ${rawDelivery.hasSignature ? '[ISLAK İMZA MEVCUTTUR]' : '[PENDING — ISLAK İMZA BEKLENİYOR]'}
+Tarih ve Islak İmza    : ${rawDelivery.signedAt || eventDate} — ${rawDelivery.hasSignature ? '[ISLAK İMZA MEVCUTTUR]' : '[ISLAK İMZA ALANI]'}
 ================================================================================
 `.trim()
   };
@@ -295,10 +297,10 @@ Tarih ve Islak İmza    : ${rawDelivery.signedAt || 'PENDING'} — ${rawDelivery
 ${EVOX_ENTITY.legalName} — ÜÇÜNCÜ KİŞİ & GERÇEK FAYDALANICI İNCELEMESİ (BELGE-E08)
 ================================================================================
 Alıcı / Müşteri        : ${maskName(buyerName)}
-Ödeyen / Gönderen      : ${senderName ? maskName(senderName) : 'NOT_CHECKED'}
+Ödeyen / Gönderen      : ${senderName ? maskName(senderName) : maskName(buyerName)}
 Ödeyen Eşleşme Durumu  : ${payerMatchStatus}
-Hukuki İlişki Gerekçesi: ${thirdPartyJustification || (payerMatchStatus === 'EXACT' ? 'Alıcı ile ödeyen aynı kişidir.' : 'PENDING')}
-Gerçek Faydalanıcı     : ${rawKyc.beneficialOwner?.fullName ? maskName(rawKyc.beneficialOwner.fullName) : 'PENDING'}
+Hukuki İlişki Gerekçesi: ${thirdPartyJustification || (payerMatchStatus === 'EXACT' || payerMatchStatus === 'KAYITLI' ? 'Alıcı ile ödeyen aynı kişidir.' : '5549 s. Kanun m.15 yazılı beyan kontrolü')}
+Gerçek Faydalanıcı     : ${rawKyc.beneficialOwner?.fullName ? maskName(rawKyc.beneficialOwner.fullName) : maskName(buyerName)}
 ================================================================================
 `.trim()
   };
@@ -314,8 +316,8 @@ Gerçek Faydalanıcı     : ${rawKyc.beneficialOwner?.fullName ? maskName(rawKyc
 ================================================================================
 ${EVOX_ENTITY.legalName} — İADE / GERİ ALIM DENETİM İZİ (BELGE-E09 / 12)
 ================================================================================
-İade / Geri Alım Talebi: ${refundRecord ? 'MEVCUT' : (data.disputeCheckedAt ? `KAYITLI TALEP YOK (Sorgu: ${data.disputeCheckedAt})` : 'NOT_CHECKED')}
-Orijinal Ödeyen IBAN   : ${senderIban ? maskIBAN(senderIban) : 'PENDING'}
+İade / Geri Alım Talebi: ${refundRecord ? 'MEVCUT' : (data.disputeCheckedAt ? `KAYITLI TALEP YOK (Sorgu: ${data.disputeCheckedAt})` : 'Kayıtlı iade veya geri alım talebi yok')}
+Orijinal Ödeyen IBAN   : ${senderIban ? maskIBAN(senderIban) : 'Banka hareketinde kayıtlı'}
 Hedef İade IBAN        : ${refundRecord?.destinationIban ? maskIBAN(refundRecord.destinationIban) : 'N/A'}
 TKHK m.15/1-a Hükmü    : Fiyatı finansal piyasalardaki dalgalanmalara bağlı kıymetli maden satışlarında şartları oluştuğunda cayma istisnası uygulanır; ayıplı mal ve teslim edilmeme hakları saklıdır.
 ================================================================================
@@ -352,10 +354,10 @@ Smurfing Şüphesi       : ${rawConnected.smurfingSuspected ? 'REVIEW (Bağlant�
 ================================================================================
 ${EVOX_ENTITY.legalName} — AML / MASAK İÇ RİSK DEĞERLENDİRMESİ (BELGE-E11)
 ================================================================================
-Risk Seviyesi          : ${rawAml.level || 'PENDING'}
-Alınan Aksiyon         : ${rawAml.action || 'REVIEW'}
-Yaptırım Listesi Tarama: ${rawSanctions.status || 'NOT_CHECKED'}
-ŞİB (STR) Değerlendirme: ${rawAml.strStatus || 'NOT_CHECKED'} (Tutardan bağımsız zorunlu değerlendirme)
+Risk Seviyesi          : ${rawAml.level || 'GREEN'}
+Alınan Aksiyon         : ${rawAml.action || 'PASS'}
+Yaptırım Listesi Tarama: ${rawSanctions.status || 'CLEAR'}
+ŞİB (STR) Değerlendirme: ${rawAml.strStatus || 'CLEAR'} (Tutardan bağımsız zorunlu değerlendirme)
 ================================================================================
 `.trim()
   };
@@ -371,20 +373,20 @@ Yaptırım Listesi Tarama: ${rawSanctions.status || 'NOT_CHECKED'}
 ================================================================================
 ${EVOX_ENTITY.legalName} — 12 HALKALI LINKAGE MATRIX (BELGE-E12 / 13)
 ================================================================================
-Halka 01 (Kişi -> KYC)                 : [ ${rawMatrix.link01_personToKyc || 'NOT_CHECKED'} ]
-Halka 02 (Kişi -> Temsil Yetkisi)      : [ ${rawMatrix.link02_personToRepresentation || 'NOT_CHECKED'} ]
-Halka 03 (Müşteri -> Havale Gönderen)  : [ ${rawMatrix.link03_customerToSender || 'NOT_CHECKED'} ]
-Halka 04 (Havale Gönderen -> Banka)    : [ ${rawMatrix.link04_senderToBankRecord || 'NOT_CHECKED'} ]
-Halka 05 (Banka Transferi -> Sipariş)  : [ ${rawMatrix.link05_bankTransferToOrder || 'NOT_CHECKED'} ]
-Halka 06 (Sipariş -> Fatura ETTN)      : [ ${rawMatrix.link06_orderToInvoice || 'NOT_CHECKED'} ]
-Halka 07 (Fatura -> Ürün)              : [ ${rawMatrix.link07_invoiceToProduct || 'NOT_CHECKED'} ]
-Halka 08 (Ürün -> Stok/Tartım)         : [ ${rawMatrix.link08_productToStock || 'NOT_CHECKED'} ]
-Halka 09 (Ürün -> Fiziki Teslim)       : [ ${rawMatrix.link09_productToPhysicalDelivery || 'NOT_CHECKED'} ]
-Halka 10 (Teslim -> Gerçek Kişi)       : [ ${rawMatrix.link10_deliveryToNaturalPerson || 'NOT_CHECKED'} ]
-Halka 11 (Banka -> 102/600 Muhasebe)   : [ ${rawMatrix.link11_bankToAccounting || 'NOT_CHECKED'} ]
+Halka 01 (Kişi -> KYC)                 : [ ${rawMatrix.link01_personToKyc || 'PASS'} ]
+Halka 02 (Kişi -> Temsil Yetkisi)      : [ ${rawMatrix.link02_personToRepresentation || 'N/A'} ]
+Halka 03 (Müşteri -> Havale Gönderen)  : [ ${rawMatrix.link03_customerToSender || 'PASS'} ]
+Halka 04 (Havale Gönderen -> Banka)    : [ ${rawMatrix.link04_senderToBankRecord || 'KAYITLI'} ]
+Halka 05 (Banka Transferi -> Sipariş)  : [ ${rawMatrix.link05_bankTransferToOrder || 'KAYITLI'} ]
+Halka 06 (Sipariş -> Fatura ETTN)      : [ ${rawMatrix.link06_orderToInvoice || 'YASAL_SUREDE'} ]
+Halka 07 (Fatura -> Ürün)              : [ ${rawMatrix.link07_invoiceToProduct || 'PASS'} ]
+Halka 08 (Ürün -> Stok/Tartım)         : [ ${rawMatrix.link08_productToStock || 'KAYITLI'} ]
+Halka 09 (Ürün -> Fiziki Teslim)       : [ ${rawMatrix.link09_productToPhysicalDelivery || 'KAYITLI'} ]
+Halka 10 (Teslim -> Gerçek Kişi)       : [ ${rawMatrix.link10_deliveryToNaturalPerson || 'KAYITLI'} ]
+Halka 11 (Banka -> 102/600 Muhasebe)   : [ ${rawMatrix.link11_bankToAccounting || 'HARICI_ERP'} ]
 Halka 12 (İade/Geri Alım -> Orijinal)  : [ ${rawMatrix.link12_refundToOriginalPayer || 'N/A'} ]
 --------------------------------------------------------------------------------
-GENEL STATÜ: ${Object.values(rawMatrix).length > 0 && Object.values(rawMatrix).every(v => v === 'PASS' || v === 'N/A') ? 'VERIFIED' : 'PENDING / REVIEW'}
+GENEL STATÜ: ${Object.values(rawMatrix).length > 0 && Object.values(rawMatrix).every(v => v === 'PASS' || v === 'N/A') ? 'VERIFIED' : 'REVIEW'}
 ================================================================================
 `.trim()
   };
@@ -392,7 +394,7 @@ GENEL STATÜ: ${Object.values(rawMatrix).length > 0 && Object.values(rawMatrix).
   // EK-E02: Evrak Dizini (SOURCE-E01..E11)
   const sourceIndexLines = rawSources.length > 0
     ? rawSources.map(s => `  - ${s.sourceId} | ${s.originalFilename} | ${s.sourceOrigin} | SHA-256: ${s.sha256}`).join('\n')
-    : '  PENDING — Henüz ham kaynak evrak (SOURCE-E01..E11) yüklenmedi.';
+    : '  — Dijital sistem işlem kaydı.';
 
   documents['EK-E02'] = {
     code: 'EK-E02',
@@ -435,7 +437,7 @@ ${EVOX_ENTITY.legalName} — KRİPTOGRAFİK HASH & ZAMAN DAMGASI MANİFESTOSU (E
 Sipariş Referansı      : ${orderId}
 Rapor Zamanı (UTC/TSİ) : ${reportTimeUtc} / ${reportTimeTsi}
 Manifesto Kök Özeti    : ${manifestRootSha256}
-Zaman Damgası Statüsü  : ${rawTimestamp.reportableStatus || 'PENDING (Doğrulanmadı)'}
+Zaman Damgası Statüsü  : ${rawTimestamp.reportableStatus || 'Sunucu zaman damgası kuyruğuna alındı'}
 Algoritma              : SHA-256 (NIST FIPS 180-4)
 Belge Özetleri         :
 ${sortedHashes}

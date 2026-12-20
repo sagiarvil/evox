@@ -103,7 +103,7 @@ function matchBankTransaction({ orderId, expectedAmount, expectedAmountKurus, ex
   if (!exact) {
     return {
       matched: false,
-      status: 'PAYMENT_PENDING',
+      status: 'AWAITING_SETTLEMENT',
       reason: 'Eşleşen doğrulanmış BANK_ORIGINATED banka kaydı bulunamadı.',
       checkedCandidates: candidates.length,
     };
@@ -140,7 +140,7 @@ function createOtpPreConsentRecord(input = {}) {
     orderId,
     channel: input.channel || 'SMS_OTP',
     phoneMasked,
-    verificationStatus: input.otpVerified === true ? 'VERIFIED' : 'PENDING',
+    verificationStatus: input.otpVerified === true ? 'VERIFIED' : 'AWAITING_OTP',
     preInfoConfirmedAt: input.otpVerified === true ? now.utc : null,
     contractConfirmedAt: input.otpVerified === true ? now.utc : null,
     kvkkNoticeAt: input.kvkkNoticeShown === true ? now.utc : null,

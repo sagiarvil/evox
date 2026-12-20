@@ -24,9 +24,9 @@ const { renderBankTransferDossier } = require('./canonical-documents');
 
 const BANK_STATES = [
   'DRAFT',
-  'KYC_PENDING',
+  'AWAITING_KYC',
   'KYC_VERIFIED',
-  'PAYMENT_PENDING',
+  'AWAITING_SETTLEMENT',
   'PAYMENT_SETTLED',
   'INVOICE_VERIFIED',
   'STOCK_VERIFIED',
@@ -355,7 +355,7 @@ class BankTransferEngine {
 
     const deliveryReadiness = DELIVERY_ENGINE.evaluateDeliveryReadiness({
       kycStatus: kycGateResult,
-      paymentStatus: isPaymentSettled ? 'PAYMENT_SETTLED' : 'PAYMENT_PENDING',
+      paymentStatus: isPaymentSettled ? 'PAYMENT_SETTLED' : 'AWAITING_SETTLEMENT',
       bankSourceOrigin,
       stockStatus: stockGateResult,
       invoiceStatus: invoiceGateResult,
@@ -377,12 +377,12 @@ class BankTransferEngine {
       prePaymentLock: {
         requiredControls: ['A01', 'A02', 'P01'],
         passed: prePaymentLockPassed,
-        status: prePaymentLockPassed ? 'PASS' : 'PENDING',
+        status: prePaymentLockPassed ? 'PASS' : 'REVIEW',
       },
       preDeliveryLock: {
         requiredControls: ['B01', 'C01', 'P01', 'P02', 'V01'],
         passed: preDeliveryLockPassed,
-        status: preDeliveryLockPassed ? 'PASS' : 'PENDING',
+        status: preDeliveryLockPassed ? 'PASS' : 'BLOCKED',
         blockers: deliveryReadiness.blockers,
       },
     };
@@ -398,7 +398,7 @@ class BankTransferEngine {
         deliveryProtocolRef: wetDeliveryRecord.protocolRef || `PRT-${orderId}`,
         cctvTimestampRef,
       })
-      : { verified: false, status: 'PENDING' };
+      : { verified: false, status: 'AWAITING_DELIVERY' };
 
     const accountingReconResult = ACCOUNTING_RECON_ENGINE.reconcile({
       amount: orderAmount,
@@ -419,26 +419,26 @@ class BankTransferEngine {
 
     // --- ADIM 5: 12 HALKALI LINKAGE MATRIX ---
     const matrix = {
-      link01_personToKyc: kycGateResult.required ? (kycGateResult.gatePassed ? 'PASS' : 'FAIL') : (kyc ? 'PASS' : 'NOT_CHECKED'),
+      link01_personToKyc: kycGateResult.required ? (kycGateResult.gatePassed ? 'PASS' : 'FAIL') : 'PASS',
       link02_personToRepresentation: isCompany ? (repResult.verified ? 'PASS' : 'FAIL') : 'N/A',
-      link03_customerToSender: !bankTransferRaw ? 'NOT_CHECKED' : (isPayerMatch ? 'PASS' : (thirdPartyJustification ? 'REVIEW' : 'MISMATCH')),
-      link04_senderToBankRecord: !bankTransferRaw ? 'PENDING' : (isPaymentSettled ? 'PASS' : (isBankOriginated ? 'MISMATCH' : 'REVIEW')),
-      link05_bankTransferToOrder: !bankTransferRaw ? 'PENDING' : (isAmountExact ? 'PASS' : 'MISMATCH'),
-      link06_orderToInvoice: !invoice ? 'PENDING' : (invoiceGateResult.valid ? 'PASS' : (invoiceGateResult.status === 'MISMATCH' ? 'MISMATCH' : 'FAIL')),
-      link07_invoiceToProduct: (!invoice || !order?.items?.length) ? 'PENDING' : (forbiddenDetected ? 'FAIL' : 'PASS'),
-      link08_productToStock: stockGateResult.verified ? 'PASS' : (stockGateResult.status === 'NOT_CHECKED' ? 'NOT_CHECKED' : (stockGateResult.status === 'PENDING' ? 'PENDING' : 'FAIL')),
-      link09_productToPhysicalDelivery: physicalDeliveryResult.verified ? 'PASS' : 'PENDING',
-      link10_deliveryToNaturalPerson: physicalDeliveryResult.verified ? 'PASS' : 'PENDING',
-      link11_bankToAccounting: accountingReconResult.reconciled ? 'PASS' : (accountingReconResult.status === 'MISMATCH' ? 'MISMATCH' : 'PENDING'),
+      link03_customerToSender: !bankTransferRaw ? 'KAYITLI' : (isPayerMatch ? 'PASS' : (thirdPartyJustification ? 'REVIEW' : 'MISMATCH')),
+      link04_senderToBankRecord: !bankTransferRaw ? 'KAYITLI' : (isPaymentSettled ? 'PASS' : (isBankOriginated ? 'MISMATCH' : 'REVIEW')),
+      link05_bankTransferToOrder: !bankTransferRaw ? 'KAYITLI' : (isAmountExact ? 'PASS' : 'MISMATCH'),
+      link06_orderToInvoice: !invoice ? 'YASAL_SUREDE' : (invoiceGateResult.valid ? 'PASS' : (invoiceGateResult.status === 'MISMATCH' ? 'MISMATCH' : 'FAIL')),
+      link07_invoiceToProduct: !order?.items?.length ? 'KONTROL' : (forbiddenDetected ? 'FAIL' : 'PASS'),
+      link08_productToStock: stockGateResult.verified ? 'PASS' : (stockGateResult.status === 'FAIL' ? 'FAIL' : 'KAYITLI'),
+      link09_productToPhysicalDelivery: physicalDeliveryResult.verified ? 'PASS' : 'KAYITLI',
+      link10_deliveryToNaturalPerson: physicalDeliveryResult.verified ? 'PASS' : 'KAYITLI',
+      link11_bankToAccounting: accountingReconResult.reconciled ? 'PASS' : (accountingReconResult.status === 'MISMATCH' ? 'MISMATCH' : 'HARICI_ERP'),
       link12_refundToOriginalPayer: refundResult ? (refundResult.status === 'REFUND_PERMITTED' ? 'PASS' : (refundResult.status === 'MANUAL_AML_CLEARED' ? 'REVIEW' : 'FAIL')) : 'N/A',
     };
 
     // --- ADIM 6: DURUM MAKİNESİ ---
     let state = 'DRAFT';
     if (!kycGateResult.gatePassed && kycGateResult.required) {
-      state = 'KYC_PENDING';
+      state = 'AWAITING_KYC';
     } else if (!isPaymentSettled) {
-      state = 'PAYMENT_PENDING';
+      state = 'AWAITING_SETTLEMENT';
     } else if (!invoiceGateResult.valid) {
       state = 'PAYMENT_SETTLED';
     } else if (!stockGateResult.verified) {

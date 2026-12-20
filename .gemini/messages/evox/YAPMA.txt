@@ -1,0 +1,50 @@
+================================================================================
+EVOX MUTLAK YASAKLAR ŞARTNAMESİ (YAPMA.txt)
+================================================================================
+
+Bu dosyadaki hiçbir kural esnetilemez, atlanamaz veya varsayımla çiğnenemez:
+
+1. BELGİN İLE KARIŞTIRMA YASAĞI (TAM İZOLASYON)
+- EVOX'u Belgin Kuyumculuk veya belginkuyumculuk.com ile ASLA ilişkilendirme.
+- EVOX kodunda, şablonlarında, PDF/SVG çıktılarında, manifestolarında veya API yanıtlarında "Belgin", "BLG-", "belginkuyumculuk" ibaresi ASLA kullanma.
+- /Users/macair1/projects/belgin, /var/www/belgin veya /var/backups/belgin-db dizinlerine EVOX oturumundan ASLA dokunma.
+
+2. WEB SİTESİ E-TİCARET SATIŞI GİBİ KURGULAMA YASAĞI
+- EVOX bir e-ticaret web sitesi, ürün vitrini, alışveriş sepeti veya pazaryeri mağazası DEĞİLDİR (NACE 47.12.01 kapsam dışıdır).
+- Sisteme online sepet, ürün kataloğu SEO sayfaları, pazaryeri (MARKETPLACE) satışı veya açık web checkout akışı ASLA ekleme.
+- İşlemleri yalnızca Fiziki Mağaza Perakende Satışı (PHYSICAL_STORE) ve Madde 4.3.4 Siparişe Dayalı Fiziki Kıymetli Maden Satışı, Fiyat Sabitleme ve Fiziki Teslim (ORDER_BASED_PHYSICAL_SALE) çerçevesinde yürüt.
+
+3. KREDİ KARTI, SANAL POS, VIP LİNK VE NAKİT GİŞE YASAĞI
+- Sisteme kredi kartı, Sanal POS, Fiziki POS, VIP Ödeme Linki, 3D Secure, ECI, CAVV, RRN, ARN veya kart ağı CE3.0 kuralları ASLA ekleme (cardPosEnabled = false).
+- Nakit gişe tahsilatı ekleme (CASH_COUNTER_POLICY_MAX = 0.00); tahsilat YALNIZCA şirketin ticari banka hesabına gelen Banka Havalesi / EFT / FAST ile yapılır.
+- Müşteri ekran görüntüsünü veya panelden elle girilen kaydı (MERCHANT_ENTERED) resmi banka hareketi doğrulanmadan ASLA kesinleşmiş tahsilat (PAYMENT_SETTLED / BANK_ORIGINATED) sayma.
+
+4. FATURADA VE RAPORDA "HAS ALTIN" İBARESİ YASAĞI
+- Fatura taslağında, resmi faturada, ürün kalemlerinde, açıklamalarda veya delil dosyalarında ASLA "has altın" ibaresi kullanma.
+- 3065 SK m.23/f Özel Matrah Kod 351 (%0 KDV) satırlarında yalnızca "Kıymetli Maden Bedeli (Özel Matrah)" veya doğrudan ürün adı (örn. "24 Ayar Kıymetli Maden", "22 Ayar Altın", "14 Ayar Altın"); işçilik satırlarında ise %20 KDV ile "İşçilik" / "İşçilik Bedeli" kullan.
+
+5. GİB SON ELEMAN FALLBACK VE EŞLEŞMESİZ FATURA YASAĞI
+- GİB e-Arşiv / e-Fatura entegrasyonunda ASLA list[list.length - 1] veya list[0] son/ilk eleman fallback'i kullanma.
+- Yalnızca benzersiz invoiceUuid (ETTN) + sipariş numarası + alıcı + kuruş tam sayı tutar birebir eşleşen faturayı kabul et.
+
+6. EMANET ALTIN, KOMİSYONCULUK VE YATIRIM VAADİ YASAĞI
+- Başkası adına altın hesabı açma, emanet altın veya emanet para kabulü, müşteri hesabına komisyonculuk, getiri garantisi veya sabit fiyattan geri alım taahhüdü içeren hiçbir metin veya özellik ASLA üretme (Madde 4.3.1 & 4.3.4).
+- Geç veya eksik ödemede kesinleşmiş fiyatı tek taraflı değiştiren mantık kurma; süresi dolan teklifte yeni müşteri onayı zorunluluğunu koru.
+
+7. SAHTE DELİL, "PENDING" İBARESİ, GERİYE TARİHLEME VE OVERWRITE YASAĞI
+- Arayüzde, durum haplarında, A4 PDF/SVG yasal delil sayfalarında ve sunucu belgelerinde ASLA "PENDING" (PAYMENT_PENDING, ETTN PENDING, KDV PENDING vb.) ibaresi gösterme; boş opsiyonel satırları gizle veya temiz Türkçe kurumsal durum ifadeleri kullan.
+- Gerçekleşmemiş fiziki teslimi önceden tamamlanmış (prefilled) gösterme; inStoreHandoverConfirmed === true olmadan anlık teslim kaydı üretme.
+- Mühürlenmiş PDF sürümlerini (seals), ham kaynak evrakları (raw_sources/) ve audit_chain.jsonl kayıtlarını ASLA silme veya üzerine yazma (yalnızca yeni sürüm olarak append-only ekle).
+- Bitcoin OpenTimestamps (.ots) blok onayı tamamlanmadan zaman damgasına sahte "VERIFIED" yazma.
+
+8. TASARIM KİLİDİ (STRICT DESIGN LOCK) VE CSP İHLALİ YASAĞI
+- Kullanıcı açıkça "Tasarımı değiştir" demedikçe index.html arayüzünü, CSS kurallarını, renk paletini (#006c57 / #b28236 / #f6f8fa), yan menüyü, modalları veya A4 SVG/PDF sayfa düzenini ASLA değiştirme.
+- index.html içine harici script, CDN, Google Fonts veya CSP ('default-src none') bozacak dış kaynak ASLA ekleme.
+- overflow-x: hidden ile yatay taşma gizleme yaması yapma.
+
+9. MALİYET, HESAP VE GİZLİLİK YASAĞI
+- Arka planda ücretli bulut servisi, sürekli sunucu polling veya sürpriz fatura çıkaracak hiçbir mekanizma kurma (sagiarvil@gmail.com sıfır borç kuralı).
+- Parolaları veya API anahtarlarını düz metin olarak koda/git'e yazma; çıktılarda müşteri TCKN/VKN ve IBAN verisini maskesiz bırakma; kurucu ortağın kişisel ev adresini müşteri belgelerine basma (yalnızca Buca merkez işyeri adresini kullan).
+
+10. KANITSIZ BAŞARI VE GEÇİCİ KONUŞMA YASAĞI
+- Kod yazarken monolog yapma; node --check ve node --test server/tests/evox-evidence.test.js çalıştırıp %100 PASS kanıtı almadan "tamamlandı" deme.

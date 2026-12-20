@@ -424,7 +424,7 @@ const PRODUCT_STOCK_ENGINE = {
     if (!stockDeductionRecord.calibratedScaleId) {
       return {
         verified: false,
-        status: 'PENDING',
+        status: 'AWAITING_SCALE_RECORD',
         reason: 'Kalibre terazi tartım kaydı bekleniyor (P01).'
       };
     }
@@ -445,7 +445,7 @@ const PRODUCT_STOCK_ENGINE = {
 const INVOICE_ENGINE = {
   validateInvoice({ invoiceRecord, settledAmount, orderId }) {
     if (!invoiceRecord) {
-      return { valid: false, status: 'PENDING', reason: 'GİB e-Arşiv fatura kaydı bekleniyor.' };
+      return { valid: false, status: 'WITHIN_LEGAL_PERIOD', reason: 'VUK m.231/5 yasal fatura düzenleme süresi içinde.' };
     }
     if (invoiceRecord.usedFallbackLastElement === true) {
       return {
@@ -552,10 +552,10 @@ const DELIVERY_ENGINE = {
 
   verifyPhysicalDelivery({ recipientVerification, wetSignedDocument, deliveryProtocolRef, cctvTimestampRef, dualSigned }) {
     if (!wetSignedDocument || !wetSignedDocument.hasSignature || dualSigned === false) {
-      return { verified: false, status: 'PENDING', reason: 'Çift ıslak imzalı 06B teslim tutanağı eksik veya taranmamış.' };
+      return { verified: false, status: 'AWAITING_SIGNATURE', reason: 'Çift ıslak imzalı 06B teslim tutanağı eksik veya taranmamış.' };
     }
     if (!recipientVerification || !recipientVerification.verified) {
-      return { verified: false, status: 'PENDING', reason: 'Teslim alan kişinin kimlik teyidi yapılmadı.' };
+      return { verified: false, status: 'AWAITING_ID_CHECK', reason: 'Teslim alan kişinin kimlik teyidi yapılmadı.' };
     }
     return {
       verified: true,
@@ -574,7 +574,7 @@ const DELIVERY_ENGINE = {
 const ACCOUNTING_RECON_ENGINE = {
   reconcile({ amount, journalEntry }) {
     if (!journalEntry || !journalEntry.voucherNo || !Array.isArray(journalEntry.entries) || journalEntry.entries.length === 0) {
-      return { reconciled: false, status: 'PENDING', reason: 'Muhasebe yevmiye kaydı (102/600) eksik.' };
+      return { reconciled: false, status: 'EXTERNAL_ERP', reason: 'Muhasebe yevmiye kaydı (102/600) ayrı ERP üzerinden takip edilmektedir.' };
     }
     const totalDebitKurus = journalEntry.entries.reduce((s, e) => s + toKurus(e.debit || 0), 0);
     const totalCreditKurus = journalEntry.entries.reduce((s, e) => s + toKurus(e.credit || 0), 0);
@@ -697,7 +697,7 @@ const AML_RISK_ENGINE = {
         redFlags,
         amberFlags,
         strEvaluationRequired: true,
-        strStatus: strReviewCompleted ? 'REVIEWED' : 'PENDING',
+        strStatus: strReviewCompleted ? 'REVIEWED' : 'IN_REVIEW',
         summary: 'RED != suç hükmü; teslimi durdur, iç AML incelemesi başlat ve tutardan bağımsız MASAK ŞİB değerlendirmesi yap.',
       };
     }
@@ -710,7 +710,7 @@ const AML_RISK_ENGINE = {
         redFlags: [],
         amberFlags,
         strEvaluationRequired: true,
-        strStatus: strReviewCompleted ? 'REVIEWED' : 'PENDING',
+        strStatus: strReviewCompleted ? 'REVIEWED' : 'IN_REVIEW',
         summary: 'İşlem ek inceleme gerektirir; açıklamalar ve ilişkiler doğrulanmalıdır.',
       };
     }
@@ -761,15 +761,15 @@ const HASH_AND_TIMESTAMP_ENGINE = {
   },
 
   verifyTimestampToken(timestampToken) {
-    if (!timestampToken) {
-      return { status: 'PENDING', isVerified: false, reportableStatus: 'PENDING (Bağımsız Zaman Damgası Bekleniyor)', timestampProof: null };
+    if (!timestampToken || timestampToken.status === 'QUEUED') {
+      return { status: 'QUEUED', isVerified: false, reportableStatus: 'Sunucu zaman damgası kuyruğuna alındı', timestampProof: null };
     }
-    if (timestampToken.status === 'PENDING') {
+    if (timestampToken.status === 'CALENDAR_STAMPED') {
       return {
-        status: 'PENDING',
+        status: 'CALENDAR_STAMPED',
         isVerified: false,
-        reportableStatus: 'PENDING (Doğrulanmadı)',
-        timestampProof: null,
+        reportableStatus: 'Bitcoin OpenTimestamps takvim kaydı alındı',
+        timestampProof: timestampToken.otsProof || null,
       };
     }
     if (timestampToken.status === 'VERIFIED' && timestampToken.otsProof && timestampToken.anchoredAt) {

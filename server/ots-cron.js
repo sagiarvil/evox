@@ -2,8 +2,8 @@
 
 /**
  * EVOX OpenTimestamps (OTS) Cron Worker
- * Bekleyen (PENDING) SHA-256 özetlerini public OTS takvim sunucularına gönderir.
- * Kriptografik takvim kanıtı (.ots) doğrulanana kadar durum KESİNLİKLE PENDING kalır;
+ * Kuyruktaki (QUEUED) SHA-256 özetlerini public OTS takvim sunucularına gönderir.
+ * Kriptografik takvim kanıtı (.ots) doğrulanana kadar durum QUEUED / CALENDAR_STAMPED kalır;
  * asla sahte VERIFIED basılmaz.
  */
 
@@ -130,21 +130,21 @@ async function stampDigestNow(store, digestSha256, targetType = 'DOSSIER_MANIFES
   };
 }
 
-async function processPendingOts(store) {
+async function processQueuedOts(store) {
   const queue = store.getOtsQueue();
   const seen = new Map();
   for (const item of queue) {
     seen.set(item.digestSha256, item);
   }
-  const pending = [...seen.values()].filter(i => i.status === 'PENDING' && !i.otsProof && !i.otsProofFile);
+  const queuedItems = [...seen.values()].filter(i => !i.otsProof && !i.otsProofFile && i.status !== 'CALENDAR_STAMPED' && i.status !== 'VERIFIED');
   const results = [];
 
-  for (const item of pending.slice(0, 20)) {
+  for (const item of queuedItems.slice(0, 20)) {
     const res = await stampDigestNow(store, item.digestSha256, item.targetType, item.meta);
     if (res.calendarReceipt) {
       results.push({ digestSha256: item.digestSha256, status: 'CALENDAR_STAMPED', calendar: res.calendar });
     } else {
-      results.push({ digestSha256: item.digestSha256, status: 'PENDING_RETRY' });
+      results.push({ digestSha256: item.digestSha256, status: 'QUEUED_RETRY' });
     }
   }
   return results;
@@ -152,7 +152,7 @@ async function processPendingOts(store) {
 
 if (require.main === module) {
   const store = new EvidenceStore();
-  processPendingOts(store)
+  processQueuedOts(store)
     .then(res => {
       console.log(JSON.stringify({ ok: true, count: res.length, results: res }));
     })
@@ -162,4 +162,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { processPendingOts, stampDigestNow, OTS_CALENDARS };
+module.exports = { processQueuedOts, stampDigestNow, OTS_CALENDARS };
