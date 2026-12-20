@@ -1198,7 +1198,7 @@ function editRecord(r){
  chk('handNow','Ödeme anında mağazadan ödeyene teslim ettim',(!r||!r.handAt)?true:r.deliveryMode==='payment')+
  '</div><details><summary>'+(shop?'Mağaza havalesi':'Havale bilgileri')+' · '+esc(a.bank||s.bank)+' · '+fmt(a.date||now())+'</summary><div class="grid">'+
  sel('bank','Alıcı banka',banks,a.bank||s.bank)+field('date','İşlem tarihi ve saati *',a.date||now(),'required max="'+now()+'"','datetime-local')+
- field('preAt','Ön bilgilendirme tarih ve saati',a.preAt||'','max="'+now()+'"','datetime-local')+
+ field('preAt','Ön bilgilendirme tarih ve saati',a.preAt||a.date||now(),'max="'+now()+'"','datetime-local')+
  field('ref','İşlem referansı',a.ref,'maxlength="60" placeholder="Banka işlem numarası"')+(shop?'':sel('remote','Satış kanalı',[['yes','Uzaktan sipariş'],['no','Mağazada sipariş']],a.remote===false?'no':'yes'))+
  field('sender','Ödeyen farklıysa adı',a.sender,'maxlength="100" placeholder="Alıcıyla aynı"')+
  '</div><div class="evmore">'+field('weigh','Tartım / stok kaydı',a.weigh,'maxlength="160" placeholder="Varsa ölçüm ve tartım belgesi numarası"')+
