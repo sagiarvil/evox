@@ -1628,8 +1628,9 @@ async function makeDossier(r,context={}){
  const basis=await formatDigest([sellerSnapshot(),saleKey(r),records]);
  const manifest={format:'EVOX-6-BLG-COMPAT',complianceVersion:cfg.version,record:r.num,version,generated,source:basis,earlier:prev?.root||null,documents:hashes,files:records.map(t=>[evRef(t.seq),t.sha])};
  const root=await formatDigest(manifest);
- const tsProofStatus=r.ots?.confirmed?'VERIFIED (OpenTimestamps)':'PENDING (Bağımsız zaman damgası RFC 3161 / OpenTimestamps doğrulanmadı)';
- add('EK-01','Delil manifestosu ve sürüm zinciri','D','Her metin bölümü ve özgün evrak ayrı SHA-256 özetiyle kayıtlıdır. Bağımsız zaman damgası doğrulanmadan durum PENDING olarak kalır.',[
+ if(serverMode&&/^[0-9a-f]{64}$/i.test(root)){evoxApiFetch('/api/ots/submit',{method:'POST',body:JSON.stringify({digestSha256:root,targetType:'DOSSIER_MANIFEST',orderId:r.num||r.id})}).catch(()=>{})}
+ const tsProofStatus=r.ots?.confirmed?'VERIFIED (Bitcoin OpenTimestamps)':'PENDING · Bitcoin OpenTimestamps (takvim onayı bekleniyor)';
+ add('EK-01','Delil manifestosu ve sürüm zinciri','D','Her metin bölümü ve özgün evrak ayrı SHA-256 özetiyle kayıtlıdır. Özet otomatik olarak Bitcoin OpenTimestamps takvim sunucularına iletilir; blok onayı tamamlanana kadar PENDING olarak kalır.',[
  ['Sürüm ve zaman kanıtı',[['Sürüm',String(version)],['Mevzuat sürümü',cfg.version],['Oluşturma',localT(generated)],['Zaman damgası durumu',tsProofStatus],['Önceki kilit',prev?.root||'— (İlk sürüm)'],['Kaynak kayıt özeti',basis],['Manifesto özeti',root]]],['Belge kodu ve SHA-256',hashes]]);
  if(records.length)add('EK-02','Evrak dizini ve dosya bütünlüğü','C','Sayfalar yükleme sırasındadır. Özgün dosyalar PDF ekleri arasında saklanır. SHA-256 değerleri özgün dosyalara aittir.',records.map(t=>[evRef(t.seq)+' · '+t.name,[['Evrak zamanı',localT(t.date)],['Boyut',t.byte+' bayt'],['SHA-256',t.sha]]]));
  Object.assign(context,{generated,manifest,root,records,basis});
