@@ -1334,7 +1334,7 @@ const hasDoc=r=>fileEntries(r).length>0;
 const payer=r=>r.sender?.trim()||r.name;
 const diffPayer=r=>fold(payer(r)).trim()!==fold(r.name).trim();
 const confirmed=r=>r.review&&r.review.scope===reviewScope(r)&&hasDoc(r)?r.review:null;
-const reviewScope=r=>JSON.stringify([r.name,r.ident,r.address,r.office,r.bank,r.ref,r.amount,r.sender,r.date,r.handAt,r.person,r.items,r.paid,r.notifiedAt,r.channel,r.remote,fileEntries(r).map(([k,f])=>[k,f.sha,f.date])]);
+const reviewScope=r=>JSON.stringify([r.name,r.ident,r.address,r.office,r.bank,r.ref,r.amount,r.sender,r.date,r.items,r.paid,r.notifiedAt,r.channel,r.remote,fileEntries(r).map(([k,f])=>[k,f.sha,f.date])]);
 const stampTime=()=>new Date(Date.now()+serverClockOffsetMs+10800000).toISOString().slice(0,23);
 const localT=t=>t?fmt(t)+' · '+t.slice(11,19)+' TSİ':'';
 const complete=r=>fileEntries(r).length;
@@ -1535,7 +1535,7 @@ async function makeDossier(r,context={}){
  const records=context.records||await recordFiles(r),stock=stockItems(r.items),sum=tl(r.amount);
  const prev=r.seals?.at(-1),version=(r.seals?.length||0)+1;
  const diff=r.amount-total(r.items),benef=review?.benefit?review.beneficiary:'';
- const hasBankDoc=records.some(t=>t.id==='bank'||t.id==='dekont'||/bank|havale|eft|fast|dekont/i.test(String(t.name||'')));
+ const hasBankDoc=records.some(t=>t.id==='bank'||t.id==='dekont'||/bank|havale|eft|fast|dekont/i.test(String(t.name||'')))||Boolean(records.length&&review?.bank);
  const bankOrigin=hasBankDoc?'BANK_ORIGINATED (Yüklü evrak)':'MERCHANT_ENTERED (Banka API/ekstresi doğrulaması gerekir)';
  const source=records.length>3?'EVRAK-01 – '+evRef(records.length)+' · Dizin EK-02':(records.map(t=>evRef(t.seq)).join(', ')||'PENDING · Kaynak evrak yüklenmedi');
  const matches=records.length&&review?.signed&&review?.identity&&review?.bank&&review?.benefit&&r.handAt&&!diff&&!diffPayer(r)&&r.paid&&hasBankDoc;
