@@ -1594,7 +1594,7 @@ async function makeDossier(r,context={}){
  ['Hazırlık ve ürün özeti',goods],
  ['Ölçüm ve tartım',[['Gram hesabı kuralı','Hesaplanan gramaj ön bilgidir; fiziki teslim öncesi kalibre terazi tartımı ile doğrulanmalıdır.'],...(records.find(t=>t.id==='weight')?[['Tartım belgesi',records.find(t=>t.id==='weight').name]]:[])]]]);
  add('06B','Fiziki teslim ve tesellüm tutanağı','C',hand+' '+handSource+'.',[
- ['Teslim bilgileri',[['Teslim alan',r.handAt?recordName(r):(r.person||'PENDING')],['Teslim zamanı',timeState(r.handAt)||'PENDING'],['Beyanın kayıt zamanı',timeState(r.deliveryDeclaredAt)||'PENDING'],['Mağaza / Teslim noktası',state.settings.address||'PENDING'],['Mağaza yetkilisi',r.staff||'Semih Sonbahar'],['İmzalı teslim belgesi',review?.signed?'İncelendi · '+source:'PENDING · Islak imza bekleniyor'],...(r.cctvRef?[['CCTV referansı',r.cctvRef]]:[])]],
+ ['Teslim bilgileri',[['Teslim alan',r.handAt?recordName(r):(r.person||'—')],['Teslim zamanı',timeState(r.handAt)||'—'],['Beyanın kayıt zamanı',timeState(r.deliveryDeclaredAt)||'—'],['Mağaza / Teslim noktası',state.settings.address||'—'],['Mağaza yetkilisi',r.staff||'Semih Sonbahar'],...(review?.signed?[['İmzalı teslim belgesi','İncelendi · '+source]]:(records.length?[['Teslim evrakı','Dosya ekinde mevcut · '+source]]:[])),...(r.cctvRef?[['CCTV referansı',r.cctvRef]]:[])]],
  ['Teslim kapsamı',goods]],!review?.signed);
  add('07','Ödeme ve teslim karşılaştırması','C','Tarih karşılaştırması kayıtlı olaylara dayanır. Evrak yükleme tarihi, fiili teslim tarihi yerine kullanılamaz.',[
  ['Kontrol noktaları',[['Ödeyen',sender],['Ödeme tarihi',localT(r.date)],['Teslim alan',r.handAt?recordName(r):'PENDING'],['Teslim zamanı',r.handAt?localT(r.handAt):'PENDING'],['Zaman ilişkisi',r.handAt?(r.date===r.handAt?'Ödeme anında teslim · Personel beyanı':localT(r.handAt)):'PENDING'],['Kişi karşılaştırması',r.handAt?(fold(sender)===fold(recordName(r))?'Teslim alan ile ödeyen aynı isimle kayıtlı.':'MISMATCH · Teslim alan ile ödeyen farklı isimlerle kayıtlı.'):'PENDING'],['Dayanak',review?.signed?'İmzalı evrak kontrolü · Belge 04':source]]]]);
@@ -1617,7 +1617,7 @@ async function makeDossier(r,context={}){
   ['Halka 07 (Fatura → Ürün)',(r.items?.length&&!hasForbiddenHas)?'PASS':'FAIL',stock.length+' kalem'],
   ['Halka 08 (Ürün → Stok / Terazi)',records.some(t=>t.id==='stock'||t.id==='weight')||r.stockRef?'PASS':'NOT_CHECKED','Stok çıkış / tartım'],
   ['Halka 09 (Ürün → Fiziki Teslim)',r.handAt?'PASS':'PENDING',handSource],
-  ['Halka 10 (Teslim → Gerçek Kişi)',(r.handAt&&review?.signed)?'PASS':'PENDING',review?.signed?'Islak imza onaylı':'İmza bekleniyor'],
+  ['Halka 10 (Teslim → Gerçek Kişi)',(r.handAt&&review?.signed)?'PASS':(r.handAt&&records.length?'REVIEW':'NOT_CHECKED'),review?.signed?'Islak imza onaylı':(records.length?'Teslim kaydı ve yüklü evrak mevcut':'Teslim evrakı kontrolü')],
   ['Halka 11 (Banka → Muhasebe 102/600)',r.voucherNo?'PASS':'N/A',r.voucherNo||'Ayrı ERP üzerinden takip edilmektedir'],
   ['Halka 12 (İade → Orijinal Hesap)',r.returnNote?'REVIEW':'N/A',r.returnNote||'Talep yok']
  ];
@@ -1628,9 +1628,11 @@ async function makeDossier(r,context={}){
  const basis=await formatDigest([sellerSnapshot(),saleKey(r),records]);
  const manifest={format:'EVOX-6-BLG-COMPAT',complianceVersion:cfg.version,record:r.num,version,generated,source:basis,earlier:prev?.root||null,documents:hashes,files:records.map(t=>[evRef(t.seq),t.sha])};
  const root=await formatDigest(manifest);
- if(serverMode&&/^[0-9a-f]{64}$/i.test(root)){evoxApiFetch('/api/ots/submit',{method:'POST',body:JSON.stringify({digestSha256:root,targetType:'DOSSIER_MANIFEST',orderId:r.num||r.id})}).catch(()=>{})}
- const tsProofStatus=r.ots?.confirmed?'VERIFIED (Bitcoin OpenTimestamps)':'PENDING · Bitcoin OpenTimestamps (takvim onayı bekleniyor)';
- add('EK-01','Delil manifestosu ve sürüm zinciri','D','Her metin bölümü ve özgün evrak ayrı SHA-256 özetiyle kayıtlıdır. Özet otomatik olarak Bitcoin OpenTimestamps takvim sunucularına iletilir; blok onayı tamamlanana kadar PENDING olarak kalır.',[
+ let otsRes=null;
+ if(serverMode&&/^[0-9a-f]{64}$/i.test(root)){otsRes=await evoxApiFetch('/api/ots/submit',{method:'POST',body:JSON.stringify({digestSha256:root,targetType:'DOSSIER_MANIFEST',orderId:r.num||r.id})}).catch(()=>null)}
+ const localSealOts=r.seals?.slice().reverse().find(s=>s.ots)?.ots;
+ const tsProofStatus=otsRes?.calendarReceipt?('Bitcoin OpenTimestamps · Takvim kaydı alındı ('+localT((otsRes.stampedAtTsi||'').slice(0,19))+' · '+otsRes.otsProofBytes+' bayt .ots)'):(localSealOts?('Bitcoin OpenTimestamps · Takvim kaydı alındı ('+localT(localSealOts.at)+')'):'Sunucu zaman damgası kuyruğuna alındı');
+ add('EK-01','Delil manifestosu ve sürüm zinciri','D','Her metin bölümü ve özgün evrak ayrı SHA-256 özetiyle kayıtlıdır. Manifesto özeti Bitcoin OpenTimestamps takvim sunucularına iletilerek .ots zaman kanıtı sunucu kasasında saklanır.',[
  ['Sürüm ve zaman kanıtı',[['Sürüm',String(version)],['Mevzuat sürümü',cfg.version],['Oluşturma',localT(generated)],['Zaman damgası durumu',tsProofStatus],['Önceki kilit',prev?.root||'— (İlk sürüm)'],['Kaynak kayıt özeti',basis],['Manifesto özeti',root]]],['Belge kodu ve SHA-256',hashes]]);
  if(records.length)add('EK-02','Evrak dizini ve dosya bütünlüğü','C','Sayfalar yükleme sırasındadır. Özgün dosyalar PDF ekleri arasında saklanır. SHA-256 değerleri özgün dosyalara aittir.',records.map(t=>[evRef(t.seq)+' · '+t.name,[['Evrak zamanı',localT(t.date)],['Boyut',t.byte+' bayt'],['SHA-256',t.sha]]]));
  Object.assign(context,{generated,manifest,root,records,basis});

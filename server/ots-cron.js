@@ -51,43 +51,99 @@ function postDigest(urlStr, digestBuf, timeoutMs = 10000) {
   });
 }
 
+async function stampDigestNow(store, digestSha256, targetType = 'DOSSIER_MANIFEST', meta = {}) {
+  const cleanHex = String(digestSha256 || '').trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(cleanHex)) {
+    throw new Error('Geçersiz SHA-256 özeti.');
+  }
+  const otsDir = path.join(store.dataDir, 'ots-proofs');
+  fs.mkdirSync(otsDir, { recursive: true, mode: 0o700 });
+  const otsPath = path.join(otsDir, `${cleanHex}.ots`);
+  const metaPath = path.join(otsDir, `${cleanHex}.json`);
+
+  if (fs.existsSync(otsPath)) {
+    const stat = fs.statSync(otsPath);
+    let savedMeta = null;
+    if (fs.existsSync(metaPath)) {
+      try { savedMeta = JSON.parse(fs.readFileSync(metaPath, 'utf8')); } catch {}
+    }
+    const fallbackTime = new Date(stat.mtimeMs);
+    const fallbackTsi = new Date(stat.mtimeMs + 3 * 3600 * 1000).toISOString().replace('Z', '+03:00');
+    return {
+      calendarReceipt: true,
+      cached: true,
+      digestSha256: cleanHex,
+      calendar: savedMeta?.calendar || OTS_CALENDARS[0],
+      stampedAtUtc: savedMeta?.stampedAtUtc || fallbackTime.toISOString(),
+      stampedAtTsi: savedMeta?.stampedAtTsi || fallbackTsi,
+      otsProofFile: path.basename(otsPath),
+      otsProofBytes: stat.size,
+    };
+  }
+
+  const digestBuf = Buffer.from(cleanHex, 'hex');
+  for (const cal of OTS_CALENDARS) {
+    try {
+      const resp = await postDigest(cal, digestBuf, 4500);
+      const now = serverNow();
+      fs.writeFileSync(otsPath, resp.proof, { mode: 0o600 });
+      const receiptMeta = {
+        digestSha256: cleanHex,
+        targetType,
+        meta,
+        calendar: cal,
+        stampedAtUtc: now.utc,
+        stampedAtTsi: now.tsi,
+        otsProofFile: path.basename(otsPath),
+        otsProofBytes: resp.proof.length,
+      };
+      fs.writeFileSync(metaPath, JSON.stringify(receiptMeta, null, 2), { encoding: 'utf8', mode: 0o600 });
+      appendJsonl(store.otsQueuePath, {
+        id: `OTS-${cleanHex.slice(0, 16)}`,
+        ...receiptMeta,
+        status: 'CALENDAR_STAMPED',
+        isVerified: false,
+      });
+      store.appendAuditEvent('OTS_CALENDAR_STAMPED', {
+        digestSha256: cleanHex,
+        targetType,
+        orderId: meta?.orderId || null,
+        calendar: cal,
+        otsProofBytes: resp.proof.length,
+      }, 'OTS_GATE');
+      return {
+        calendarReceipt: true,
+        cached: false,
+        ...receiptMeta,
+      };
+    } catch {
+      // Sonraki takvim sunucusunu dene
+    }
+  }
+
+  const queued = store.enqueueOts(cleanHex, targetType, meta);
+  return {
+    calendarReceipt: false,
+    cached: false,
+    digestSha256: cleanHex,
+    queued,
+  };
+}
+
 async function processPendingOts(store) {
   const queue = store.getOtsQueue();
   const seen = new Map();
   for (const item of queue) {
     seen.set(item.digestSha256, item);
   }
-  const pending = [...seen.values()].filter(i => i.status === 'PENDING' && !i.otsProof);
+  const pending = [...seen.values()].filter(i => i.status === 'PENDING' && !i.otsProof && !i.otsProofFile);
   const results = [];
 
   for (const item of pending.slice(0, 20)) {
-    const digestBuf = Buffer.from(item.digestSha256, 'hex');
-    let submitted = false;
-    for (const cal of OTS_CALENDARS) {
-      try {
-        const resp = await postDigest(cal, digestBuf);
-        const otsDir = path.join(store.dataDir, 'ots-proofs');
-        fs.mkdirSync(otsDir, { recursive: true, mode: 0o700 });
-        const otsPath = path.join(otsDir, `${item.digestSha256}.ots`);
-        fs.writeFileSync(otsPath, resp.proof, { mode: 0o600 });
-        const updated = {
-          ...item,
-          status: 'PENDING', // Takvim yanıtı alındı; Bitcoin blok onayı doğrulanana kadar PENDING kalır!
-          isVerified: false,
-          calendarSubmitted: cal,
-          calendarSubmittedAtUtc: serverNow().utc,
-          otsProofFile: path.basename(otsPath),
-          otsProofBytes: resp.proof.length,
-        };
-        appendJsonl(store.otsQueuePath, updated);
-        results.push({ digestSha256: item.digestSha256, status: 'PENDING_SUBMITTED', calendar: cal });
-        submitted = true;
-        break;
-      } catch {
-        // Sonraki takvim sunucusunu dene
-      }
-    }
-    if (!submitted) {
+    const res = await stampDigestNow(store, item.digestSha256, item.targetType, item.meta);
+    if (res.calendarReceipt) {
+      results.push({ digestSha256: item.digestSha256, status: 'CALENDAR_STAMPED', calendar: res.calendar });
+    } else {
       results.push({ digestSha256: item.digestSha256, status: 'PENDING_RETRY' });
     }
   }
@@ -106,4 +162,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { processPendingOts, OTS_CALENDARS };
+module.exports = { processPendingOts, stampDigestNow, OTS_CALENDARS };

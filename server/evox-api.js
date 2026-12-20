@@ -31,6 +31,7 @@ const { getComplianceConfig, EVOX_ENTITY } = require('./compliance-config');
 const { BankTransferEngine } = require('./bank-transfer-engine');
 const { EvidenceStore } = require('./evidence-store');
 const { serverNow, sha256 } = require('./shared-core');
+const { stampDigestNow } = require('./ots-cron');
 const {
   parseBankStatementRows,
   matchBankTransaction,
@@ -433,16 +434,33 @@ async function handleApi(req, res, urlObj) {
     return;
   }
 
-  // POST /api/ots/submit
+  // POST /api/ots/submit (anında Bitcoin OpenTimestamps takvim kaydı alır + .ots saklar)
   if (method === 'POST' && pathname === '/api/ots/submit') {
     const body = await readJsonBody(req);
-    const digest = body.digestSha256 || sha256(body.content || '');
-    if (!/^[0-9a-f]{64}$/i.test(digest)) {
+    const digest = String(body.digestSha256 || sha256(body.content || '') || '').toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(digest)) {
       sendJson(res, 400, { ok: false, error: 'Geçersiz SHA-256 özeti.' }, origin);
       return;
     }
-    const item = store.enqueueOts(digest, body.targetType || 'MANUAL', { orderId: body.orderId || null });
-    sendJson(res, 202, { ok: true, item }, origin);
+    const stampResult = await stampDigestNow(store, digest, body.targetType || 'DOSSIER_MANIFEST', { orderId: body.orderId || null });
+    sendJson(res, stampResult.calendarReceipt ? 200 : 202, { ok: true, ...stampResult }, origin);
+    return;
+  }
+
+  // GET /api/ots/proof/:sha256
+  const otsProofMatch = pathname.match(/^\/api\/ots\/proof\/([0-9a-f]{64})$/i);
+  if (method === 'GET' && otsProofMatch) {
+    const hex = otsProofMatch[1].toLowerCase();
+    const otsPath = path.join(store.dataDir, 'ots-proofs', `${hex}.ots`);
+    if (!fs.existsSync(otsPath)) {
+      sendJson(res, 404, { ok: false, error: 'OTS_PROOF_NOT_FOUND' }, origin);
+      return;
+    }
+    setSecurityHeaders(res, origin);
+    res.setHeader('Content-Type', 'application/vnd.opentimestamps.v1');
+    res.setHeader('Content-Disposition', `attachment; filename="${hex}.ots"`);
+    res.writeHead(200);
+    fs.createReadStream(otsPath).pipe(res);
     return;
   }
 
