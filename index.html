@@ -1195,9 +1195,10 @@ function editRecord(r){
  const payment='<section class="section"><input type="hidden" name="method" value="Havale"><div class="confirm">'+
  (r?'<div id="amountChange" class="paymentdiff" hidden><label class="check"><input type="checkbox" name="allowChange"><span></span></label></div>':'')+
  (r&&!r.paid?'<div class="spread"><small>Eski kayıtta tahsilat işaretlenmemiş.</small>'+B('mark-received','Tahsil edildi olarak kaydet','','mini out')+'</div><input type="hidden" name="markReceived" value="">':'<div class="receivedlabel">'+I('check','sm')+'Tahsil edildi · Havale</div>')+
- chk('handNow','Ödeme anında mağazadan ödeyene teslim ettim',r?r.deliveryMode==='payment':true)+
+ chk('handNow','Ödeme anında mağazadan ödeyene teslim ettim',(!r||!r.handAt)?true:r.deliveryMode==='payment')+
  '</div><details><summary>'+(shop?'Mağaza havalesi':'Havale bilgileri')+' · '+esc(a.bank||s.bank)+' · '+fmt(a.date||now())+'</summary><div class="grid">'+
  sel('bank','Alıcı banka',banks,a.bank||s.bank)+field('date','İşlem tarihi ve saati *',a.date||now(),'required max="'+now()+'"','datetime-local')+
+ field('preAt','Ön bilgilendirme tarih ve saati',a.preAt||'','max="'+now()+'"','datetime-local')+
  field('ref','İşlem referansı',a.ref,'maxlength="60" placeholder="Banka işlem numarası"')+(shop?'':sel('remote','Satış kanalı',[['yes','Uzaktan sipariş'],['no','Mağazada sipariş']],a.remote===false?'no':'yes'))+
  field('sender','Ödeyen farklıysa adı',a.sender,'maxlength="100" placeholder="Alıcıyla aynı"')+
  '</div><div class="evmore">'+field('weigh','Tartım / stok kaydı',a.weigh,'maxlength="160" placeholder="Varsa ölçüm ve tartım belgesi numarası"')+
@@ -1231,7 +1232,7 @@ async function saveRecord(auto=false){
  const old=find(editId),shop=(old?.channel||tab)==='shop'||v('remote')==='no',bank=v('bank');
  if(v('method')!=='Havale'||(editId&&!old))return toast('Yalnızca havale kaydı oluşturulabilir.',true);
  let data={channel:shop?'shop':'pay',remote:!shop&&v('remote')==='yes',name:v('customer'),ident:v('ident'),phone:v('phone'),kind:v('kind'),office:v('office'),address:v('address'),method:'Havale',bank,ref:v('ref'),sender:v('sender'),paid:!old||!!old.paid||e('markReceived')?.value==='1',date:v('date'),margin:v('margin'),memo:v('memo'),amount:total(items),items};
- data.weigh=v('weigh');data.returnNote=v('returnNote');
+ data.weigh=v('weigh');data.returnNote=v('returnNote');data.preAt=v('preAt');
  if(e('handNow').checked){
   data.handAt=data.date;data.person=payer(data);data.deliveryMode='payment';
   data.deliveryDeclaredAt=old?.deliveryMode==='payment'&&old.handAt===data.date&&old.person===data.person&&JSON.stringify(old.items)===JSON.stringify(data.items)?old.deliveryDeclaredAt:stampTime()
