@@ -1,0 +1,135 @@
+{
+  "legal_engine": {
+    "version": "3.0",
+    "effective_date": "2026-11-12",
+    "entity": "EVOX KIYMETLİ MADENLER TİCARET LİMİTED ŞİRKETİ",
+    "payment_channels_allowed": ["BANK_TRANSFER", "EFT", "FAST"],
+    "card_pos_enabled": false,
+    "sales_channels": [
+      "ONLINE_DISTANCE",
+      "PHYSICAL_STORE",
+      "REMOTE_ORDER_STORE_PICKUP",
+      "MARKETPLACE"
+    ],
+    "legal_documents": {
+      "require_version": true,
+      "require_effective_date": true,
+      "require_customer_delivery_log": true
+    },
+    "identifiers": {
+      "order_id": "unique_uuid",
+      "payment_event_id": "provider_transaction_id",
+      "invoice_id": "gib_document_uuid",
+      "delivery_id": "unique_uuid",
+      "evidence_manifest_id": "unique_uuid"
+    },
+    "payment": {
+      "statuses": [
+        "INITIATED",
+        "AUTHORIZED",
+        "CAPTURED",
+        "SETTLED",
+        "FAILED",
+        "REFUNDED",
+        "DISPUTED"
+      ],
+      "source": "bank_statement_or_api",
+      "allow_manual_proof_status": false
+    },
+    "verification_states": [
+      "VERIFIED",
+      "PENDING",
+      "MISMATCH",
+      "NOT_CHECKED",
+      "REVIEW",
+      "FAIL",
+      "N/A",
+      "NOT_AVAILABLE"
+    ],
+    "delivery": {
+      "require": [
+        "allocated_product_sku",
+        "verified_weight",
+        "verified_payment_policy",
+        "recipient_identity_check",
+        "handover_timestamp",
+        "signed_delivery_record"
+      ],
+      "required_before_completed": [
+        "valid_order",
+        "confirmed_payment_policy",
+        "applicable_identity_checks",
+        "allocated_physical_product",
+        "verified_product_weight",
+        "actual_handover_event",
+        "recipient_acknowledgment"
+      ],
+      "prohibited": [
+        "prefilled_delivered_status",
+        "auto_generated_customer_signature",
+        "reused_evidence_across_orders",
+        "client_device_clock_as_evidence",
+        "browser_indexeddb_as_production_archive"
+      ]
+    },
+    "evidence": {
+      "allow_overwrite": false,
+      "require_correction_log": true,
+      "separate_event_and_report_timestamps": true,
+      "store_event_time_separately_from_report_time": true,
+      "require_source_hash": true,
+      "preserve_document_sequence": true,
+      "block_delivery_if_unresolved_risk": true,
+      "on_critical_mismatch": {
+        "set_status": "MISMATCH",
+        "prevent_verified_evidence_report": true,
+        "alert_compliance_officer": true,
+        "require_documented_resolution": true
+      }
+    },
+    "canonical_dossier_sequence": [
+      "BELGE-01",
+      "BELGE-02",
+      "BELGE-03",
+      "BELGE-04",
+      "BELGE-05",
+      "BELGE-06A",
+      "BELGE-06B",
+      "BELGE-07",
+      "BELGE-08",
+      "BELGE-09",
+      "BELGE-10",
+      "BELGE-11",
+      "BELGE-12",
+      "BELGE-13",
+      "EK-01",
+      "EK-02"
+    ],
+    "packages": {
+      "PAKET_A": {
+        "code": "PAKET A",
+        "title": "Satış Öncesi Belgeler",
+        "documents": ["BELGE-02", "BELGE-03", "BELGE-05"],
+        "rule": "Ödeme yapılmadan önce müşteriye gösterilmeli; kullanılan belge sürümü işlemle birlikte saklanmalıdır."
+      },
+      "PAKET_B": {
+        "code": "PAKET B",
+        "title": "Ödeme ve Mevzuat Uyum Kayıtları",
+        "documents": ["BELGE-01", "BELGE-04", "BELGE-08", "BELGE-09"],
+        "rule": "Kişi, banka, tutar ve sipariş eşleşmesi kaynak sistemlerden doğrulanmadan işlem hukuken tamamlanmış gösterilemez."
+      },
+      "PAKET_C": {
+        "code": "PAKET C",
+        "title": "Fiziksel Teslim Belgeleri",
+        "documents": ["BELGE-06A", "BELGE-06B", "BELGE-07", "BELGE-10", "EK-02"],
+        "rule": "Teslim kaydı, ürün gerçekten müşteriye veya hukuken yetkili teslim alana verilmeden tamamlanamaz."
+      },
+      "PAKET_D": {
+        "code": "PAKET D",
+        "title": "İç Denetim ve Hukuki Savunma",
+        "documents": ["BELGE-11", "BELGE-12", "BELGE-13", "EK-01"],
+        "rule": "Müşteriye imzalatılacak metinler değil; gerçek işlem kayıtlarından üretilen iç denetim belgeleridir."
+      }
+    }
+  }
+}

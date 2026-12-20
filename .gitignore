@@ -1,0 +1,14 @@
+# Secrets & locked folders
+.env
+.env.*
+*.key
+*.pem
+*.p12
+
+# Server append-only evidence vault & runtime logs
+vps-data/
+*.log
+*.jsonl
+backups/
+node_modules/
+.DS_Store

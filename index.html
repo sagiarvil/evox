@@ -579,11 +579,43 @@ async function createVault(){
   vaultKey=key;vaultSalt=salt;state=data;f.reset();closeModal();vaultTimer();render();toast('Kasa şifrelendi. 10 dakika işlem yapılmazsa kilitlenir.')
  }catch(e){toast('Şifreleme kaydedilemedi. '+e.message,true)}finally{busy=false}
 }
+const EVOX_SERVER_ENABLED=location.protocol==='http:'||location.protocol==='https:';
+let serverMode=false,serverClockOffsetMs=0;
+async function evoxApiFetch(path,opts={}){
+ const headers={'Content-Type':'application/json',...(opts.headers||{})};
+ const tok=sessionStorage.getItem('evox_api_token')||'';
+ if(tok)headers['Authorization']='Bearer '+tok;
+ const res=await fetch(path,{...opts,headers});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw Error(data.error||('Sunucu hatası: HTTP '+res.status));
+ return data
+}
+function evoxStripBlobs(val){
+ if(val instanceof Blob)return null;
+ if(Array.isArray(val))return val.map(evoxStripBlobs);
+ if(val&&typeof val==='object'){const o={};for(const [k,v] of Object.entries(val)){if(v instanceof Blob)continue;o[k]=evoxStripBlobs(v)}return o}
+ return val
+}
+window.evoxServerApi={fetch:evoxApiFetch,isServerMode:()=>serverMode};
 async function init(){
  let val;
- try{db=await new Promise((res,rej)=>{let req=indexedDB.open('EvoxDemo360'+location.pathname,1);req.onupgradeneeded=()=>req.result.createObjectStore('workspace');req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error);req.onblocked=()=>rej(Error('Engellendi'))});
- val=await loadCurrent();if(!val)val=await transaction(s=>s||seed());db.onversionchange=()=>db.close()}
- catch{if(db)throw Error('Kayıt deposu okunamadı.');volatile=true;val=seed()}
+ if(EVOX_SERVER_ENABLED){
+  try{
+   const health=await evoxApiFetch('/api/health');
+   if(health&&health.ok&&health.storageBackend==='EVOX_SERVER_APPEND_ONLY'){
+    serverMode=true;
+    if(health.serverUtc){const st=Date.parse(health.serverUtc);if(Number.isFinite(st))serverClockOffsetMs=st-Date.now()}
+    const ws=await evoxApiFetch('/api/workspace');
+    if(ws.exists&&ws.workspace){val=ws.workspace}
+    else{const initial=seed();const saved=await evoxApiFetch('/api/workspace',{method:'PUT',body:JSON.stringify({workspace:evoxStripBlobs(initial),expectedRev:null})});val=saved.workspace}
+   }
+  }catch(e){console.warn('evox-api erişilemedi, yerel moda geçiliyor:',e.message);serverMode=false}
+ }
+ if(!serverMode){
+  try{db=await new Promise((res,rej)=>{let req=indexedDB.open('EvoxDemo360'+location.pathname,1);req.onupgradeneeded=()=>req.result.createObjectStore('workspace');req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error);req.onblocked=()=>rej(Error('Engellendi'))});
+  val=await loadCurrent();if(!val)val=await transaction(s=>s||seed());db.onversionchange=()=>db.close()}
+  catch{if(db)throw Error('Kayıt deposu okunamadı.');volatile=true;val=seed()}
+ }
  for(const ev of ['pointerdown','keydown','touchstart','wheel'])document.addEventListener(ev,vaultTimer,{passive:true});
  if(val.vault)return showUnlock();state=val;render()
 }
@@ -592,7 +624,12 @@ async function commit(fn){
  if(busy||locked)return false;busy=true;
  try{
   const revision=state.rev,next=structuredClone(state);fn(next);next.rev++;
-  if(!volatile){
+  if(serverMode){
+   const saved=await evoxApiFetch('/api/workspace',{method:'PUT',body:JSON.stringify({workspace:evoxStripBlobs(next),expectedRev:revision})});
+   next.rev=saved.rev;
+   next._serverSavedAtUtc=saved.workspace?._serverSavedAtUtc;
+   next._serverSavedAtTsi=saved.workspace?._serverSavedAtTsi;
+  }else if(!volatile){
    const store=vaultKey?await encodeStore(next,vaultKey,vaultSalt):next;
    await transaction(old=>{if(old?.rev!==revision||!!old.vault!==!!vaultKey)throw Error('Başka sekmede kayıt değişti. Sayfayı yenileyin.');return store})
   }
@@ -1297,7 +1334,7 @@ const payer=r=>r.sender?.trim()||r.name;
 const diffPayer=r=>fold(payer(r)).trim()!==fold(r.name).trim();
 const confirmed=r=>r.review&&r.review.scope===reviewScope(r)&&hasDoc(r)?r.review:null;
 const reviewScope=r=>JSON.stringify([r.name,r.ident,r.address,r.office,r.bank,r.ref,r.amount,r.sender,r.date,r.handAt,r.person,r.items,r.paid,r.notifiedAt,r.channel,r.remote,fileEntries(r).map(([k,f])=>[k,f.sha,f.date])]);
-const stampTime=()=>new Date(Date.now()+10800000).toISOString().slice(0,23);
+const stampTime=()=>new Date(Date.now()+serverClockOffsetMs+10800000).toISOString().slice(0,23);
 const localT=t=>t?fmt(t)+' · '+t.slice(11,19)+' TSİ':'';
 const complete=r=>fileEntries(r).length;
 const fileBtn=r=>'<button class="files '+(hasDoc(r)?'ok':'muted')+'" data-act="files" data-id="'+r.id+'" title="Evrak yükle">'+(hasDoc(r)?'<span class="evcount" aria-label="'+complete(r)+' ek">'+complete(r)+'</span>':I('folder'))+'Evrak yükle</button>';

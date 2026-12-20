@@ -1,0 +1,145 @@
+{
+  "legal_engine": {
+    "version": "4.0",
+    "effective_date": "2026-11-14",
+    "standard_name": "EVOX LEGAL SHIELD V4.0 — Uygulama ve Kabul Standardı",
+    "entity": "EVOX KIYMETLİ MADENLER TİCARET LİMİTED ŞİRKETİ",
+    "payment_channels_allowed": ["BANK_TRANSFER", "EFT", "FAST"],
+    "card_pos_enabled": false,
+    "max_acceptance_score": 100,
+    "sales_channels": [
+      "ONLINE_DISTANCE",
+      "PHYSICAL_STORE",
+      "REMOTE_ORDER_STORE_PICKUP",
+      "MARKETPLACE"
+    ],
+    "verification_states": [
+      "VERIFIED",
+      "PENDING",
+      "MISMATCH",
+      "NOT_AVAILABLE",
+      "NOT_CHECKED",
+      "NOT_APPLICABLE"
+    ],
+    "scoring_rules": {
+      "verified_only": true,
+      "pending_score": 0,
+      "mismatch_score": 0,
+      "not_available_score": 0,
+      "not_checked_score": 0,
+      "not_applicable_requires_audit_justification": true,
+      "prohibit_live_score_without_test_proof": true
+    },
+    "two_stage_locks": {
+      "pre_payment_lock": {
+        "required_controls": ["A01", "A02", "P01"],
+        "default_participant_policy": "BUYER_EQUALS_PAYER_EQUALS_RECIPIENT",
+        "third_party_payment_action": "REJECT_OR_REQUIRE_VERIFIED_PROXY_AND_BANK_APPROVAL",
+        "prohibit_requesting_customer_otp_or_cvv": true
+      },
+      "pre_delivery_lock": {
+        "required_controls": ["B01", "C01", "P01", "P02", "V01"],
+        "prohibit_delivery_on_critical_mismatch": true,
+        "atomic_signature_and_delivery_record": true,
+        "prohibit_completed_delivery_without_actual_handover": true
+      },
+      "file_closure_lock": {
+        "required_controls_all": true,
+        "required_score": 100,
+        "allow_open_while_pending_settlement_or_timestamp": true,
+        "prohibit_extending_statutory_consumer_rights": true
+      }
+    },
+    "weighted_criteria": {
+      "B01": {
+        "code": "B01",
+        "weight": 20,
+        "group": "BANK_PAYMENT",
+        "title": "Banka Özgün Tahsilat Kaydı (BANK_ORIGINATED)",
+        "description": "Banka API, ekstre veya MT940 özgün kaydı: işlem referansı, tutar (kuruş tam sayı), gönderen adı, maskeli gönderen IBAN ve valör zamanı."
+      },
+      "B03": {
+        "code": "B03",
+        "weight": 5,
+        "group": "BANK_PAYMENT",
+        "title": "İtiraz, İade ve Takas Durumu",
+        "description": "0 sorgulanmış kanalda NOT_CHECKED üretilir.",
+        "zero_queried_channels_state": "NOT_CHECKED"
+      },
+      "C01": {
+        "code": "C01",
+        "weight": 11,
+        "group": "PARTICIPANTS",
+        "title": "Katılımcı Ayrıştırması ve Temsil Yetkisi",
+        "roles": ["ORDERER", "PAYER", "INVOICE_RECIPIENT", "DELIVERY_RECIPIENT"]
+      },
+      "C02": {
+        "code": "C02",
+        "weight": 10,
+        "group": "PARTICIPANTS",
+        "title": "Çift Islak İmzalı 06B Gerçek Teslim Tutanağı",
+        "requires_wet_or_qualified_signature": true
+      },
+      "C03": {
+        "code": "C03",
+        "weight": 4,
+        "group": "PARTICIPANTS",
+        "title": "Bağımsız Teslim ve Zaman Doğrulaması"
+      },
+      "A01": {
+        "code": "A01",
+        "weight": 8,
+        "group": "PRE_SALE",
+        "title": "Ön Bilgilendirme ve Kalıcı Saklayıcı"
+      },
+      "A02": {
+        "code": "A02",
+        "weight": 4,
+        "group": "PRE_SALE",
+        "title": "Mesafeli Sözleşme ve Tüketici Hakları (TKHK m.15/1-a + ayıplı mal saklı)"
+      },
+      "P01": {
+        "code": "P01",
+        "weight": 10,
+        "group": "PRODUCT_INVENTORY",
+        "title": "Somut Ürün Tanımı, Kalibre Terazi Gramajı ve Tartım"
+      },
+      "P02": {
+        "code": "P02",
+        "weight": 5,
+        "group": "PRODUCT_INVENTORY",
+        "title": "Stok Çıkışı ve Satış Anlık Görüntüsü Eşleştirmesi"
+      },
+      "F01": {
+        "code": "F01",
+        "weight": 5,
+        "group": "FINANCIAL_TAX",
+        "title": "Mali Mutabakat (102/600) ve GİB e-Arşiv Benzersiz ETTN"
+      },
+      "F02": {
+        "code": "F02",
+        "weight": 5,
+        "group": "FINANCIAL_TAX",
+        "title": "MASAK Mevzuat Sürümü (2026.11-v3.0) ve Ön Kimlik Tespiti"
+      },
+      "V01": {
+        "code": "V01",
+        "weight": 5,
+        "group": "DATA_SECURITY",
+        "title": "Yasaklı Veri / İbare Tarama ve Erişim Kontrolü"
+      },
+      "V02": {
+        "code": "V02",
+        "weight": 3,
+        "group": "DATA_SECURITY",
+        "title": "KVKK Kurul Kararı 2026/347 Aydınlatma / Açık Rıza Ayrımı"
+      },
+      "D01": {
+        "code": "D01",
+        "weight": 5,
+        "group": "DATA_SECURITY",
+        "title": "Kriptografik SHA-256 Hash ve Bağımsız Zaman Kanıtı (OTS PENDING)"
+      }
+    }
+  }
+}
