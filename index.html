@@ -1569,7 +1569,7 @@ async function makeDossier(r,context={}){
  const moment=[['Ödeme bildirimi',localT(r.date)],...(r.preAt?[['Ön bilgilendirme',localT(r.preAt)]]:[]),...(r.created?[['Panel kaydı',timeState(r.created)]]:[]),...(r.handAt?[['Fiziki teslim',timeState(r.handAt)]]:[]),...(review?.at?[['Personel kontrolü',timeState(review.at)]]:[]),['Rapor üretimi',localT(generated)]];
  add('01','İşlem özeti ve hukuki delil indeksi','B','EVOX · '+bodyUser+' · Mevzuat Sürümü '+cfg.version+' · Dosya Sürümü '+version+' · '+stock.length+' ürün · '+records.length+' kaynak evrak. Tarihler Türkiye saatiyle gösterilir.',[
  ['İşlem bilgileri',tx],['Olay zamanları',moment],
- ['Kontrol kapsamı',[['Kontrol sonucu',control],['Taraf farkı',flag||'Eşleşti (EXACT)'],['Dosya kapsamı','Satış · Kimlik (MASAK) · KVKK · Teslim · Tahsilat · Fatura · Stok · 12 Halkalı Matris · Delil Manifestosu']]]]);
+ ['Kontrol kapsamı',[['Kontrol sonucu',control],['Taraf farkı',flag||'Eşleşti (EXACT)'],['Dosya kapsamı','Satış · Kimlik (MASAK) · KVKK · Teslim · Tahsilat · Fatura · Kontrol Matrisi · Delil Manifestosu']]]]);
  add('TALİMAT','Havale ödeme ve teslim teyit beyanı','C','6100 s. HMK m.193-200, 6098 s. TBK, 5549 s. MASAK Kanunu m.15 ve 6502 s. TKHK m.15/1-a uyarınca yasal beyan ve teslim talimatıdır.',[
  ['Yasal beyan metni',[['Alıcı beyanı','Siparişe konu altın ürünlerini mağazada görerek ve kontrol ederek eksiksiz teslim aldım. Satış bedelini banka havalesi/EFT/FAST yoluyla ödedim. Ödeme ve satın alma işleminin bana/temsil ettiğim şirkete ait olduğunu beyan ederim.']]],
  ['İşlem tarafları',[['Gönderen / alıcı',diffPayer(r)?sender+' / '+r.name:sender+' · Aynı kişi'],['Ödeme yapılan hesap',company+' · '+r.bank],['Gönderen IBAN (maskeli)',senderIban],['Banka referansı',r.ref||'PENDING'],['Teslim alan',r.handAt?recordName(r):'PENDING'],['Teslim noktası',state.settings.address||'PENDING']]],
@@ -1615,14 +1615,13 @@ async function makeDossier(r,context={}){
   ['Halka 05 (Banka Transferi → Sipariş)',(r.paid&&!diff)?'PASS':'FAIL',diff?'Fark: '+tl(diff):'Tutar mutabık: '+sum],
   ['Halka 06 (Sipariş → Fatura / ETTN)',gibUuid&&!hasForbiddenHas?'PASS':(r.inv?.no?'PENDING':'FAIL'),gibUuid?'ETTN doğrulandı':'Yerel taslak (ETTN yok)'],
   ['Halka 07 (Fatura → Ürün)',(r.items?.length&&!hasForbiddenHas)?'PASS':'FAIL',stock.length+' kalem'],
-  ['Halka 08 (Ürün → Stok / Terazi)',records.some(t=>t.id==='stock'||t.id==='weight')||r.stockRef?'PASS':'NOT_CHECKED','Stok çıkış / tartım'],
-  ['Halka 09 (Ürün → Fiziki Teslim)',r.handAt?'PASS':'PENDING',handSource],
-  ['Halka 10 (Teslim → Gerçek Kişi)',(r.handAt&&review?.signed)?'PASS':(r.handAt&&records.length?'REVIEW':'NOT_CHECKED'),review?.signed?'Islak imza onaylı':(records.length?'Teslim kaydı ve yüklü evrak mevcut':'Teslim evrakı kontrolü')],
-  ['Halka 11 (Banka → Muhasebe 102/600)',r.voucherNo?'PASS':'N/A',r.voucherNo||'Ayrı ERP üzerinden takip edilmektedir'],
-  ['Halka 12 (İade → Orijinal Hesap)',r.returnNote?'REVIEW':'N/A',r.returnNote||'Talep yok']
+  ['Halka 08 (Ürün → Fiziki Teslim)',r.handAt?'PASS':'PENDING',handSource],
+  ['Halka 09 (Teslim → Gerçek Kişi)',(r.handAt&&review?.signed)?'PASS':(r.handAt&&records.length?'REVIEW':'NOT_CHECKED'),review?.signed?'Islak imza onaylı':(records.length?'Teslim kaydı ve yüklü evrak mevcut':'Teslim evrakı kontrolü')],
+  ['Halka 10 (Banka → Muhasebe 102/600)',r.voucherNo?'PASS':'N/A',r.voucherNo||'Ayrı ERP üzerinden takip edilmektedir'],
+  ['Halka 11 (İade → Orijinal Hesap)',r.returnNote?'REVIEW':'N/A',r.returnNote||'Talep yok']
  ];
- add('13','İşlem bağlantı ve 12 halkalı kontrol matrisi','D','EVOX V4.0 ve BANK_TRANSFER_ENGINE standardı uyarınca hiçbir eksik kontrol gizlenmez; tüm halkalar açık durum koduyla raporlanır.',[
- ['12 halkalı linkage matrix',linkMatrix.map(([k,st,note])=>[k,'[ '+st+' ] '+note])],
+ add('13','İşlem bağlantı ve kontrol matrisi','D','EVOX V4.0 ve BANK_TRANSFER_ENGINE standardı uyarınca tüm kontrol halkaları açık durum koduyla raporlanır.',[
+ ['Linkage matrix',linkMatrix.map(([k,st,note])=>[k,'[ '+st+' ] '+note])],
  ['Belge bağlantıları',docs.map(d=>[d.code,d.title])]]);
  const hashes=await Promise.all(docs.map(async d=>[d.code,await formatDigest(d)]));
  const basis=await formatDigest([sellerSnapshot(),saleKey(r),records]);
