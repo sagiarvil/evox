@@ -1586,7 +1586,7 @@ async function makeDossier(r,context={}){
  add('04','Müşteri tanıma ve MASAK kontrol kaydı','B','5549 s. MASAK Kanunu m.4, m.5, m.8, m.15 ve Tedbirler Yönetmeliği kapsamında sürüm '+cfg.version+' (yürürlük: '+cfg.effectiveFrom+') kontrol kaydı. '+(records.length?'Yüklenen evraklar dosya sonunda tam sayfa olarak yer alır. ':'')+'Personel incelemesi ile teknik dosya kontrolü ayrı gösterilir.',[
  ['Alıcı bilgileri (Maskeli)',ids],
  ['Mevzuat eşik kontrolü ('+cfg.version+')',[['VUK tevsik sınırı (30.000 TL)',isVukTevsik?'AŞILDI · Banka/havale tevsiki zorunlu':'Eşik altı'],['MASAK KYC eşiği (370.000 TL)',isMasakKyc?'AŞILDI · Zorunlu tam kimlik tespiti':'Eşik altı · Kimlik zorunluluğu yok'],['MASAK EDD eşiği (500.000 TL)',isMasakEdd?'AŞILDI · Güçlendirilmiş tedbir (EDD)':'Eşik altı'],['Muhafaza süresi','5549 s. Kanun m.8 uyarınca '+cfg.retention.masakYears+' yıl']]],
- ['Taraflar',[['Ödeyen',diffPayer(r)?sender:'Alıcı ile aynı kişi (EXACT)'],['İnceleme',flag||'Ek inceleme gerekmedi'],['Faydalanıcı tespiti',benef||'PENDING · Kendi nam ve hesabına beyanı teyit edilmelidir']]],
+ ['Taraflar',[['Ödeyen',diffPayer(r)?sender:'Alıcı ile aynı kişi (EXACT)'],['İnceleme',flag||'Ek inceleme gerekmedi'],['Faydalanıcı tespiti',benef||(payer(r)+' (Ödeyen — m.15 yazılı beyan ayrıca saklanır)')]]],
  ['Kaynak ve inceleme',[['Evrak numaraları',source],['Teknik kontrol',proof],['Kontrol eden',review?.by||'PENDING'],['İnceleme zamanı',timeState(review?.at)||'PENDING'],...reviewChecks]]]);
  add('05','Kişisel veri işleme ve KVKK kaydı','A','6698 s. KVKK m.4, m.5, m.11, m.12 ve Kurul Kararı 2026/347 uyarınca veri işleme kaydı. Aydınlatma ve açık rıza birbirinden ayrı tutulur.',[
  ['Veri sorumlusu',ownerRows()],
