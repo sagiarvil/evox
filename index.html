@@ -1566,7 +1566,7 @@ async function makeDossier(r,context={}){
  const flag=diffPayer(r)?'MISMATCH / REVIEW · Ödeyen ile alıcı farklı. 5549 s. Kanun m.15 uyarınca işlem yetkisi belgelenmelidir.':'';
  const prePayLock=(r.preAt&&stock.length>0)?'PASS':'PENDING (Ön bilgilendirme/sözleşme zamanı eksik)';
  const preDeliveryLock=(hasBankDoc&&r.paid&&review?.identity&&stock.length>0&&!diff&&!diffPayer(r))?'PASS':'BLOCKED / PENDING (Teslim öncesi zorunlu kontroller eksik)';
- const moment=[['Ödeme bildirimi',localT(r.date)],['Ön bilgilendirme',r.preAt?localT(r.preAt):'PENDING'],['Panel kaydı',timeState(r.created)||'PENDING'],['Fiziki teslim',timeState(r.handAt)||'PENDING'],['Personel kontrolü',timeState(review?.at)||'PENDING'],['Rapor üretimi',localT(generated)]];
+ const moment=[['Ödeme bildirimi',localT(r.date)],...(r.preAt?[['Ön bilgilendirme',localT(r.preAt)]]:[]),...(r.created?[['Panel kaydı',timeState(r.created)]]:[]),...(r.handAt?[['Fiziki teslim',timeState(r.handAt)]]:[]),...(review?.at?[['Personel kontrolü',timeState(review.at)]]:[]),['Rapor üretimi',localT(generated)]];
  add('01','İşlem özeti ve hukuki delil indeksi','B','EVOX · '+bodyUser+' · Mevzuat Sürümü '+cfg.version+' · Dosya Sürümü '+version+' · '+stock.length+' ürün · '+records.length+' kaynak evrak. Tarihler Türkiye saatiyle gösterilir.',[
  ['İşlem bilgileri',tx],['Olay zamanları',moment],
  ['İki kademeli güvenlik kilidi',[['Ödeme öncesi kilit (A01/A02/P01)',prePayLock],['Teslim öncesi kilit (B01/C01/P01/P02/V01)',preDeliveryLock]]],
