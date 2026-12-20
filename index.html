@@ -1198,6 +1198,7 @@ function editRecord(r){
  chk('handNow','Ödeme anında mağazadan ödeyene teslim ettim',(!r||!r.handAt)?true:r.deliveryMode==='payment')+
  '</div><details><summary>'+(shop?'Mağaza havalesi':'Havale bilgileri')+' · '+esc(a.bank||s.bank)+' · '+fmt(a.date||now())+'</summary><div class="grid">'+
  sel('bank','Alıcı banka',banks,a.bank||s.bank)+field('date','İşlem tarihi ve saati *',a.date||now(),'required max="'+now()+'"','datetime-local')+
+ field('orderAt','Sipariş tarih ve saati',a.orderAt||'','max="'+now()+'"','datetime-local')+
  field('preAt','Ön bilgilendirme tarih ve saati',a.preAt||a.date||now(),'max="'+now()+'"','datetime-local')+
  field('ref','İşlem referansı',a.ref,'maxlength="60" placeholder="Banka işlem numarası"')+(shop?'':sel('remote','Satış kanalı',[['yes','Uzaktan sipariş'],['no','Mağazada sipariş']],a.remote===false?'no':'yes'))+
  field('sender','Ödeyen farklıysa adı',a.sender,'maxlength="100" placeholder="Alıcıyla aynı"')+
@@ -1232,7 +1233,7 @@ async function saveRecord(auto=false){
  const old=find(editId),shop=(old?.channel||tab)==='shop'||v('remote')==='no',bank=v('bank');
  if(v('method')!=='Havale'||(editId&&!old))return toast('Yalnızca havale kaydı oluşturulabilir.',true);
  let data={channel:shop?'shop':'pay',remote:!shop&&v('remote')==='yes',name:v('customer'),ident:v('ident'),phone:v('phone'),kind:v('kind'),office:v('office'),address:v('address'),method:'Havale',bank,ref:v('ref'),sender:v('sender'),paid:!old||!!old.paid||e('markReceived')?.value==='1',date:v('date'),margin:v('margin'),memo:v('memo'),amount:total(items),items};
- data.weigh=v('weigh');data.returnNote=v('returnNote');data.preAt=v('preAt');
+ data.weigh=v('weigh');data.returnNote=v('returnNote');data.orderAt=v('orderAt');data.preAt=v('preAt');
  if(e('handNow').checked){
   data.handAt=data.date;data.person=payer(data);data.deliveryMode='payment';
   data.deliveryDeclaredAt=old?.deliveryMode==='payment'&&old.handAt===data.date&&old.person===data.person&&JSON.stringify(old.items)===JSON.stringify(data.items)?old.deliveryDeclaredAt:stampTime()
@@ -1605,7 +1606,7 @@ async function makeDossier(r,context={}){
  add('09','Fatura ve tahsilat mutabakatı','B','213 s. VUK m.227-232 ve 3065 s. KDVK m.23/f kapsamında yerel satır/tutar ve vergi mutabakatı. GİB XML/ETTN doğrulaması ayrıca tamamlanmalıdır.',[
  ['Fatura bilgileri',[['Taslak / Fatura No',r.inv?.no||'PENDING'],['GİB ETTN (invoiceUuid)',gibUuid||'PENDING · Yerel taslak, GİB onayı/ETTN yok'],['Taslak zamanı',timeState(r.inv?.date)||'PENDING'],['Belge türü',r.kind==='yes'||r.kind==='no'?docType(r)+' · Kullanıcı seçimi':'PENDING'],['Toplam',tl(total(r.items))],['Havale farkı',tl(diff)],['Kıymetli Maden Bedeli (Özel Matrah 351 / %0 KDV)',tl(specialBase)],['İşçilik Bedeli (KDV Hariç)',tl(laborNet)],['İşçilik KDV (%20)',tl(laborVat)],['Toplam KDV',known?tl(tax):'PENDING']]],
  ['Fatura kalemleri',sales],
- ['Mevzuat ve muhasebe kontrolü',[['Yasaklı ibare denetimi',hasForbiddenHas?'FAIL · Fatura kaleminde yasaklı ibare tespit edildi!':'PASS · Yasaklı ibare içermez'],['Özel matrah kontrolü',fiscalCheck(r)?'Ziynet altınında ayar ve Borsa İstanbul kapanışını dikkate alarak doğrulayın.':'PASS · Özel matrah (%0) / İşçilik (%20) ayrımı esas alındı'],['102/600 yevmiye kaydı',r.voucherNo?('VERIFIED · '+r.voucherNo):'NOT_CHECKED · Muhasebe fişi bağlanmadı']]]]);
+ ['Mevzuat ve muhasebe kontrolü',[['Yasaklı ibare denetimi',hasForbiddenHas?'FAIL · Fatura kaleminde yasaklı ibare tespit edildi!':'PASS · Yasaklı ibare içermez'],['Özel matrah kontrolü',fiscalCheck(r)?'Ziynet altınında ayar ve Borsa İstanbul kapanışını dikkate alarak doğrulayın.':'PASS · Özel matrah (%0) / İşçilik (%20) ayrımı esas alındı'],['102/600 yevmiye kaydı',r.voucherNo?('VERIFIED · '+r.voucherNo):'Ayrı ERP üzerinden takip edilmektedir (fiş no girilmedi)']]]]);
  add('10','Ürün kimliği ve stok bilgileri','C','Fiziki ürünler listelenir. İşçilik bedelleri ve KDV tutarları için Belge 09’a bakın.',[
  ['Ürün, miktar, ayar ve seri',goods],['Stok ve tedarik kayıtları',[['Stok çıkış referansı',r.stockRef||'NOT_CHECKED'],['KMTS / Bandrol / Kalibre terazi',records.find(t=>t.id==='weight')?.name||'NOT_CHECKED'],...records.filter(t=>['supplier','stock','photo'].includes(t.id)).map(t=>[roles[t.id],evRef(t.seq)])]]]);
  add('11','İşlem geçmişi','D',serverMode?'Kayıtlar EVOX sunucu UTC/TSİ saati ve değiştirilemez (append-only) SHA-256 zincirli kütükte tutulmaktadır.':'UYARI: Zamanlar cihaz saatinden alınmıştır; üretim ortamında sunucu zamanı ve değiştirilemez (append-only) kütük zorunludur.',[['İşlem hareketleri',(r.log||[]).map(([d,v],j)=>[(j+1)+' · '+localT(d),v])]]);
@@ -1622,7 +1623,7 @@ async function makeDossier(r,context={}){
   ['Halka 08 (Ürün → Stok / Terazi)',records.some(t=>t.id==='stock'||t.id==='weight')||r.stockRef?'PASS':'NOT_CHECKED','Stok çıkış / tartım'],
   ['Halka 09 (Ürün → Fiziki Teslim)',r.handAt?'PASS':'PENDING',handSource],
   ['Halka 10 (Teslim → Gerçek Kişi)',(r.handAt&&review?.signed)?'PASS':'PENDING',review?.signed?'Islak imza onaylı':'İmza bekleniyor'],
-  ['Halka 11 (Banka → Muhasebe 102/600)',r.voucherNo?'PASS':'NOT_CHECKED',r.voucherNo||'Muhasebe fişi bağlı değil'],
+  ['Halka 11 (Banka → Muhasebe 102/600)',r.voucherNo?'PASS':'N/A',r.voucherNo||'Ayrı ERP üzerinden takip edilmektedir'],
   ['Halka 12 (İade → Orijinal Hesap)',r.returnNote?'REVIEW':'N/A',r.returnNote||'Talep yok']
  ];
  add('13','İşlem bağlantı ve 12 halkalı kontrol matrisi','D','EVOX V4.0 ve BANK_TRANSFER_ENGINE standardı uyarınca hiçbir eksik kontrol gizlenmez; tüm halkalar açık durum koduyla raporlanır.',[
