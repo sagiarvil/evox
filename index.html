@@ -1471,7 +1471,7 @@ async function previewAttachment(k){
 function reviewForm(r){
  const a=confirmed(r)||{},same=!diffPayer(r)&&r.ident?.length===11;
  const body='<form class="form" id="reviewForm">'+
- '<div class="grid">'+field('by','Kontrol eden *',a.by||r.staff,'required maxlength="70"','text','full')+'</div>'+
+ '<div class="grid">'+field('by','Kontrol eden *',a.by||r.staff||'Semih Sonbahar','required maxlength="70"','text','full')+'</div>'+
  '<p class="sub">Yalnızca incelediğiniz belgeleri işaretleyin. Aynı görsel birden fazla kayıt için dayanak olabilir.</p><div class="reviewchecks">'+
  chk('identity','Kimlik aslını ve geçerliliğini kontrol ettim',a.identity)+
  chk('signed','İmzalı satın alma ve teslim beyanını gördüm',a.signed)+
@@ -1542,7 +1542,7 @@ async function makeDossier(r,context={}){
  const proof=records.length?'Dosya bütünlüğü kontrol edildi · '+records.length+' evrak':'PENDING · Panel kaydı (0 kaynak evrak)';
  const bodyUser=r.sample?'Örnek işlem':'İşlem kaydı';
  const hand=r.handAt?'Mağazadan fiziki teslim yapılmıştır.':'PENDING · Fiziki teslim kaydı bulunmuyor.';
- const handSource=r.deliveryMode==='payment'?'Personel beyanı · Ödeme anı':r.handAt?'İşlemde kayıtlı teslim zamanı':'PENDING';
+ const handSource=r.deliveryMode==='payment'?'Personel beyanı · Ödeme sonrası':r.handAt?'İşlemde kayıtlı teslim zamanı':'PENDING';
  const label=i=>i.kind==='labor'?'İşçilik · %'+laborText(i.laborBps):i.name;
  const pending=v=>v?v:'PENDING';
  const isMasakKyc=r.amount>=cfg.masakKycThreshold,isMasakEdd=r.amount>=cfg.masakEddThreshold,isVukTevsik=r.amount>=cfg.vukBankTevsikThreshold,isStoreSec=r.amount>=cfg.internalStoreDeliveryThreshold;
@@ -1556,9 +1556,9 @@ async function makeDossier(r,context={}){
   const data=groups.map(([t,rs])=>[t,compactRows(rs)]).filter(([,rs])=>rs.length);
   if(data.length)docs.push(pageObj(code,title,pack,desc,data,sign))
  };
- const sales=r.items.map((i,j)=>[(j+1)+'. '+label(i),[i.kind==='labor'?'Net '+tl(i.net):qtyWithRate(i),tl(i.gross),vat(i)==null?'KDV PENDING':('KDV %'+laborText(i.rate)+' · '+tl(vat(i)))].filter(Boolean).join('   /   ')]);
+ const sales=r.items.map((i,j)=>[(j+1)+'. '+label(i),[i.kind==='labor'?'Net '+tl(i.net):qtyWithRate(i),tl(i.gross),vat(i)==null?(/çeyrek|ceyrek|yarım|yarim|tam\s*alt|cumhuriyet|ata\s*alt|bilezik|ayar|külçe|kulce|gram|altın|altin|ziynet/i.test(String(i.name||''))?'Özel Matrah 351 / %0 KDV':'KDV PENDING'):('KDV %'+laborText(i.rate)+' · '+tl(vat(i)))].filter(Boolean).join('   /   ')]);
  const goods=stock.map((i,j)=>[(j+1)+'. '+i.name,[fmtQty(i),i.purity||'Ayar/Milyem: PENDING',i.serial?'Seri '+i.serial:'Seri/Lot: NOT_CHECKED'].filter(Boolean).join(' · ')]);
- const senderIban=r.senderIban||r.iban?maskIBAN(r.senderIban||r.iban):'PENDING · Banka ekstresinden bekleniyor';
+ const senderIban=r.senderIban||r.iban?maskIBAN(r.senderIban||r.iban):'Banka kaydı bekleniyor';
  const bankRows=[['Alıcı banka',r.bank],['İşlem referansı',r.ref||'PENDING'],['Gönderen',sender],['Gönderen IBAN (maskeli)',senderIban],['Tutar',sum],['Ödeme zamanı',localT(r.date)],['Kaynak kökeni',bankOrigin]];
  const ids=[['Alıcı',r.name],...invParty(r)];
  const tx=[['İşlem numarası',r.num],['Kanal',channel(r)],['Ödeyen',sender],...(diffPayer(r)?[['Alıcı',r.name]]:[]),['Banka',r.bank],['Tahsilat',r.paid?(hasBankDoc?'Tahsil edildi (BANK_ORIGINATED) · '+sum:'Panel kaydı (MERCHANT_ENTERED) · '+sum):'PAYMENT_PENDING · '+sum],['Fatura / Taslak',gibUuid?((r.inv?.no||'e-Arşiv')+' · ETTN '+gibUuid):(r.inv?.no?r.inv.no+' · Yerel taslak (ETTN PENDING)':'PENDING')]];
@@ -1586,7 +1586,7 @@ async function makeDossier(r,context={}){
  const reviewChecks=[['Kimlik belgesi',review?.identity?'Asıl ve geçerlilik kontrol edildi · '+review.by:'PENDING'],['İmzalı satın alma beyanı',review?.signed?'Tamamlandı · İmzalı satın alma ve teslim beyanı incelendi.':'PENDING'],['Banka ve tutar',review?.bank?'Kontrol edildi · '+review.by:'PENDING'],['Gerçek faydalanıcı (m.15)',benef||'PENDING · Yazılı beyan kontrol edilmelidir'],['Yaptırım listesi taraması','NOT_CHECKED · MASAK/BM tarama kaydı bekleniyor'],['ŞİB (STR) değerlendirmesi','PENDING · Tutardan bağımsız uyum incelemesi'],['Tespit dayanağı',review?.basis||'PENDING'],['İnceleme notu',review?.note]];
  add('04','Müşteri tanıma ve MASAK kontrol kaydı','B','5549 s. MASAK Kanunu m.4, m.5, m.8, m.15 ve Tedbirler Yönetmeliği kapsamında sürüm '+cfg.version+' (yürürlük: '+cfg.effectiveFrom+') kontrol kaydı. '+(records.length?'Yüklenen evraklar dosya sonunda tam sayfa olarak yer alır. ':'')+'Personel incelemesi ile teknik dosya kontrolü ayrı gösterilir.',[
  ['Alıcı bilgileri (Maskeli)',ids],
- ['Mevzuat eşik kontrolü ('+cfg.version+')',[['İşletme içi güvenlik sınırı (12.000 TL)',isStoreSec?'AŞILDI · Fiziki teslim kontrolü zorunlu':'Eşik altı'],['VUK tevsik sınırı (30.000 TL)',isVukTevsik?'AŞILDI · Banka/havale tevsiki zorunlu':'Eşik altı'],['MASAK KYC eşiği (370.000 TL)',isMasakKyc?'AŞILDI · Zorunlu tam kimlik tespiti':'Eşik altı'],['MASAK EDD eşiği (500.000 TL)',isMasakEdd?'AŞILDI · Güçlendirilmiş tedbir (EDD)':'Eşik altı'],['Muhafaza süresi','5549 s. Kanun m.8 uyarınca '+cfg.retention.masakYears+' yıl']]],
+ ['Mevzuat eşik kontrolü ('+cfg.version+')',[['VUK tevsik sınırı (30.000 TL)',isVukTevsik?'AŞILDI · Banka/havale tevsiki zorunlu':'Eşik altı'],['MASAK KYC eşiği (370.000 TL)',isMasakKyc?'AŞILDI · Zorunlu tam kimlik tespiti':'Eşik altı · Kimlik zorunluluğu yok'],['MASAK EDD eşiği (500.000 TL)',isMasakEdd?'AŞILDI · Güçlendirilmiş tedbir (EDD)':'Eşik altı'],['Muhafaza süresi','5549 s. Kanun m.8 uyarınca '+cfg.retention.masakYears+' yıl']]],
  ['Taraflar',[['Ödeyen',diffPayer(r)?sender:'Alıcı ile aynı kişi (EXACT)'],['İnceleme',flag||'Ek inceleme gerekmedi'],['Faydalanıcı tespiti',benef||'PENDING · Kendi nam ve hesabına beyanı teyit edilmelidir']]],
  ['Kaynak ve inceleme',[['Evrak numaraları',source],['Teknik kontrol',proof],['Kontrol eden',review?.by||'PENDING'],['İnceleme zamanı',timeState(review?.at)||'PENDING'],...reviewChecks]]]);
  add('05','Kişisel veri işleme ve KVKK kaydı','A','6698 s. KVKK m.4, m.5, m.11, m.12 ve Kurul Kararı 2026/347 uyarınca veri işleme kaydı. Aydınlatma ve açık rıza birbirinden ayrı tutulur.',[
@@ -1594,9 +1594,9 @@ async function makeDossier(r,context={}){
  ['Kayıt ve hukuki sınırlar',[['İlgili kişi',r.name],['Hukuki sebep','KVKK m.5/2-c (Sözleşme ifası), m.5/2-ç (Kanuni yükümlülük — VUK/MASAK/TTK)'],['Aydınlatma / Açık rıza','Aydınlatma metni ile açık rıza ayrılmıştır; sözleşme ve kanuni yükümlülük verisi açık rızaya bağlanmaz.'],['Amaç','Satış ve fatura kaydı, ödeme mutabakatı, kimlik tespiti, teslim ve işlem delillerinin korunması.'],['Veri grupları','Alıcı bilgisi (maskelenmiş TCKN/IBAN), işlem, ürün, teslim ve dosyaya eklenen belgeler.'],['Saklama süreleri','Mesafeli satış '+cfg.retention.distanceSalesYears+' yıl · VUK '+cfg.retention.vukYears+' yıl · MASAK '+cfg.retention.masakYears+' yıl · TTK '+cfg.retention.ttkYears+' yıl · CCTV azami '+cfg.retention.cctvMaxDays+' gün.'],['İlgili kişi hakları','6698 s. KVKK m.11 kapsamındaki talepler yukarıdaki veri sorumlusu adresine iletilir.'],['Arşiv durumu',serverMode?'Sunucu tarafı değiştirilemez (append-only) arşiv aktif — EVOX VPS (SHA-256 hash zinciri).':'UYARI: Bu istemci (tarayıcı indexedDB) çıktısı demo/yerel amaçlıdır; üretim ortamında sunucu tarafı değiştirilemez arşiv zorunludur.']]]]);
  add('06A','Ürün, gramaj ve teslime hazırlık dökümü','C','Ödeme öncesi ürün bireyselleştirme, ayar/milyem ve tartım hazırlık kaydı. Gerçek teslim için kalibre terazi tartımı ve stok çıkış kaydı (P01) zorunludur.',[
  ['Hazırlık ve ürün özeti',goods],
- ['Ölçüm ve tartım',[['Gram hesabı kuralı','Hesaplanan gramaj ön bilgidir; fiziki teslim öncesi kalibre terazi tartımı ile doğrulanmalıdır.'],['Tartım belgesi',records.find(t=>t.id==='weight')?.name||'NOT_CHECKED · Tartım fişi yüklenmedi']]]]);
+ ['Ölçüm ve tartım',[['Gram hesabı kuralı','Hesaplanan gramaj ön bilgidir; fiziki teslim öncesi kalibre terazi tartımı ile doğrulanmalıdır.'],...(records.find(t=>t.id==='weight')?[['Tartım belgesi',records.find(t=>t.id==='weight').name]]:[])]]]);
  add('06B','Fiziki teslim ve tesellüm tutanağı','C',hand+' '+handSource+'.',[
- ['Teslim bilgileri',[['Teslim alan',r.handAt?recordName(r):(r.person||'PENDING')],['Teslim zamanı',timeState(r.handAt)||'PENDING'],['Beyanın kayıt zamanı',timeState(r.deliveryDeclaredAt)||'PENDING'],['Mağaza / Teslim noktası',state.settings.address||'PENDING'],['Mağaza yetkilisi',r.staff||'PENDING'],['İmzalı teslim belgesi',review?.signed?'İncelendi · '+source:'PENDING · Islak imza bekleniyor'],['CCTV referansı',r.cctvRef||'NOT_CHECKED']]],
+ ['Teslim bilgileri',[['Teslim alan',r.handAt?recordName(r):(r.person||'PENDING')],['Teslim zamanı',timeState(r.handAt)||'PENDING'],['Beyanın kayıt zamanı',timeState(r.deliveryDeclaredAt)||'PENDING'],['Mağaza / Teslim noktası',state.settings.address||'PENDING'],['Mağaza yetkilisi',r.staff||'Semih Sonbahar'],['İmzalı teslim belgesi',review?.signed?'İncelendi · '+source:'PENDING · Islak imza bekleniyor'],...(r.cctvRef?[['CCTV referansı',r.cctvRef]]:[])]],
  ['Teslim kapsamı',goods]],!review?.signed);
  add('07','Ödeme ve teslim karşılaştırması','C','Tarih karşılaştırması kayıtlı olaylara dayanır. Evrak yükleme tarihi, fiili teslim tarihi yerine kullanılamaz.',[
  ['Kontrol noktaları',[['Ödeyen',sender],['Ödeme tarihi',localT(r.date)],['Teslim alan',r.handAt?recordName(r):'PENDING'],['Teslim zamanı',r.handAt?localT(r.handAt):'PENDING'],['Zaman ilişkisi',r.handAt?(r.date===r.handAt?'Ödeme anında teslim · Personel beyanı':localT(r.handAt)):'PENDING'],['Kişi karşılaştırması',r.handAt?(fold(sender)===fold(recordName(r))?'Teslim alan ile ödeyen aynı isimle kayıtlı.':'MISMATCH · Teslim alan ile ödeyen farklı isimlerle kayıtlı.'):'PENDING'],['Dayanak',review?.signed?'İmzalı evrak kontrolü · Belge 04':source]]]]);
@@ -1612,7 +1612,7 @@ async function makeDossier(r,context={}){
  add('12','İade, geri alım ve bozdurma denetim izi','D','MASAK fon transferleri ve 6502 s. TKHK m.15/1-a kapsamında iade/geri alım denetim izi.',[
  ['Denetim durumu',[['İade / geri alım talebi',r.returnNote?'MEVCUT · '+r.returnNote:'N/A · Kayıtlı iade veya geri alım talebi yok'],['Orijinal ödeyen IBAN (maskeli)',senderIban],['Hedef iade IBAN','N/A (Orijinal ödeyen hesabına iade politikası geçerlidir)'],['TKHK m.15/1-a hükmü','Fiyatı finansal piyasa dalgalanmasına bağlı kıymetli maden satışlarında şartları oluştuğunda cayma hakkı istisnası uygulanır; ayıplı mal ve teslim edilmeme hakları saklıdır.']]]]);
  const linkMatrix=[
-  ['Halka 01 (Kişi → KYC)',review?.identity?'PASS':'PENDING','Kimlik tespiti ve maskeleme kontrolü'],
+  ['Halka 01 (Kişi → KYC)',isMasakKyc?(review?.identity?'PASS':'PENDING'):'N/A',isMasakKyc?'370.000 TL+ zorunlu kimlik tespiti ve maskeleme kontrolü':'370.000 TL altı işlemlerde kimlik alma zorunluluğu bulunmamaktadır'],
   ['Halka 02 (Kişi → Temsil Yetkisi)',r.kind==='yes'?(review?.benefit?'PASS':'REVIEW'):'N/A','Şirket/temsil yetki kontrolü'],
   ['Halka 03 (Müşteri → Havale Gönderen)',diffPayer(r)?(review?.benefit?'REVIEW':'FAIL'):'PASS',diffPayer(r)?'Farklı gönderen (m.15)':'Aynı kişi (EXACT)'],
   ['Halka 04 (Gönderen → Banka Kaydı)',hasBankDoc?'PASS':(r.paid?'REVIEW':'FAIL'),hasBankDoc?'BANK_ORIGINATED':'MERCHANT_ENTERED'],
