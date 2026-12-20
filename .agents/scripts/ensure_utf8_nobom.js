@@ -5,25 +5,35 @@
 
 const fs = require('fs');
 
+function stripBomFile(file) {
+  if (!file || !fs.existsSync(file)) return;
+  const ext = file.split('.').pop().toLowerCase();
+  if (['html', 'htm', 'js', 'json', 'css', 'md', 'txt', 'sh'].includes(ext)) {
+    const buf = fs.readFileSync(file);
+    if (buf.length >= 3 && buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF) {
+      fs.writeFileSync(file, buf.subarray(3));
+    }
+  }
+}
+
+if (process.argv.length > 2) {
+  for (const arg of process.argv.slice(2)) stripBomFile(arg);
+  process.exit(0);
+}
+
 let raw = '';
-try {
-  raw = fs.readFileSync(0, 'utf8');
-} catch (_) {}
+if (!process.stdin.isTTY) {
+  try {
+    raw = fs.readFileSync(0, 'utf8');
+  } catch (_) {}
+}
 
 if (raw) {
   try {
     const payload = JSON.parse(raw);
     const args = (payload.toolCall && payload.toolCall.args) || {};
     const file = args.TargetFile || args.FilePath || args.AbsolutePath || args.Path;
-    if (file && fs.existsSync(file)) {
-      const ext = file.split('.').pop().toLowerCase();
-      if (['html', 'htm', 'js', 'json', 'css', 'md', 'txt', 'sh'].includes(ext)) {
-        const buf = fs.readFileSync(file);
-        if (buf.length >= 3 && buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF) {
-          fs.writeFileSync(file, buf.subarray(3));
-        }
-      }
-    }
+    stripBomFile(file);
   } catch (_) {}
 }
 

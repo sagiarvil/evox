@@ -41,7 +41,7 @@ const {
 
 const HOST = process.env.EVOX_HOST || '127.0.0.1';
 const PORT = Number(process.env.EVOX_PORT || 8785);
-const MAX_BODY_BYTES = Number(process.env.EVOX_MAX_BODY_BYTES || 15 * 1024 * 1024);
+const MAX_BODY_BYTES = Number(process.env.EVOX_MAX_BODY_BYTES || 32 * 1024 * 1024);
 const API_TOKEN = process.env.EVOX_API_TOKEN || '';
 const ALLOWED_ORIGINS = (process.env.EVOX_ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
 const STATIC_DIR = path.resolve(process.env.EVOX_STATIC_DIR || path.join(__dirname, '..'));

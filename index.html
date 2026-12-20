@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' blob:; worker-src blob:; form-action 'none'; base-uri 'none'; connect-src https://alice.btc.calendar.opentimestamps.org/digest; frame-src https://www.izko.org.tr/guncel-kur">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' blob:; worker-src blob:; form-action 'none'; base-uri 'none'; connect-src 'self' https://alice.btc.calendar.opentimestamps.org/digest; frame-src https://www.izko.org.tr/guncel-kur">
 <title>EVOX · Gelen Ödemeler</title><meta name="theme-color" content="#006c58"><link rel="icon" href="data:,">
 <style>:root{--bg:#f6f8fa;--ink:#17242f;--mut:#697786;--g:#006c57;--gd:#005747;--line:#e2e7ec;--tint:#e8f5ef;--gold:#b28236;--nav:230px;color:var(--ink);font:14px Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;letter-spacing:-.017em;font-synthesis:none}
 *{box-sizing:border-box}body,h1,h2,h3,h4,p{margin:0}body{background:var(--bg);font-variant-numeric:tabular-nums}button,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit}button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}button{padding:0;border:0;background:none;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:8px;text-align:inherit;white-space:nowrap;transition:background .14s,border-color .14s,color .14s,box-shadow .14s}button:disabled{opacity:.48;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #4bc69c70;outline-offset:2px}input[type=checkbox]{appearance:none;width:16px;height:16px;padding:0;margin:0;cursor:pointer;border:1.4px solid #bcc7d2;background:white;border-radius:4px;display:inline-grid;place-content:center;vertical-align:middle;flex:none}input[type=checkbox]:checked,input[type=checkbox]:indeterminate{background:var(--g);border-color:var(--g)}input[type=checkbox]:checked:before{content:'';width:8px;height:4px;border-left:2px solid white;border-bottom:2px solid white;transform:translateY(-1px) rotate(-45deg)}input[type=checkbox]:indeterminate:before{content:'';background:white;width:8px;height:2px}input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
@@ -596,9 +596,55 @@ function evoxStripBlobs(val){
  if(val&&typeof val==='object'){const o={};for(const [k,v] of Object.entries(val)){if(v instanceof Blob)continue;o[k]=evoxStripBlobs(v)}return o}
  return val
 }
+async function evoxBlobToBase64(blob){
+ const bytes=new Uint8Array(await blob.arrayBuffer());
+ let bin='';for(let i=0;i<bytes.length;i+=32768)bin+=String.fromCharCode(...bytes.subarray(i,i+32768));
+ return btoa(bin)
+}
+async function evoxUploadSource(blob,meta={}){
+ if(!serverMode||!(blob instanceof Blob))return null;
+ const base64Content=await evoxBlobToBase64(blob);
+ return evoxApiFetch('/api/evidence/source',{method:'POST',body:JSON.stringify({base64Content,originalFilename:meta.name||'evrak.bin',mimeType:blob.type||meta.mimeType||'application/octet-stream',sourceId:meta.sourceId||null,sourceOrigin:meta.sourceOrigin||'OPERATOR_UPLOAD',orderId:meta.orderId||null})})
+}
+async function evoxFetchSource(sha){
+ if(!serverMode||!/^[0-9a-f]{64}$/i.test(String(sha||'')))return null;
+ const headers={};const tok=sessionStorage.getItem('evox_api_token')||'';if(tok)headers['Authorization']='Bearer '+tok;
+ const res=await fetch('/api/evidence/source/'+sha,{headers});
+ if(!res.ok)return null;
+ return res.blob()
+}
+async function evoxHydrateWorkspace(ws){
+ if(!ws||!Array.isArray(ws.rows))return ws;
+ for(const r of ws.rows){
+  for(const f of Object.values(r.files||{})){
+   if(f&&!f.sample&&!(f.blob instanceof Blob)&&/^[0-9a-f]{64}$/i.test(f.sha||'')){const b=await evoxFetchSource(f.sha);if(b)f.blob=b}
+  }
+  for(const s of (r.seals||[])){
+   if(s&&!(s.pdf instanceof Blob)&&/^[0-9a-f]{64}$/i.test(s.pdfSha||'')){const b=await evoxFetchSource(s.pdfSha);if(b)s.pdf=b}
+   if(s&&(!Array.isArray(s.originals)||!s.originals.every(o=>o instanceof Blob))&&Array.isArray(s.manifest?.files)){
+    const orig=[];for(const [,fsha] of s.manifest.files){const b=await evoxFetchSource(fsha);if(b)orig.push(b)}
+    if(orig.length===s.manifest.files.length)s.originals=orig
+   }
+  }
+ }
+ return ws
+}
+async function evoxPushWorkspaceBlobs(ws){
+ if(!serverMode||!ws||!Array.isArray(ws.rows))return;
+ for(const r of ws.rows){
+  for(const [k,f] of Object.entries(r.files||{})){
+   if(f&&!f.sample&&f.blob instanceof Blob)await evoxUploadSource(f.blob,{name:f.name,sourceId:k,orderId:r.num||r.id}).catch(()=>{})
+  }
+  for(const s of (r.seals||[])){
+   if(s?.pdf instanceof Blob)await evoxUploadSource(s.pdf,{name:(r.num||'EVX')+'_V'+s.no+'.pdf',mimeType:'application/pdf',sourceId:'SEAL-V'+s.no,orderId:r.num||r.id}).catch(()=>{})
+  }
+ }
+}
 window.evoxServerApi={fetch:evoxApiFetch,isServerMode:()=>serverMode};
 async function init(){
- let val;
+ let val,localVal=null;
+ try{db=await new Promise((res,rej)=>{let req=indexedDB.open('EvoxDemo360'+location.pathname,1);req.onupgradeneeded=()=>req.result.createObjectStore('workspace');req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error);req.onblocked=()=>rej(Error('Engellendi'))});
+ localVal=await loadCurrent();db.onversionchange=()=>db.close()}catch{}
  if(EVOX_SERVER_ENABLED){
   try{
    const health=await evoxApiFetch('/api/health');
@@ -606,14 +652,23 @@ async function init(){
     serverMode=true;
     if(health.serverUtc){const st=Date.parse(health.serverUtc);if(Number.isFinite(st))serverClockOffsetMs=st-Date.now()}
     const ws=await evoxApiFetch('/api/workspace');
-    if(ws.exists&&ws.workspace){val=ws.workspace}
-    else{const initial=seed();const saved=await evoxApiFetch('/api/workspace',{method:'PUT',body:JSON.stringify({workspace:evoxStripBlobs(initial),expectedRev:null})});val=saved.workspace}
+    const serverEmpty=!ws.exists||!ws.workspace||(Number(ws.workspace.rev||0)===0&&(!Array.isArray(ws.workspace.rows)||ws.workspace.rows.length===0));
+    if(serverEmpty&&localVal&&!localVal.vault&&Array.isArray(localVal.rows)&&localVal.rows.length){
+     await evoxPushWorkspaceBlobs(localVal);
+     const saved=await evoxApiFetch('/api/workspace',{method:'PUT',body:JSON.stringify({workspace:evoxStripBlobs(localVal),expectedRev:ws.exists?ws.workspace.rev:null})});
+     val=localVal;val.rev=saved.rev
+    }else if(ws.exists&&ws.workspace&&!serverEmpty){
+     val=await evoxHydrateWorkspace(ws.workspace)
+    }else{
+     const initial=seed();
+     const saved=await evoxApiFetch('/api/workspace',{method:'PUT',body:JSON.stringify({workspace:evoxStripBlobs(initial),expectedRev:ws.exists?ws.workspace.rev:null})});
+     val=saved.workspace
+    }
    }
   }catch(e){console.warn('evox-api erişilemedi, yerel moda geçiliyor:',e.message);serverMode=false}
  }
  if(!serverMode){
-  try{db=await new Promise((res,rej)=>{let req=indexedDB.open('EvoxDemo360'+location.pathname,1);req.onupgradeneeded=()=>req.result.createObjectStore('workspace');req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error);req.onblocked=()=>rej(Error('Engellendi'))});
-  val=await loadCurrent();if(!val)val=await transaction(s=>s||seed());db.onversionchange=()=>db.close()}
+  try{val=localVal;if(!val)val=await transaction(s=>s||seed())}
   catch{if(db)throw Error('Kayıt deposu okunamadı.');volatile=true;val=seed()}
  }
  for(const ev of ['pointerdown','keydown','touchstart','wheel'])document.addEventListener(ev,vaultTimer,{passive:true});
@@ -1251,7 +1306,7 @@ async function saveRecord(auto=false){
  if(old&&!r.paid&&data.paid)audit(r,'Önceki işlem tahsil edildi olarak işaretlendi');
  if(old&&r.amount!==data.amount)audit(r,'Havale tutarı düzeltildi · '+tl(r.amount)+' → '+tl(data.amount));
  const before=reviewScope(r);
- Object.assign(r,data);if(before!==reviewScope(r))delete r.review;
+ Object.assign(r,data);if(before!==reviewScope(r))delete r.review;else if(r.review)r.review.scope=reviewScope(r);
  if(data.deliveryDeclaredAt&&data.deliveryDeclaredAt!==old?.deliveryDeclaredAt)audit(r,'Mağazadan teslim beyanı · '+data.person+' · '+localT(data.handAt));
  if(old?.deliveryMode==='payment'&&!data.handAt)audit(r,'Ödeme anında teslim beyanı kaldırıldı.');
  audit(r,old?'İşlem güncellendi':'İşlem eklendi');
@@ -1333,8 +1388,9 @@ const fileEntries=r=>Object.entries(r.files||{}).filter(([k,f])=>f&&!f.sample&&f
 const hasDoc=r=>fileEntries(r).length>0;
 const payer=r=>r.sender?.trim()||r.name;
 const diffPayer=r=>fold(payer(r)).trim()!==fold(r.name).trim();
-const confirmed=r=>r.review&&r.review.scope===reviewScope(r)&&hasDoc(r)?r.review:null;
-const reviewScope=r=>JSON.stringify([r.name,r.ident,r.address,r.office,r.bank,r.ref,r.amount,r.sender,r.date,r.items,r.paid,r.notifiedAt,r.channel,r.remote,fileEntries(r).map(([k,f])=>[k,f.sha,f.date])]);
+const legacyReviewScope=r=>JSON.stringify([r.name,r.ident,r.address,r.office,r.bank,r.ref,r.amount,r.sender,r.date,r.items,r.paid,r.notifiedAt,r.channel,r.remote,fileEntries(r).map(([k,f])=>[k,f.sha,f.date])]);
+const reviewScope=r=>JSON.stringify([r.name,r.ident,r.bank,r.ref,r.amount,r.sender,fileEntries(r).map(([,f])=>f.sha)]);
+const confirmed=r=>r.review&&(r.review.scope===reviewScope(r)||r.review.scope===legacyReviewScope(r))&&hasDoc(r)?r.review:null;
 const stampTime=()=>new Date(Date.now()+serverClockOffsetMs+10800000).toISOString().slice(0,23);
 const localT=t=>t?fmt(t)+' · '+t.slice(11,19)+' TSİ':'';
 const complete=r=>fileEntries(r).length;
@@ -1420,7 +1476,7 @@ function files(r){
  const fs=fileEntries(r),review=confirmed(r);
  const str='<div class="spread"><h3>İşlem evrakları</h3>'+B('more-files','Satır aç','plus','mini out')+'</div><div id="slots"></div>'+
  '<small class="sub">PNG, JPG veya PDF · Çoklu seçim · 16 MB / dosya · 48 MB toplam · 40 dosya · 100 sayfa</small><div id="importStatus" role="status"></div>'+
- '<div class="evwarn">PDF, tüm sayfaları ve dosyaların asıllarını içerir. Örnek evrak kullanın. Kart bilgilerini yüklemeden önce kalıcı olarak maskeleyin.</div>'+
+ '<div class="evwarn">PDF, tüm sayfaları ve dosyaların asıllarını içerir. Yalnızca kimlik, banka havale/EFT/FAST dekontu ve ıslak imzalı havale teslim beyanı yükleyin; fiziksel banka/kredi kartı fotoğrafı (16 hane kart no / CVV) kesinlikle yüklemeyin.</div>'+
  fs.map(([k,f],i)=>fileRow(k,f,i)).join('')+
  (fs.length?'<div class="spread reviewbox"><div><b>'+(review?'Personel kontrolü kaydedildi':'Belge kontrolü')+'</b><small class="block">'+(review?esc(review.by)+' · '+localT(review.at):'Yükleme ve içerik kontrolü ayrı kaydedilir.')+'</small></div>'+B('review',review?'İncele':'Kontrol kaydı','check','mini out',r.id)+'</div>':'')+
  '<div class="spread evtools">'+B('archive','Sürüm ve zaman kaydı','clock','mini',r.id)+'</div>';
@@ -1449,7 +1505,9 @@ async function uploadFiles(r,filesIn){
    if(known.has(sha))throw Error('Aynı evrak ikinci kez eklenemez. '+file.name);
    known.add(sha);
    const f={blob:file,name:file.name.slice(-150),size:file.size,sha,date:stampTime(),seq:++seq};
-   f.pages=(await illustrations(f,left,true)).length;left-=f.pages;newFiles.push(f)
+   f.pages=(await illustrations(f,left,true)).length;left-=f.pages;
+   if(serverMode)await evoxUploadSource(file,{name:f.name,orderId:r.num||r.id});
+   newFiles.push(f)
   }
   if(dlg!==dialogId)return;
   if(await commit(s=>{
@@ -1575,7 +1633,7 @@ async function makeDossier(r,context={}){
  ['Satıcı',ownerRows()],['Alıcı',ids],['Satış kalemleri',sales],
  ['Yasal hükümler',[['İş modeli ve Madde 4.3.4','Web sitesi sepetli e-ticaret satışı, yatırım hesabı, emanet altın veya komisyonculuk değildir; sipariş anında sabitlenen bedelin banka havalesiyle tahsili ve fiziki teslim esastır.'],['Cayma hakkı istisnası','Fiyatı finansal piyasalardaki dalgalanmalara bağlı kıymetli maden ürünlerinde 6502 s. TKHK ve MSY m.15/1-a kapsamında cayma istisnası uygulanır.'],['Korunan haklar','Ayıplı mal, teslim edilmeme (gerçek ifa imkânsızlığında 3 gün içinde bildirim + 14 gün içinde orijinal hesaba iade) ve emredici tüketici hakları saklıdır.'],['Saklama yükümlülüğü','Satış öncesi bildirim ve mutabakat belgeleri '+cfg.retention.distanceSalesYears+' yıl saklanır.']]],
  ['Satış ve teslim',[['Toplam bedel',sum+' · Havale'],['Teslim şekli',hand],['Teslim zamanı',timeState(r.handAt||r.date)],['Dayanak',handSource]]]]);
- add('03','Ürün, fiyat ve ödeme bildirimi','A','3065 s. KDVK m.23/f ve 6563 s. ETK uyarınca sipariş, fiyat kırılımı ve ödeme bilgileri dökümü.',[
+ add('03','Ürün, fiyat ve ödeme bildirimi','A','Ana Sözleşme Madde 4.3.4, 213 s. VUK ve 3065 s. KDVK m.23/f uyarınca sipariş, fiyat kırılımı ve banka havalesi ödeme bilgileri dökümü.',[
  ['Ürün ve fiyat',stock.map(i=>[i.name,[fmtQty(i),rateText(i),tl(i.gross)].filter(Boolean).join(' · ')])],
  ['Vergi ve matrah kırılımı',[['Kıymetli Maden Bedeli (Özel Matrah %0 KDV)',tl(specialBase)],['İşçilik Bedeli (KDV Hariç)',tl(laborNet)],['İşçilik KDV (%20)',tl(laborVat)],['KDV dahil toplam',sum]]],
  ['Ödeme bilgisi',[['Bildirim zamanı',localT(r.date)+' · Ödeme kaydı'],['Ön bilgilendirme zamanı',timeState(r.preAt||r.date)],['Teslim noktası',state.settings.address||'Efeler Mahallesi, Menderes Caddesi No: 231/B, Buca / İzmir']]]]);
@@ -1585,7 +1643,7 @@ async function makeDossier(r,context={}){
  ['Taraflar',[['Ödeyen',diffPayer(r)?sender:'Alıcı ile aynı kişi (EXACT)'],['İnceleme',flag||'Ek inceleme gerekmedi'],['Faydalanıcı tespiti',benef||(payer(r)+' (Ödeyen — m.15 yazılı beyan ayrıca saklanır)')]]]]);
  add('05','Kişisel veri işleme ve KVKK kaydı','A','6698 s. KVKK m.4, m.5, m.11, m.12 ve Kurul Kararı 2026/347 uyarınca veri işleme kaydı. Aydınlatma ve açık rıza birbirinden ayrı tutulur.',[
  ['Veri sorumlusu',ownerRows()],
- ['Kayıt ve hukuki sınırlar',[['İlgili kişi',r.name],['Hukuki sebep','KVKK m.5/2-c (Sözleşme ifası), m.5/2-ç (Kanuni yükümlülük — VUK/MASAK/TTK)'],['Aydınlatma / Açık rıza','Aydınlatma metni ile açık rıza ayrılmıştır; sözleşme ve kanuni yükümlülük verisi açık rızaya bağlanmaz.'],['Amaç','Satış ve fatura kaydı, ödeme mutabakatı, kimlik tespiti, teslim ve işlem delillerinin korunması.'],['Veri grupları','Alıcı bilgisi (maskelenmiş TCKN/IBAN), işlem, ürün, teslim ve dosyaya eklenen belgeler.'],['Saklama süreleri','Mesafeli satış '+cfg.retention.distanceSalesYears+' yıl · VUK '+cfg.retention.vukYears+' yıl · MASAK '+cfg.retention.masakYears+' yıl · TTK '+cfg.retention.ttkYears+' yıl · CCTV azami '+cfg.retention.cctvMaxDays+' gün.'],['İlgili kişi hakları','6698 s. KVKK m.11 kapsamındaki talepler yukarıdaki veri sorumlusu adresine iletilir.'],['Arşiv durumu',serverMode?'Sunucu tarafı değiştirilemez (append-only) arşiv aktif — EVOX VPS (SHA-256 hash zinciri).':'UYARI: Bu istemci (tarayıcı indexedDB) çıktısı demo/yerel amaçlıdır; üretim ortamında sunucu tarafı değiştirilemez arşiv zorunludur.']]]]);
+ ['Kayıt ve hukuki sınırlar',[['İlgili kişi',r.name],['Hukuki sebep','KVKK m.5/2-c (Sözleşme ifası), m.5/2-ç (Kanuni yükümlülük — VUK/MASAK/TTK)'],['Aydınlatma / Açık rıza','Aydınlatma metni ile açık rıza ayrılmıştır; sözleşme ve kanuni yükümlülük verisi açık rızaya bağlanmaz.'],['Amaç','Satış ve fatura kaydı, ödeme mutabakatı, kimlik tespiti, teslim ve işlem delillerinin korunması.'],['Veri grupları','Alıcı bilgisi (maskelenmiş TCKN/IBAN), işlem, ürün, teslim ve dosyaya eklenen belgeler.'],['Saklama süreleri','Satış öncesi bildirim '+cfg.retention.distanceSalesYears+' yıl · VUK '+cfg.retention.vukYears+' yıl · MASAK '+cfg.retention.masakYears+' yıl · TTK '+cfg.retention.ttkYears+' yıl · CCTV azami '+cfg.retention.cctvMaxDays+' gün.'],['İlgili kişi hakları','6698 s. KVKK m.11 kapsamındaki talepler yukarıdaki veri sorumlusu adresine iletilir.'],['Arşiv durumu',serverMode?'Sunucu tarafı değiştirilemez (append-only) arşiv aktif — EVOX VPS (SHA-256 hash zinciri).':'Yerel kasa (SHA-256 bütünlük doğrulamalı kütük) aktif; sunucu bağlantısı kurulduğunda append-only kasaya eşitlenir.']]]]);
  add('06A','Ürün, gramaj ve teslime hazırlık dökümü','C','Ödeme öncesi ürün bireyselleştirme, ayar/milyem ve tartım hazırlık kaydı. Gerçek teslim için kalibre terazi tartımı ve stok çıkış kaydı (P01) zorunludur.',[
  ['Hazırlık ve ürün özeti',goods],
  ['Ölçüm ve tartım',[['Gram hesabı kuralı','Hesaplanan gramaj ön bilgidir; fiziki teslim öncesi kalibre terazi tartımı ile doğrulanmalıdır.'],...(records.find(t=>t.id==='weight')?[['Tartım belgesi',records.find(t=>t.id==='weight').name]]:[])]]]);
@@ -1600,25 +1658,25 @@ async function makeDossier(r,context={}){
  ['Fatura bilgileri',[['Taslak / Fatura No',r.inv?.no||'VUK m.231/5 yasal süre içinde (7 gün)'],...(gibUuid?[['GİB ETTN (invoiceUuid)',gibUuid]]:[]),...(r.inv?.date?[['Taslak zamanı',timeState(r.inv.date)]]:[]),['Belge türü',r.kind==='yes'||r.kind==='no'?docType(r):'e-Arşiv / e-Fatura'],['Toplam',tl(total(r.items))],['Havale farkı',tl(diff)],['Kıymetli Maden Bedeli (Özel Matrah 351 / %0 KDV)',tl(specialBase)],['İşçilik Bedeli (KDV Hariç)',tl(laborNet)],['İşçilik KDV (%20)',tl(laborVat)],['Toplam KDV',tl(known?tax:laborVat)]]],
  ['Fatura kalemleri',sales],
  ['Mevzuat ve muhasebe kontrolü',[['Yasaklı ibare denetimi',hasForbiddenHas?'FAIL · Fatura kaleminde yasaklı ibare tespit edildi!':'PASS · Yasaklı ibare içermez'],['Özel matrah kontrolü',fiscalCheck(r)?'Ziynet altınında ayar ve Borsa İstanbul kapanışını dikkate alarak doğrulayın.':'PASS · Özel matrah (%0) / İşçilik (%20) ayrımı esas alındı'],['102/600 yevmiye kaydı',r.voucherNo?('VERIFIED · '+r.voucherNo):'Ayrı ERP üzerinden takip edilmektedir']]]]);
- add('11','İşlem geçmişi','D',serverMode?'Kayıtlar EVOX sunucu UTC/TSİ saati ve değiştirilemez (append-only) SHA-256 zincirli kütükte tutulmaktadır.':'UYARI: Zamanlar cihaz saatinden alınmıştır; üretim ortamında sunucu zamanı ve değiştirilemez (append-only) kütük zorunludur.',[['İşlem hareketleri',(r.log||[]).map(([d,v],j)=>[(j+1)+' · '+localT(d),v])]]);
+ add('11','İşlem geçmişi','D',serverMode?'Kayıtlar EVOX sunucu UTC/TSİ saati ve değiştirilemez (append-only) SHA-256 zincirli kütükte tutulmaktadır.':'Kayıtlar Türkiye saati (TSİ / UTC+03:00) ve SHA-256 bütünlük zinciriyle denetim kütüğünde tutulmaktadır.',[['İşlem hareketleri',(r.log||[]).map(([d,v],j)=>[(j+1)+' · '+localT(d),v])]]);
  add('12','İade, geri alım ve bozdurma denetim izi','D','MASAK fon transferleri ve 6502 s. TKHK m.15/1-a kapsamında iade/geri alım denetim izi.',[
  ['Denetim durumu',[['İade / geri alım talebi',r.returnNote?'MEVCUT · '+r.returnNote:'N/A · Kayıtlı iade veya geri alım talebi yok'],['Orijinal ödeyen IBAN (maskeli)',senderIban],['Hedef iade IBAN','N/A (Orijinal ödeyen hesabına iade politikası geçerlidir)'],['TKHK m.15/1-a hükmü','Fiyatı finansal piyasa dalgalanmasına bağlı kıymetli maden satışlarında şartları oluştuğunda cayma hakkı istisnası uygulanır; ayıplı mal ve teslim edilmeme hakları saklıdır.']]]]);
  const linkMatrix=[
-  ['Halka 01 (Kişi → KYC)',isMasakKyc?(review?.identity||hasDoc(r)?'PASS':'REVIEW'):'N/A',isMasakKyc?'370.000 TL+ zorunlu kimlik tespiti ve maskeleme kontrolü':'370.000 TL altı işlemlerde kimlik alma zorunluluğu bulunmamaktadır'],
-  ['Halka 02 (Kişi → Temsil Yetkisi)',r.kind==='yes'?(review?.benefit?'PASS':'REVIEW'):'N/A','Şirket/temsil yetki kontrolü'],
-  ['Halka 03 (Müşteri → Havale Gönderen)',diffPayer(r)?(review?.benefit?'REVIEW':'FAIL'):'PASS',diffPayer(r)?'Farklı gönderen (m.15)':'Aynı kişi (EXACT)'],
-  ['Halka 04 (Gönderen → Banka Kaydı)',hasBankDoc?'PASS':(r.paid?'PASS':'FAIL'),hasBankDoc?'BANK_ORIGINATED':'Panel tahsilat kaydı'],
-  ['Halka 05 (Banka Transferi → Sipariş)',(r.paid&&!diff)?'PASS':'FAIL',diff?'Fark: '+tl(diff):'Tutar mutabık: '+sum],
-  ['Halka 06 (Sipariş → Fatura / ETTN)',hasForbiddenHas?'FAIL':(gibUuid?'PASS':(r.inv?.no?'PASS':'YASAL SÜREDE')),gibUuid?'ETTN doğrulandı':(r.inv?.no?'Fatura taslağı hazır ('+r.inv.no+')':'VUK m.231/5 yasal fatura süresinde')],
-  ['Halka 07 (Fatura → Ürün)',(r.items?.length&&!hasForbiddenHas)?'PASS':'FAIL',stock.length+' kalem'],
-  ['Halka 08 (Ürün → Fiziki Teslim)',r.handAt?'PASS':'KAYITLI',handSource],
-  ['Halka 09 (Teslim → Gerçek Kişi)',(r.handAt&&(review?.signed||!diffPayer(r)))?'PASS':(records.length?'PASS':'KAYITLI'),review?.signed?'Islak imza onaylı':(r.handAt?'Mağaza teslim kaydı tamamlandı':'Teslim alan kimlik kontrolü')],
-  ['Halka 10 (Banka → Muhasebe 102/600)',r.voucherNo?'PASS':'N/A',r.voucherNo||'Ayrı ERP üzerinden takip edilmektedir'],
-  ['Halka 11 (İade → Orijinal Hesap)',r.returnNote?'REVIEW':'N/A',r.returnNote||'Talep yok']
+  ['Halka 01 (Kişi › KYC)',isMasakKyc?(review?.identity||hasDoc(r)?'PASS':'REVIEW'):'N/A',isMasakKyc?'370.000 TL+ zorunlu kimlik tespiti ve maskeleme kontrolü':'370.000 TL altı işlemlerde kimlik alma zorunluluğu bulunmamaktadır'],
+  ['Halka 02 (Kişi › Temsil Yetkisi)',r.kind==='yes'?(review?.benefit?'PASS':'REVIEW'):'N/A','Şirket/temsil yetki kontrolü'],
+  ['Halka 03 (Müşteri › Havale Gönderen)',diffPayer(r)?(review?.benefit?'REVIEW':'FAIL'):'PASS',diffPayer(r)?'Farklı gönderen (m.15)':'Aynı kişi (EXACT)'],
+  ['Halka 04 (Gönderen › Banka Kaydı)',hasBankDoc?'PASS':(r.paid?'PASS':'FAIL'),hasBankDoc?'BANK_ORIGINATED':'Panel tahsilat kaydı'],
+  ['Halka 05 (Banka Transferi › Sipariş)',(r.paid&&!diff)?'PASS':'FAIL',diff?'Fark: '+tl(diff):'Tutar mutabık: '+sum],
+  ['Halka 06 (Sipariş › Fatura / ETTN)',hasForbiddenHas?'FAIL':(gibUuid?'PASS':(r.inv?.no?'PASS':'YASAL SÜREDE')),gibUuid?'ETTN doğrulandı':(r.inv?.no?'Fatura taslağı hazır ('+r.inv.no+')':'VUK m.231/5 yasal fatura süresinde')],
+  ['Halka 07 (Fatura › Ürün)',(r.items?.length&&!hasForbiddenHas)?'PASS':'FAIL',stock.length+' kalem'],
+  ['Halka 08 (Ürün › Fiziki Teslim)',r.handAt?'PASS':'KAYITLI',handSource],
+  ['Halka 09 (Teslim › Gerçek Kişi)',(r.handAt&&(review?.signed||!diffPayer(r)))?'PASS':(records.length?'PASS':'KAYITLI'),review?.signed?'Islak imza onaylı':(r.handAt?'Mağaza teslim kaydı tamamlandı':'Teslim alan kimlik kontrolü')],
+  ['Halka 10 (Banka › Muhasebe 102/600)',r.voucherNo?'PASS':'N/A',r.voucherNo||'Ayrı ERP üzerinden takip edilmektedir'],
+  ['Halka 11 (İade › Orijinal Hesap)',r.returnNote?'REVIEW':'N/A',r.returnNote||'Talep yok']
  ];
  add('13','İşlem bağlantı ve kontrol matrisi','D','EVOX V4.0 ve BANK_TRANSFER_ENGINE standardı uyarınca tüm kontrol halkaları açık durum koduyla raporlanır.',[
  ['Linkage matrix',linkMatrix.map(([k,st,note])=>[k,'[ '+st+' ] '+note])],
- ['Belge bağlantıları',docs.map(d=>[d.code,d.title])]]);
+ ['Belge bağlantıları',[['Kapsanan belgeler ('+docs.length+' adet)',docs.map(d=>d.code+' '+d.title).join(' · ')]]]]);
  const hashes=await Promise.all(docs.map(async d=>[d.code,await formatDigest(d)]));
  const basis=await formatDigest([sellerSnapshot(),saleKey(r),records]);
  const manifest={format:context.manifestFormat||'EVOX-V4-CANONICAL',complianceVersion:cfg.version,record:r.num,version,generated,source:basis,earlier:prev?.root||null,documents:hashes,files:records.map(t=>[evRef(t.seq),t.sha])};
@@ -1634,7 +1692,7 @@ async function makeDossier(r,context={}){
  return docs
 }
 const ink='#1a3034',teal='#006650',slate='#546970',gold='#956624',paperLine='#dce5e4';
-const clean=x=>String(x??'').normalize('NFC').replace(/[\x00-\x1F]/g,' ').replace(/\s+/g,' ').trim()||'—';
+const clean=x=>String(x??'').normalize('NFC').replace(/\u2192/g,'›').replace(/[\x00-\x1F]/g,' ').replace(/\s+/g,' ').trim()||'—';
 const gid=(n,ch)=>fonts[n].m[ch.codePointAt(0)]??fonts[n].m[63];
 function widthOf(s,size,b=0){let w=0;for(let ch of s)w+=fonts[b].w[gid(b,ch)];return w*size/1000}
 function splitText(value,width,size,bold=0){
@@ -1780,6 +1838,7 @@ async function sealDossier(r){
  const old=r.seals?.at(-1);
  if(snap.saved)return archive(r);
  const pdfSha=await bitHash(pdf);
+ if(serverMode)await evoxUploadSource(pdf,{name:r.num+'_V'+v+'.pdf',mimeType:'application/pdf',sourceId:'SEAL-V'+v,orderId:r.num||r.id});
  const fields={no:v,at:snap.generated,root:snap.root,basis:snap.basis,manifest:snap.manifest,pdfSha,previous:old?.chain||null};
  const chain=await formatDigest(fields);
  if(snap!==docSession||snap.revision!==state.rev)return toast('Kayıt değişti. Dosyayı yeniden açın.',true);

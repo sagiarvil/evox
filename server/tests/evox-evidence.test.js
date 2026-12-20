@@ -286,4 +286,7 @@ test('Canonical EVOX dossier and client panel contain zero Belgin / card-POS / 3
   assert.equal(/EVOX-6-BLG-COMPAT|belginkuyumculuk/i.test(indexHtml), false);
   assert.equal(/PENDING/.test(indexHtml), false, 'index.html must never contain uppercase PENDING');
   assert.equal(indexHtml.includes('EVOX-V4-CANONICAL'), true);
+  assert.equal(indexHtml.includes("connect-src 'self' https://alice.btc.calendar.opentimestamps.org/digest"), true, 'CSP must allow same-origin evox-api requests');
+  assert.equal(indexHtml.includes('6563 s. ETK'), false, 'index.html must not contain e-commerce 6563 s. ETK label');
+  assert.equal(/Halka \d+ \([^)]*\u2192/.test(indexHtml), false, 'Linkage matrix must not use U+2192 missing from embedded PDF font');
 });
