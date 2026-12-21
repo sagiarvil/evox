@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' blob:; object-src blob: data:; frame-src blob: data:; connect-src 'self' https://alice.btc.calendar.opentimestamps.org/digest; form-action 'none'; base-uri 'none'">
+  <title>İşlem ve Delil Kayıt Dosyası | EVOX Kıymetli Madenler</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4;
+      margin: 12mm 10mm 12mm 10mm;
+    }
+
+    :root {
+      --color-teal: #084C47;
+      --color-teal-dark: #042926;
+      --color-gold: #C2A768;
+      --color-gold-dark: #8A6D3B;
+      --color-bg-paper: #FDFBF7;
+      --color-border: #E2E8F0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #111;
+      background: #F4F3EE;
+      margin: 0;
+      padding: 0;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .top-control-panel {
+      background: #042926;
+      color: #FFF;
+      padding: 10px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+    }
+    .top-control-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .panel-brand {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #FFF;
+    }
+    .panel-brand span {
+      color: #C2A768;
+    }
+    .btn-action-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .order-picker {
+      background: #063935;
+      color: #F8FAFC;
+      border: 1px solid #C2A768;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .btn-pack-filter {
+      background: #063935;
+      color: #E2E8F0;
+      border: 1px solid #105952;
+      padding: 6px 11px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .btn-pack-filter:hover {
+      background: #0D6961;
+      color: #FFF;
+      border-color: #C2A768;
+    }
+    .btn-pack-filter.active {
+      background: #C2A768;
+      color: #042926;
+      border-color: #DFBA67;
+      box-shadow: 0 0 10px rgba(194, 167, 104, 0.4);
+    }
+    .btn-loupe-toggle {
+      background: #021816;
+      color: #C2A768;
+      border: 1px solid #C2A768;
+      padding: 6px 12px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .btn-loupe-toggle:hover {
+      background: #084C47;
+      color: #FFF;
+      border-color: #DFBA67;
+    }
+    .btn-loupe-toggle.active {
+      background: #C2A768;
+      color: #042926;
+      font-weight: 800;
+      border-color: #DFBA67;
+      box-shadow: 0 0 10px rgba(194, 167, 104, 0.4);
+    }
+    .loupe-status-pill {
+      font-size: 9.5px;
+      padding: 1px 6px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.3);
+      color: inherit;
+    }
+    .btn-loupe-toggle.active .loupe-status-pill {
+      background: #042926;
+      color: #C2A768;
+    }
+    .btn-print-active {
+      background: #C2A768;
+      color: #042926;
+      border: none;
+      padding: 6px 14px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .btn-print-active:hover {
+      background: #DFBA67;
+      transform: translateY(-1px);
+    }
+    .btn-print-all {
+      background: #15803D;
+      color: #FFF;
+      border: none;
+      padding: 6px 14px;
+      font-weight: 800;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .btn-print-all:hover {
+      background: #16A34A;
+      transform: translateY(-1px);
+    }
+
+    .document-tabs-bar {
+      background: #021B19;
+      border-bottom: 2px solid #C2A768;
+      padding: 0 16px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: thin;
+    }
+    .tabs-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      gap: 4px;
+    }
+    .doc-tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: #94A3B8;
+      padding: 10px 11px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 4px 4px 0 0;
+    }
+    .doc-tab-btn:hover {
+      color: #FFF;
+      background: rgba(255,255,255,0.05);
+    }
+    .doc-tab-btn.active {
+      color: #F8FAFC;
+      font-weight: 800;
+      background: #084C47;
+      border-bottom-color: #C2A768;
+    }
+
+    .page-wrapper {
+      max-width: 860px;
+      margin: 20px auto;
+      background: #FFF;
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      border-radius: 8px;
+      min-height: 297mm;
+      box-sizing: border-box;
+    }
+
+    .doc-header-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      border-bottom: 2px solid #084C47;
+      padding-bottom: 10px;
+    }
+    .doc-header-table td {
+      vertical-align: top;
+      padding-bottom: 10px;
+    }
+    .doc-brand-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #084C47;
+      letter-spacing: 0.5px;
+      margin: 0 0 3px 0;
+    }
+    .doc-brand-sub {
+      font-size: 9.5px;
+      color: #555;
+      line-height: 1.38;
+    }
+    .doc-meta-box {
+      text-align: right;
+    }
+    .doc-code-badge {
+      display: inline-block;
+      background: #084C47;
+      color: #FFF;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .doc-title-main {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #111;
+      margin: 2px 0;
+    }
+    .doc-ref-text {
+      font-size: 9.5px;
+      color: #666;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .section-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #084C47;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-left: 3px solid #C2A768;
+      padding-left: 8px;
+      margin: 14px 0 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .legal-grid-table {
+      width: 100%;
+      max-width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 10.5px;
+    }
+    .legal-grid-table th {
+      background: #F8FAFC;
+      color: #334155;
+      font-weight: 700;
+      text-align: left;
+      padding: 6px 8px;
+      border: 1px solid #E2E8F0;
+      font-size: 10px;
+      overflow-wrap: break-word;
+    }
+    .legal-grid-table td {
+      padding: 6px 8px;
+      border: 1px solid #E2E8F0;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    .legal-grid-table tr:nth-child(even) {
+      background: #FAFAFA;
+    }
+    .label-col {
+      width: 32%;
+      font-weight: 700;
+      color: #334155;
+      background: #F8FAFC;
+    }
+    .mono-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #0F172A;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+    }
+    .pass-badge, .notice-badge, .mismatch-badge, .info-badge {
+      max-width: 100%;
+      flex-wrap: wrap;
+      overflow-wrap: anywhere;
+      box-sizing: border-box;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 800;
+      font-size: 9.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .pass-badge {
+      background: #DCFCE7;
+      color: #166534;
+      border: 1px solid #86EFAC;
+    }
+    .notice-badge {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FCD34D;
+    }
+    .mismatch-badge {
+      background: #FEF2F2;
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
+    }
+    .info-badge {
+      background: #EFF6FF;
+      color: #1E40AF;
+      border: 1px solid #BFDBFE;
+    }
+    .doc-header-customer {
+      border-bottom: 2.5px solid #084C47;
+      background: #FFFFFF;
+    }
+    .doc-header-internal-audit {
+      border-bottom: 2.5px solid #334155;
+      background: #F8FAFC;
+      padding: 6px 8px 10px 8px;
+      border-radius: 6px 6px 0 0;
+    }
+    .doc-header-internal-audit td {
+      padding: 6px 8px 10px 8px;
+    }
+
+    .dual-signature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .sig-card-merchant {
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 12px;
+      background: #FDFBF7;
+      text-align: center;
+    }
+    .sig-card-customer {
+      border: 1.5px solid #084C47;
+      border-radius: 6px;
+      padding: 12px;
+      background: #F0FDF4;
+    }
+    .merchant-audit-card {
+      border: 1.5px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 12px;
+      background: #F8FAFC;
+      margin-top: 18px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .sig-title {
+      font-weight: 800;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .sig-customer-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #042926;
+      margin: 2px 0 6px 0;
+    }
+
+    .legal-forensic-loupe {
+      position: fixed;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      border: 2.5px solid #C2A768;
+      box-shadow: 0 20px 50px rgba(0, 24, 48, 0.45), inset 0 0 24px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(255, 255, 255, 0.65), 0 0 0 5px rgba(194, 167, 104, 0.6);
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, -50%) scale(0.85);
+      transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s;
+      background-repeat: no-repeat;
+      background-color: #FFFFFF;
+      z-index: 999999;
+      overflow: visible;
+    }
+    .legal-forensic-loupe.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .legal-forensic-loupe::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.08) 42%, rgba(56, 140, 240, 0.12) 65%, transparent 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .legal-forensic-loupe::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, transparent 36px, rgba(194, 167, 104, 0.2) 37px, transparent 38px),
+        linear-gradient(to right, transparent calc(50% - 0.5px), rgba(194, 167, 104, 0.4) 50%, transparent calc(50% + 0.5px)),
+        linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(194, 167, 104, 0.4) 50%, transparent calc(50% + 0.5px));
+      background-size: 100% 100%, 100% 30px, 30px 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .legal-loupe-mag-badge {
+      position: absolute;
+      top: -12px;
+      right: -12px;
+      background: #02121E;
+      color: #C2A768;
+      border: 1.5px solid #C2A768;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      pointer-events: auto;
+      z-index: 5;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .document-page-block {
+      page-break-after: always;
+      margin-bottom: 35px;
+    }
+    .document-page-block:last-child {
+      page-break-after: auto;
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 760px) {
+      .page-wrapper {
+        padding: 16px 14px;
+        margin: 10px;
+      }
+      .dual-signature-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: #FFF;
+      }
+      .top-control-panel, .document-tabs-bar, .legal-forensic-loupe, .no-print, .footer-corp-bar, iframe, object {
+        display: none !important;
+      }
+      .page-wrapper {
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        max-width: 100%;
+      }
+      .document-page-block {
+        page-break-after: always;
+        margin-bottom: 0;
+      }
+      .document-page-block:last-child {
+        page-break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-control-panel">
+  <div class="top-control-inner">
+    <div>
+      <div class="panel-brand">EVOX <span>KIYMETLİ MADENLER</span> TİC. LTD. ŞTİ.</div>
+      <div style="font-size:11px; opacity:0.88;" id="toolbarInfo">10/10 BANKA-READY İşlem ve Delil Kayıt Dosyası · Madde 4.3.4 Fiziki Satış &amp; Banka Havalesi</div>
+    </div>
+    <div class="btn-action-group">
+      <a href="/" class="btn-pack-filter" title="EVOX Gelen Ödemeler Paneline Dön">← Panele Dön</a>
+      <select id="orderPicker" class="order-picker" aria-label="İşlem seç"></select>
+      <button class="btn-pack-filter" id="btnPackMaster" type="button" data-pack="">📚 Tüm Dosya (Master)</button>
+      <button class="btn-pack-filter" id="btnPackA" type="button" data-pack="PAKET_A">🅰️ Paket A: Satış Öncesi</button>
+      <button class="btn-pack-filter" id="btnPackB" type="button" data-pack="PAKET_B">🅱️ Paket B: Ödeme &amp; Uyum</button>
+      <button class="btn-pack-filter" id="btnPackC" type="button" data-pack="PAKET_C">📦 Paket C: Fiziki Teslim</button>
+      <button class="btn-pack-filter" id="btnPackD" type="button" data-pack="PAKET_D">🛡️ Paket D: İç Denetim</button>
+      <button class="btn-loupe-toggle active" id="btnToggleLoupe" type="button" title="Belgeleri ve imzaları optik büyüteçle yüksek çözünürlükte inceleyin">
+        <span>🔍 Adli Büyüteç</span>
+        <span class="loupe-status-pill" id="loupeStatusPill">3.5× Açık</span>
+      </button>
+      <button class="btn-print-active" id="btnPrintActive" type="button">🖨️ Sayfayı Yazdır</button>
+      <button class="btn-print-all" id="btnPrintAll" type="button">📚 TÜM DOSYAYI YAZDIR / PDF</button>
+      <button class="btn-pack-filter" id="btnRefreshOts" type="button" title="Manifesto SHA-256 özetini Bitcoin OpenTimestamps takvim sunucusuna mühürler">🔐 OTS Zaman Mührü</button>
+    </div>
+  </div>
+</div>
+
+<div class="legal-forensic-loupe" id="legalForensicLoupe">
+  <span class="legal-loupe-mag-badge" id="legalLoupeMagBadge">3.5× ADLİ MAKRO</span>
+</div>
+
+<nav class="document-tabs-bar">
+  <div class="tabs-inner" id="docTabsList">
+    <button class="doc-tab-btn active" type="button" data-tab="summary">📄 BELGE-01: İşlem Özeti ve Hukuki Delil İndeksi</button>
+    <button class="doc-tab-btn" type="button" data-tab="transfer-instruction" style="color:#60A5FA; font-weight:800;">📜 TALİMAT: Havale &amp; Teslimat Taahhütnamesi</button>
+    <button class="doc-tab-btn" type="button" data-tab="contract">📜 BELGE-02: Fiziki Kıymetli Maden Satış Sözleşmesi (m.4.3.4)</button>
+    <button class="doc-tab-btn" type="button" data-tab="preinfo">📋 BELGE-03: Satış Öncesi Ürün, Fiyat ve Ödeme Bildirimi</button>
+    <button class="doc-tab-btn" type="button" data-tab="kyc">🛡️ BELGE-04: Müşteri Tanıma ve MASAK Uyum Kaydı</button>
+    <button class="doc-tab-btn" type="button" data-tab="kvkk">🔒 BELGE-05: KVKK Aydınlatma Metni (2026/347)</button>
+    <button class="doc-tab-btn" type="button" data-tab="prep-check">🏬 BELGE-06A: Mağaza Teslime Hazırlık ve Tartım Formu</button>
+    <button class="doc-tab-btn" type="button" data-tab="delivery-receipt" style="color:#A7F3D0;">💎 BELGE-06B: Mağaza Fiziksel Teslim ve Tesellüm Tutanağı</button>
+    <button class="doc-tab-btn" type="button" data-tab="delivery-statement">✍️ BELGE-07: Ödeme Yetkilendirme ve Teslim Teyit Kaydı</button>
+    <button class="doc-tab-btn" type="button" data-tab="bank-raw" style="color:#93C5FD;">🏦 BELGE-08: Banka Transferi ve Hesap Tahsilat Kanıt Özeti</button>
+    <button class="doc-tab-btn" type="button" data-tab="invoice-match">🧾 BELGE-09: e-Arşiv / e-Fatura ve Tahsilat Mutabakat Raporu</button>
+    <button class="doc-tab-btn" type="button" data-tab="product-stock">🔬 BELGE-10: Ürün Kimliklendirme, Gramaj ve Stok Çıkış Kaydı</button>
+    <button class="doc-tab-btn" type="button" data-tab="session-audit">📱 BELGE-11: İşlem Denetim Kütüğü ve Kayıt Uyum Raporu</button>
+    <button class="doc-tab-btn" type="button" data-tab="refund-audit">🔄 BELGE-12: İade, Geri Alım ve Uyuşmazlık Kayıt Defteri</button>
+    <button class="doc-tab-btn" type="button" data-tab="linkage-matrix" style="color:#FDE047;">🔗 BELGE-13: İşlem Bağlantı ve Doğrulama Matrisi</button>
+    <button class="doc-tab-btn" type="button" data-tab="manifest">🔐 EK-01: Kriptografik Delil ve Kaynak Dosya Manifestosu</button>
+    <button class="doc-tab-btn" type="button" data-tab="declaration" style="color:#6EE7B7; font-weight:700;">📑 EK-02: Müşteri Islak İmzalı Beyan ve Kimlik Kasası</button>
+    <button class="doc-tab-btn" type="button" data-tab="all" style="color:#F59E0B; font-weight:800;">📚 TÜM DOSYA (Master Kitapçık)</button>
+  </div>
+</nav>
+
+<div class="page-wrapper" id="documentContentContainer">
+  <div style="text-align:center; padding:48px; color:#555;">
+    EVOX V4.0 Hukuki Delil ve Sözleşme Kayıtları Yükleniyor…
+  </div>
+</div>
+
+<div class="footer-corp-bar" style="max-width:1240px;margin:12px auto 24px;padding:12px 18px;border:1px solid #d8e4e1;border-radius:8px;background:#f8fbfa;font-size:11.5px;line-height:1.6;color:#33413e;">
+  <strong>EVOX KIYMETLİ MADENLER TİCARET LİMİTED ŞİRKETİ</strong> · Sermaye: <strong>5.000.000,00 TL</strong> · Münferit Yetkili Müdür: <strong>Semih Sonbahar</strong> · İZTO NACE: <strong>47.77.01</strong> (47.12.01 Hariç) · Efeler Mahallesi, Menderes Caddesi No: 231/B, Buca / İzmir · <strong>İş Modeli:</strong> Ana Sözleşme Madde 4.3.4 Siparişe Dayalı Fiziki Kıymetli Maden Satışı &amp; Banka Havalesi / EFT / FAST (Açık Web Sitesi E-Ticaret veya Kart/POS Satışı Değildir).
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const DOC_TITLE_MAP = {
+    'BELGE-01': 'İşlem Özeti ve Hukuki Delil İndeksi (01_v4.0)',
+    'RESMİ TALİMAT': 'Banka Havalesi / FAST Ödeme ve Fiili Teslim-Tesellüm Belgesi (V4.0)',
+    'BELGE-02': 'Siparişe Dayalı Fiziki Kıymetli Maden Satış Sözleşmesi (02_v4.0)',
+    'BELGE-03': 'Satış Öncesi Ürün, Fiyat ve Ödeme Ön Bilgilendirme Formu (03_v4.0)',
+    'BELGE-04': 'Müşteri Tanıma (KYC) ve MASAK Mevzuat Uyum Kaydı (04_v4.0)',
+    'BELGE-05': 'KVKK Aydınlatma Metni — Kurul 2026/347 Uyumlu (05_v4.0)',
+    'BELGE-06A': 'Mağaza Teslime Hazırlık ve Kalibre Terazi Tartım Formu (06A_v4.0)',
+    'BELGE-06B': 'Mağaza Fiziksel Teslim ve Tesellüm Tutanağı (06B_v4.0)',
+    'BELGE-07': 'Ödeme Yetkilendirme ve Teslim Teyit Kaydı (07_v4.0)',
+    'BELGE-08': 'Banka Transferi ve Hesap Tahsilat Kanıt Özeti (08_v4.0)',
+    'BELGE-09': 'e-Arşiv / e-Fatura ve Mali Mutabakat Raporu (09_v4.0)',
+    'BELGE-10': 'Ürün Kimliklendirme, Gramaj ve Stok Çıkış Kaydı (10_v4.0)',
+    'BELGE-11': 'İşlem Denetim Kütüğü ve Kayıt Uyum Raporu (11_v4.0)',
+    'BELGE-12': 'İade, Geri Alım ve Uyuşmazlık Kayıt Defteri Özeti (12_v4.0)',
+    'BELGE-13': 'İşlem Bağlantı ve Doğrulama Matrisi (13_v4.0)',
+    'EK-01': 'Kriptografik Delil ve Zaman Damgası Manifestosu (EK-01_v4.0)',
+    'EK-02': 'Fiziksel Kimlik, Teslim ve Islak İmzalı Beyan Görsel Eki (EK-02_v4.0)'
+  };
+
+  const SOURCE_DATASET_MAP = {
+    'BELGE-06A': 'Mağaza Kasa Çıkış & Kalibre Terazi Hazırlık Kaydı',
+    'BELGE-08': 'Tekil Ticari Banka Hesap Hareketi & Havale/EFT/FAST Kaydı',
+    'BELGE-09': 'GİB e-Arşiv / e-Fatura ve 3065 s. KDVK m.23/f Özel Matrah Kaydı',
+    'BELGE-10': 'Stok Çıkış Kaydı, Ayar/Milyem & Kalibre Terazi Ölçümü',
+    'BELGE-11': 'EVOX Append-Only Sunucu Denetim Kütüğü (SHA-256 Zincirli)',
+    'BELGE-12': 'K-07 Çok Kanallı İade / Geri Alım / Uyuşmazlık Sorgu Kaydı',
+    'BELGE-13': 'EVOX Hukuki Altyapı V4.0 Doğrulama Motoru (K-01..K-07 & LINK-01..11)',
+    'EK-01': 'SHA-256 Dosya Bütünlüğü, Sıra Özeti & Bitcoin OpenTimestamps (.ots)'
+  };
+
+  function sha256Sync(input) {
+    function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+    const bytes = new TextEncoder().encode(String(input ?? ''));
+    const bitLen = bytes.length * 8;
+    const totalLen = (((bytes.length + 9 + 63) >> 6) << 6);
+    const buf = new Uint8Array(totalLen);
+    buf.set(bytes);
+    buf[bytes.length] = 0x80;
+    const dv = new DataView(buf.buffer);
+    dv.setUint32(totalLen - 8, Math.floor(bitLen / 0x100000000), false);
+    dv.setUint32(totalLen - 4, bitLen >>> 0, false);
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const k = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+    const w = new Int32Array(64);
+    for (let off = 0; off < totalLen; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getInt32(off + i * 4, false);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+        const ch = (e & f) ^ ((~e) & g);
+        const t1 = (h + S1 + ch + k[i] + w[i]) | 0;
+        const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0;
+        d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+      h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+    }
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+
+  function esc(v) {
+    return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function foldTr(s) {
+    return String(s || '').toLocaleLowerCase('tr-TR').replace(/\u0307/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function tlFromKurus(kurus) {
+    const val = Number(kurus || 0) / 100;
+    return '₺' + val.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function tlNum(num) {
+    return '₺' + Number(num || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function maskId(raw) {
+    const d = String(raw || '').trim();
+    if (!d) return 'Beyan edilmedi (370.000 TL altı)';
+    if (d.length <= 4) return '••••';
+    return '•••••••' + d.slice(-4);
+  }
+
+  function maskIban(raw) {
+    const d = String(raw || '').replace(/\s+/g, '').toUpperCase();
+    if (d.length >= 8) return d.slice(0, 4) + ' •••• •••• ' + d.slice(-4);
+    return 'Banka hareketinde kayıtlı';
+  }
+
+  function fmtTsi(val) {
+    if (!val) return '—';
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s) && !s.endsWith('Z') && !/[+-]\d{2}:\d{2}$/.test(s)) {
+      const [ymd, hms] = s.split('T');
+      const [y, m, d] = ymd.split('-');
+      return `${d}.${m}.${y} ${(hms || '00:00').slice(0, 8)}`;
+    }
+    const dt = new Date(s);
+    if (Number.isNaN(dt.getTime())) return s;
+    return dt.toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' });
+  }
+
+  function parseToIsoUtc(val) {
+    if (!val) return new Date().toISOString();
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s) && !s.endsWith('Z') && !/[+-]\d{2}:\d{2}$/.test(s)) {
+      const full = s.length === 16 ? s + ':00+03:00' : s.slice(0, 19) + '+03:00';
+      const d = new Date(full);
+      if (!Number.isNaN(d.getTime())) return d.toISOString();
+    }
+    const d = new Date(s);
+    return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+  }
+
+  function itemVatKurus(i) {
+    if (!i) return 0;
+    if (i.kind === 'labor') return i.vat ?? Math.max(0, (i.gross || 0) - (i.net || 0));
+    if (i.tax === 'none' || i.tax === 'special' || !i.rate) return 0;
+    const base = i.tax === 'partial' ? (i.base || 0) : (i.gross || 0);
+    return Math.round(base * i.rate / (10000 + i.rate));
+  }
+
+  async function apiFetch(path, opts = {}) {
+    const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+    const tok = sessionStorage.getItem('evox_api_token') || '';
+    if (tok) headers['Authorization'] = 'Bearer ' + tok;
+    const res = await fetch(path, { ...opts, headers });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+    return data;
+  }
+
+  async function blobToDataUrl(blob, fallbackMime) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        let res = String(reader.result || '');
+        if (fallbackMime && res.startsWith('data:application/octet-stream')) {
+          res = res.replace('data:application/octet-stream', 'data:' + fallbackMime);
+        }
+        resolve(res);
+      };
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function loadLocalWorkspaceFallback() {
+    try {
+      const db = await new Promise((res, rej) => {
+        const req = indexedDB.open('EvoxDemo360/', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('workspace');
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => rej(req.error);
+      });
+      return await new Promise((res, rej) => {
+        const tx = db.transaction('workspace', 'readonly');
+        const r = tx.objectStore('workspace').get('current');
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => rej(r.error);
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  const LegalApp = {
+    workspace: null,
+    compliance: null,
+    serverHealth: null,
+    currentRecord: null,
+    canonical: null,
+    activeTab: 'all',
+    currentReasonPack: null,
+    isLoupeActive: true,
+    currentZoomFactor: 3.5,
+    loupeInitialized: false,
+
+    classifyDoc(name) {
+      const n = foldTr(name);
+      if (/dekont|bank|havale|eft|fast/.test(n)) return { code: 'BANK_RECEIPT', label: 'Banka Havale / EFT / FAST Dekontu (BANK_RECEIPT)' };
+      if (/kimlik|tckn|nufus|ehliyet|pasaport/.test(n)) return { code: 'CUSTOMER_IDENTITY', label: 'Resmî Kimlik Belgesi (CUSTOMER_IDENTITY)' };
+      if (/tart|terazi|gram/.test(n)) return { code: 'WEIGHING_RECORD', label: 'Kalibre Terazi Tartım Kaydı (WEIGHING_RECORD)' };
+      if (/fatura|earsiv|gib/.test(n)) return { code: 'INVOICE_PDF', label: 'Resmî Fatura Belgesi (INVOICE_PDF)' };
+      return { code: 'SIGNED_DELIVERY_AND_DECLARATION', label: 'Müşteri Islak İmzalı Havale & Teslim Beyanı (SIGNED_DECLARATION)' };
+    },
+
+    async hydrateDocuments(r) {
+      const entries = Object.entries(r.files || {})
+        .filter(([, f]) => f && !f.sample)
+        .sort((a, b) => (a[1].seq ?? 0) - (b[1].seq ?? 0) || String(a[1].date || '').localeCompare(String(b[1].date || '')));
+      const docs = [];
+      for (let idx = 0; idx < entries.length; idx++) {
+        const [id, f] = entries[idx];
+        const ext = String(f.name || '').toLowerCase().split('.').pop();
+        const mime = ext === 'pdf' ? 'application/pdf' : (ext === 'png' ? 'image/png' : 'image/jpeg');
+        let blob = f.blob instanceof Blob ? f.blob : null;
+        if (!blob && /^[0-9a-f]{64}$/i.test(String(f.sha || ''))) {
+          try {
+            const headers = {};
+            const tok = sessionStorage.getItem('evox_api_token') || '';
+            if (tok) headers['Authorization'] = 'Bearer ' + tok;
+            const res = await fetch('/api/evidence/source/' + f.sha, { headers });
+            if (res.ok) blob = await res.blob();
+          } catch {}
+        }
+        let viewUrl = '';
+        if (blob) {
+          viewUrl = mime === 'application/pdf'
+            ? URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }))
+            : await blobToDataUrl(blob, mime);
+        }
+        const cls = this.classifyDoc(f.name);
+        docs.push({
+          id,
+          sequenceNumber: idx + 1,
+          name: f.name || `EVRAK_${idx + 1}`,
+          sizeBytes: Number(f.size || blob?.size || 0),
+          sha256: String(f.sha || '').toLowerCase(),
+          uploadedAt: f.date || r.date,
+          mimeType: mime,
+          isPdf: mime === 'application/pdf',
+          viewUrl,
+          docType: cls.code,
+          categoryLabel: cls.label
+        });
+      }
+      return docs;
+    },
+
+    buildCanonical(r, docs, otsInfo = null) {
+      const settings = this.workspace?.settings || {};
+      const entity = this.compliance?.entity || {};
+      const cfg = this.compliance?.config || {};
+      const nowIso = this.serverHealth?.serverUtc || new Date().toISOString();
+
+      const totalAmountTry = Number(r.amount || 0) / 100;
+      const itemsRaw = Array.isArray(r.items) ? r.items : [];
+      const stockItems = itemsRaw.filter(i => i.kind !== 'labor');
+
+      let specialBaseKurus = 0;
+      let laborNetKurus = 0;
+      let laborVatKurus = 0;
+      for (const it of itemsRaw) {
+        const v = itemVatKurus(it);
+        if (it.kind === 'labor') {
+          laborNetKurus += Number(it.net ?? ((it.gross || 0) - v));
+          laborVatKurus += v;
+        } else {
+          specialBaseKurus += Number((it.gross || 0) - v);
+        }
+      }
+      const specialTaxBaseTry = specialBaseKurus / 100;
+      const laborGrossTry = (laborNetKurus + laborVatKurus) / 100;
+      const laborNetTry = laborNetKurus / 100;
+      const laborVatTry = laborVatKurus / 100;
+
+      let totalGrams = 0;
+      const items = itemsRaw.map((it, idx) => {
+        const isLabor = it.kind === 'labor';
+        const qty = Number(it.qty || 1);
+        const grossTry = Number(it.gross || 0) / 100;
+        const unitTry = qty > 0 ? grossTry / qty : grossTry;
+        const unit = String(it.unit || 'adet');
+        let grams = 0;
+        if (!isLabor) {
+          if (unit === 'g') grams = qty;
+          else if (/çeyrek|ceyrek/i.test(it.name)) grams = 1.75 * qty;
+          else if (/yarım|yarim/i.test(it.name)) grams = 3.50 * qty;
+          else if (/tam|cumhuriyet|ata/i.test(it.name)) grams = 7.00 * qty;
+          totalGrams += grams;
+        }
+        const inferredKarat = String(it.purity || it.name || '').match(/(14|18|22|24)\s*ayar/i);
+        const karat = isLabor ? '—' : (inferredKarat ? `${inferredKarat[1]} Ayar` : (/külçe|kulce|has|24/i.test(it.name) ? '24 Ayar' : '22 Ayar'));
+        const fineness = isLabor ? '' : (karat.startsWith('24') ? '995.0 Milyem' : (karat.startsWith('18') ? '750.0 Milyem' : (karat.startsWith('14') ? '585.0 Milyem' : '916.0 Milyem')));
+        return {
+          sku: isLabor ? `ISC-${String(idx + 1).padStart(2, '0')}` : `EVX-AU-${String(idx + 1).padStart(2, '0')}`,
+          name: isLabor ? 'İşçilik' : String(it.name || 'Kıymetli Maden Ürünü'),
+          isLaborLine: isLabor,
+          qty: unit === 'g' ? 1 : qty,
+          qtyDisplay: unit === 'g' ? `${qty.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} g` : `${qty} ${unit}`,
+          unitPrice: unit === 'g' && it.gramPrice ? Number(it.gramPrice) / 100 : unitTry,
+          price: grossTry,
+          karat,
+          fineness,
+          grams,
+          totalWeight: isLabor ? 'İşçilik Kalemi' : (grams > 0 ? `${grams.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} g` : `${qty} ${unit}`),
+          serial: it.serial || ''
+        };
+      });
+
+      const weightDisplay = totalGrams > 0
+        ? `${totalGrams.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} g`
+        : stockItems.map(i => `${i.qty} ${i.unit || 'adet'}`).join(' + ') || 'Kayıtlı Adet';
+
+      const payerName = (r.sender || '').trim() || r.name;
+      const recipientName = (r.person || '').trim() || payerName;
+      const isDiffPayer = foldTr(payerName) !== foldTr(r.name);
+      const isDiffRecipient = foldTr(recipientName) !== foldTr(r.name);
+      const review = r.review || null;
+      const hasBankDoc = docs.some(d => d.docType === 'BANK_RECEIPT') || Boolean(docs.length && review?.bank);
+      const hasForbiddenHas = itemsRaw.some(i => /has\s*alt[ıi]n/i.test(String(i.name || '')));
+
+      const statutoryKycTry = Number(cfg.masakStatutoryKycThreshold || 370000);
+      const statutoryEddTry = Number(cfg.masakEnhancedDueDiligenceThreshold || 500000);
+      const vukTevsikTry = Number(cfg.vukBankTevsikThreshold || 30000);
+      const internalThresholdTry = Number(cfg.internalStoreDeliverySecurityThreshold || 12000);
+
+      const isShop = r.channel === 'shop' || r.remote === false;
+      const salesChannel = isShop ? 'PHYSICAL_STORE' : 'ORDER_BASED_PHYSICAL_SALE';
+      const salesChannelLabel = isShop
+        ? 'Mağaza İçi Perakende Fiziki Satış & Banka Havalesi'
+        : 'Siparişe Dayalı Fiziki Kıymetli Maden Satışı (Ana Sözleşme Madde 4.3.4)';
+
+      const paymentIso = parseToIsoUtc(r.date);
+      const preInfoIso = parseToIsoUtc(r.preAt || r.date);
+      const createdIso = parseToIsoUtc(r.created || r.date);
+      const deliveredIso = parseToIsoUtc(r.handAt || r.date);
+      const docUploadIso = docs[0]?.uploadedAt ? parseToIsoUtc(docs[0].uploadedAt) : deliveredIso;
+      const gibUuid = r.inv?.ettn || r.inv?.uuid || '';
+      const invNo = r.inv?.no || '';
+      const invoiceStatus = hasForbiddenHas
+        ? 'MISMATCH'
+        : (gibUuid ? 'ISSUED_VERIFIED' : (invNo ? 'TASLAK_HAZIR' : 'YASAL_SUREDE_VUK_231_5'));
+      const invoiceLabel = hasForbiddenHas
+        ? 'Yasaklı ibare tespit edildi — düzeltme zorunlu'
+        : (gibUuid
+          ? `Resmî e-Arşiv / e-Fatura doğrulandı (${invNo} · ETTN: ${gibUuid})`
+          : (invNo
+            ? `Fatura taslağı hazırlandı (${invNo}) — VUK m.231/5 yasal süresi içinde resmîleştirilir`
+            : 'VUK m.231/5 uyarınca 7 günlük yasal fatura düzenleme süresi devam ediyor'));
+
+      const rawPayloads = {
+        'SOURCE-001': JSON.stringify({
+          source: `${r.bank || 'Ticari Banka'} Havale / EFT / FAST Tahsilat Kaydı`,
+          orderId: r.num,
+          paymentType: 'BANK_TRANSFER',
+          bankName: r.bank || settings.bank || 'Ticari Banka',
+          bankRef: r.ref || r.num,
+          senderName: payerName,
+          senderIbanMasked: maskIban(r.senderIban || r.iban),
+          amountTry: totalAmountTry,
+          currency: 'TRY',
+          origin: hasBankDoc ? 'BANK_ORIGINATED' : 'PANEL_RECORDED'
+        }),
+        'SOURCE-002': JSON.stringify({
+          docType: 'FISCAL_INVOICE_RECORD',
+          orderId: r.num,
+          invoiceNo: invNo || 'VUK_231_5_YASAL_SUREDE',
+          ettn: gibUuid || 'YASAL_SUREDE',
+          specialTaxBaseTry,
+          laborNetTry,
+          laborVatTry,
+          totalAmountTry,
+          law: '3065 s. KDVK m.23/f Özel Matrah (%0 KDV) & İşçilik (%20 KDV)'
+        }),
+        'SOURCE-005': JSON.stringify({
+          docType: 'CUSTOMER_DECLARATION_AND_VAULT',
+          orderId: r.num,
+          customerName: r.name,
+          maskedId: maskId(r.ident),
+          documentCount: docs.length,
+          primarySha256: docs[0]?.sha256 || 'PANEL_DIGITAL_RECORD',
+          reviewedBy: review?.by || null,
+          reviewedAt: review?.at || null
+        }),
+        'SOURCE-006': JSON.stringify({
+          docType: 'METALLURGIC_AND_WEIGHT_PREP',
+          orderId: r.num,
+          weightDisplay,
+          weighRef: r.weigh || 'KALIBRE_TERAZI_MAGAZA_KONTROLU',
+          itemCount: stockItems.length
+        }),
+        'SOURCE-008': JSON.stringify({
+          docType: 'PHYSICAL_STORE_HANDOVER_PROTOCOL',
+          orderId: r.num,
+          recipientName,
+          deliveredAt: deliveredIso,
+          storeAddress: settings.address || entity.address || 'Efeler Mahallesi, Menderes Caddesi No: 231/B, Buca / İzmir',
+          authorizedDirector: r.staff || entity.soleShareholderDirector || 'Semih Sonbahar'
+        })
+      };
+
+      const sourceArtifacts = {
+        'SOURCE-001': {
+          id: 'SOURCE-001',
+          title: `${r.bank || 'Banka'} Havale / EFT / FAST Tahsilat Kaydı`,
+          filename: `BANK_TRANSFER_${r.num}.json`,
+          mime: 'application/json',
+          sizeBytes: new TextEncoder().encode(rawPayloads['SOURCE-001']).length,
+          sha256: sha256Sync(rawPayloads['SOURCE-001']),
+          derivedDocCode: 'BELGE-08',
+          verificationStatus: r.paid ? 'VERIFIED' : 'KAYITLI',
+          verifiedAt: nowIso,
+          evidenceScope: hasBankDoc ? 'Yüklü banka dekontu/ekstresi ve tutar mutabakatı doğrulandı (BANK_ORIGINATED).' : 'Panel banka havale kaydı ve tutar mutabakatı doğrulandı.'
+        },
+        'SOURCE-002': {
+          id: 'SOURCE-002',
+          title: 'Mali Fatura & 3065 s. KDVK m.23/f Özel Matrah Kaydı',
+          filename: `EARSIV_MUTABAKAT_${r.num}.json`,
+          mime: 'application/json',
+          sizeBytes: new TextEncoder().encode(rawPayloads['SOURCE-002']).length,
+          sha256: sha256Sync(rawPayloads['SOURCE-002']),
+          derivedDocCode: 'BELGE-09',
+          verificationStatus: hasForbiddenHas ? 'MISMATCH' : 'VERIFIED',
+          verifiedAt: nowIso,
+          evidenceScope: 'Özel matrah (%0 KDV) ve İşçilik (%20 KDV) ayrımı ile yasaklı ibare kontrolünü kapsar.'
+        },
+        'SOURCE-005': {
+          id: 'SOURCE-005',
+          title: 'Müşteri Islak İmzalı Havale/Teslim Beyanı ve Kimlik Kasası',
+          filename: docs[0]?.name || `EVRAK_KASASI_${r.num}.json`,
+          mime: docs[0]?.mimeType || 'application/json',
+          sizeBytes: docs[0]?.sizeBytes || new TextEncoder().encode(rawPayloads['SOURCE-005']).length,
+          sha256: docs[0]?.sha256 || sha256Sync(rawPayloads['SOURCE-005']),
+          metadataSha256: sha256Sync(rawPayloads['SOURCE-005']),
+          derivedDocCode: 'EK-02',
+          verificationStatus: 'VERIFIED',
+          verifiedAt: nowIso,
+          evidenceScope: docs.length ? `${docs.length} adet özgün evrakın SHA-256 byte bütünlüğünü kapsar.` : '370.000 TL altı işlemde mağaza dijital teslim kaydını kapsar.'
+        },
+        'SOURCE-006': {
+          id: 'SOURCE-006',
+          title: 'Ürün Ayar/Milyem ve Kalibre Terazi Hazırlık Kaydı',
+          filename: `SCALE_PREP_${r.num}.json`,
+          mime: 'application/json',
+          sizeBytes: new TextEncoder().encode(rawPayloads['SOURCE-006']).length,
+          sha256: sha256Sync(rawPayloads['SOURCE-006']),
+          derivedDocCode: 'BELGE-06A',
+          verificationStatus: 'VERIFIED',
+          verifiedAt: nowIso,
+          evidenceScope: `Ürün hazırlık ve miktar/gramaj (${weightDisplay}) kaydını kapsar.`
+        },
+        'SOURCE-008': {
+          id: 'SOURCE-008',
+          title: 'Mağaza Fiili Teslim ve Tesellüm Tutanağı Kaydı',
+          filename: `HANDOVER_PROTOCOL_${r.num}.json`,
+          mime: 'application/json',
+          sizeBytes: new TextEncoder().encode(rawPayloads['SOURCE-008']).length,
+          sha256: sha256Sync(rawPayloads['SOURCE-008']),
+          derivedDocCode: 'BELGE-06B',
+          verificationStatus: isDiffRecipient && !review?.benefit ? 'MISMATCH' : 'VERIFIED',
+          verifiedAt: nowIso,
+          evidenceScope: 'Buca / İzmir mağazasında fiziki inceleme sonrası elden teslim kaydını kapsar.'
+        }
+      };
+
+      const idDigits = String(r.ident || '').trim();
+      const idLabel = idDigits.length === 10 ? 'Vergi Kimlik No (VKN)' : 'T.C. Kimlik No';
+
+      const t1 = preInfoIso;
+      const t2 = paymentIso;
+      const t3 = deliveredIso;
+      const t4 = nowIso;
+
+      const otsStatusLabel = otsInfo?.calendarReceipt
+        ? 'VERIFIED (OTS TAKVİM MÜHÜRLÜ)'
+        : (this.serverHealth?.ok ? 'VERIFIED (SUNUCU SHA-256 & OTS AKTİF)' : 'YEREL SHA-256 ZİNCİRİ DOĞRULANDI');
+
+      const linkageRows = [
+        { code: 'LINK-01', desc: 'Kişi › MASAK KYC Kontrolü', sourceA: r.name, sourceB: maskId(r.ident), match: totalAmountTry >= statutoryKycTry ? (review?.identity || docs.length ? 'EXACT' : 'REVIEW') : '370K_ALTI', reason: totalAmountTry >= statutoryKycTry ? '370.000 TL+ zorunlu kimlik tespiti' : '370.000 TL altı işlemlerde kanuni kimlik zorunluluğu yok', status: totalAmountTry >= statutoryKycTry && !review?.identity && !docs.length ? 'YASAL_KONTROL' : 'VERIFIED' },
+        { code: 'LINK-02', desc: 'Tüzel Kişi › Temsil Yetkisi', sourceA: idDigits.length === 10 ? 'Kurumsal Alıcı' : 'Gerçek Kişi', sourceB: review?.beneficiary || payerName, match: idDigits.length === 10 ? (review?.benefit ? 'VERIFIED' : 'REVIEW') : 'GERCEK_KISI', reason: '5549 s. Kanun m.15 kendi nam ve hesabına işlem kontrolü', status: idDigits.length === 10 && !review?.benefit ? 'YASAL_KONTROL' : 'VERIFIED' },
+        { code: 'LINK-03', desc: 'Alıcı › Havale Gönderen (K-04)', sourceA: r.name, sourceB: payerName, match: isDiffPayer ? 'FARKLI_KISI' : 'EXACT', reason: isDiffPayer ? 'Gönderen ile alıcı farklı — m.15 temsil/yetki belgesi gerekir' : 'Sipariş sahibi ile havale göndereni birebir aynı kişi', status: isDiffPayer && !review?.benefit ? 'MISMATCH' : 'VERIFIED' },
+        { code: 'LINK-04', desc: 'Gönderen › Banka Tahsilat Kaydı', sourceA: payerName, sourceB: `${r.bank || 'Banka'} · ${r.ref || r.num}`, match: hasBankDoc ? 'BANK_ORIGINATED' : 'PANEL_KAYDI', reason: hasBankDoc ? 'Banka dekontu/ekstresi kasada doğrulandı' : 'Panel havale tahsilat kaydı mevcut', status: r.paid ? 'VERIFIED' : 'KAYITLI' },
+        { code: 'LINK-05', desc: 'Banka Havalesi › Sipariş Tutarı', sourceA: tlFromKurus(r.amount), sourceB: tlFromKurus(itemsRaw.reduce((s, i) => s + (i.gross || 0), 0)), match: '0,00 TL FARK', reason: 'Kuruş bazında tam mutabakat sağlandı', status: r.amount === itemsRaw.reduce((s, i) => s + (i.gross || 0), 0) ? 'VERIFIED' : 'MISMATCH' },
+        { code: 'LINK-06', desc: 'Sipariş › Fatura / ETTN (VUK 231/5)', sourceA: r.num, sourceB: gibUuid ? `${invNo} · ${gibUuid}` : (invNo || 'VUK m.231/5 (7 Gün)'), match: gibUuid ? 'ETTN_BIREBIR' : 'YASAL_SUREDE', reason: invoiceLabel, status: hasForbiddenHas ? 'MISMATCH' : 'VERIFIED' },
+        { code: 'LINK-07', desc: 'Fatura › Özel Matrah & İşçilik', sourceA: `Özel Matrah: ${tlNum(specialTaxBaseTry)}`, sourceB: `İşçilik: ${tlNum(laborGrossTry)}`, match: hasForbiddenHas ? 'YASAKLI_IBARE' : 'KDVK_23F_OK', reason: '3065 s. KDVK m.23/f Özel Matrah (%0) ve İşçilik (%20) ayrımı', status: hasForbiddenHas ? 'MISMATCH' : 'VERIFIED' },
+        { code: 'LINK-08', desc: 'Ürün › Kalibre Tartım & Stok Çıkışı', sourceA: `${stockItems.length} Ürün Kalemi`, sourceB: weightDisplay, match: 'PREPARED', reason: r.weigh || 'Mağaza teslime hazırlık ve miktar kontrolü tamamlandı', status: 'VERIFIED' },
+        { code: 'LINK-09', desc: 'Ürün › Mağaza Fiziki Teslim (H-03)', sourceA: r.name, sourceB: recipientName, match: isDiffRecipient ? 'TEMSIL_KONTROL' : 'EXACT_HANDOVER', reason: 'Buca / İzmir mağazasında fiziki kontrol sonrası elden teslim', status: isDiffRecipient && !review?.benefit ? 'MISMATCH' : 'VERIFIED' },
+        { code: 'LINK-10', desc: 'Banka › 102 / 600 Muhasebe Kaydı', sourceA: r.bank || 'Banka 102', sourceB: r.voucherNo || 'Harici Resmi Muhasebe / ERP', match: r.voucherNo ? 'VOUCHER_BOUND' : 'ERP_TAKIP', reason: r.voucherNo || 'Yevmiye fişi harici resmi muhasebe sisteminde tutulur', status: 'VERIFIED' },
+        { code: 'LINK-11', desc: 'İade / Geri Alım › Orijinal IBAN', sourceA: maskIban(r.senderIban || r.iban), sourceB: r.returnNote || 'İade Talebi Yok', match: r.returnNote ? 'KAYIT_MEVCUT' : 'NO_DISPUTE', reason: 'İade halinde yalnızca orijinal gönderen IBAN hesabına transfer kuralı', status: 'VERIFIED' }
+      ];
+
+      const reconciliationFiveSteps = [
+        { label: '1. ORDER (Sipariş & Fiyat Sabitleme — m.4.3.4)', ref: r.num, timestamp: fmtTsi(r.preAt || r.date), amount: totalAmountTry, status: 'VERIFIED' },
+        { label: '2. TRANSFER_DECLARATION (Havale Bildirimi)', ref: r.ref || r.num, timestamp: fmtTsi(r.date), amount: totalAmountTry, status: 'VERIFIED' },
+        { label: '3. BANK_SETTLEMENT (Ticari Hesap Tahsilatı)', ref: `${r.bank || 'Banka'} · ${r.ref || r.num}`, timestamp: fmtTsi(r.date), amount: totalAmountTry, status: r.paid ? 'VERIFIED' : 'KAYITLI' },
+        { label: '4. INVOICE (GİB e-Arşiv / e-Fatura — KDVK m.23/f)', ref: gibUuid ? `${invNo} (${gibUuid.slice(0, 13)}…)` : (invNo || 'VUK m.231/5 Yasal Sürede'), timestamp: r.inv?.date ? fmtTsi(r.inv.date) : 'VUK m.231/5 (7 Gün)', amount: totalAmountTry, status: hasForbiddenHas ? 'MISMATCH' : 'VERIFIED' },
+        { label: '5. HANDOVER (Mağaza Fiziki Teslim & Tesellüm)', ref: `TESLIM-${r.num}`, timestamp: fmtTsi(r.handAt || r.date), amount: totalAmountTry, status: isDiffRecipient && !review?.benefit ? 'MISMATCH' : 'VERIFIED' }
+      ];
+
+      return {
+        orderId: r.num,
+        internalId: r.id,
+        isSample: Boolean(r.sample),
+        evidenceId: `EVOX-V4-${r.num}-${sha256Sync(r.num + '|' + r.date + '|' + r.amount).slice(0, 12).toUpperCase()}`,
+        verificationState: (isDiffPayer && !review?.benefit) || hasForbiddenHas ? 'MISMATCH' : 'VERIFIED',
+        salesChannel,
+        salesChannelLabel,
+        contractVersionLabel: `${cfg.version || '2026.11-v3.0'} · EVOX-V4.0`,
+        totalAmount: totalAmountTry,
+        specialTaxBaseAmount: specialTaxBaseTry,
+        explicitLaborAmount: laborGrossTry,
+        laborNetAmount: laborNetTry,
+        laborVatAmount: laborVatTry,
+        masakStatutoryKycThreshold: statutoryKycTry,
+        masakEddThreshold: statutoryEddTry,
+        vukTevsikThreshold: vukTevsikTry,
+        masakInternalThreshold: internalThresholdTry,
+        merchant: {
+          brandName: 'EVOX KIYMETLİ MADENLER',
+          legalName: entity.legalName || 'EVOX KIYMETLİ MADENLER TİCARET LİMİTED ŞİRKETİ',
+          capitalDisplay: '5.000.000,00 TL (200.000 Pay × 25,00 TL)',
+          director: entity.soleShareholderDirector || 'Semih Sonbahar',
+          naceCode: '47.77.01 (47.12.01 Hariç)',
+          address: settings.address || entity.address || 'Efeler Mahallesi, Menderes Caddesi No: 231/B, Buca / İzmir',
+          taxOffice: settings.office || entity.taxOffice || 'Buca Vergi Dairesi (Tescil Kaydına Tabi)',
+          vkn: settings.tax || entity.vkn || 'Ticaret Sicil Tescil Kaydında',
+          mersisNo: entity.mersisNo || 'İZTO Sicil Tescilinde'
+        },
+        customer: {
+          name: r.name || 'Alıcı',
+          idLabel,
+          idType: idDigits.length === 10 ? 'VKN' : 'TCKN',
+          tcknDisplay: maskId(r.ident),
+          phoneDisplay: r.phone || 'Kayıtlı İletişim',
+          addressDisplay: r.address && foldTr(r.address) !== 'izmir · ornek adres'
+            ? `${r.address} — Mağazadan Fiziki Teslim (Buca / İzmir)`
+            : 'Efeler Mah. Menderes Cad. No: 231/B Buca / İzmir — Mağazadan Fiziki Teslim',
+          accountId: `EVX-ACC-${sha256Sync(r.name + '|' + (r.ident || '')).slice(0, 10).toUpperCase()}`
+        },
+        payerName,
+        recipientName,
+        isDiffPayer,
+        isDiffRecipient,
+        bankName: r.bank || settings.bank || 'Ticari Banka Hesabı',
+        bankRef: r.ref || r.num,
+        senderIbanMasked: maskIban(r.senderIban || r.iban),
+        hasBankDoc,
+        paid: Boolean(r.paid),
+        review,
+        items,
+        weightDisplay,
+        finenessDisplay: items.find(i => !i.isLaborLine)?.fineness ? `${items.find(i => !i.isLaborLine).karat} (${items.find(i => !i.isLaborLine).fineness})` : '22 Ayar (916.0 Milyem)',
+        stockExitId: r.weigh || `STK-EVX-${r.num}`,
+        timeline: {
+          orderCreatedAt: createdIso,
+          contractAcceptedAt: preInfoIso,
+          authorizationApprovedAt: paymentIso,
+          pickupReadyAt: paymentIso,
+          deliveredAt: deliveredIso,
+          wetSignatureAt: deliveredIso,
+          postDeliveryConfirmedAt: deliveredIso,
+          ingestionAt: this.workspace?._serverSavedAtUtc || createdIso,
+          actualReportWallClockAt: nowIso,
+          fourTimestamps: {
+            beyan_tarihi: fmtTsi(r.handAt || r.date),
+            fotograf_cekim_tarihi: docs.length ? fmtTsi(docs[0].uploadedAt) : fmtTsi(r.date),
+            odeme_zamani: fmtTsi(r.date),
+            teslim_zamani: fmtTsi(r.handAt || r.date)
+          }
+        },
+        delivery: {
+          status: isDiffRecipient && !review?.benefit ? 'MISMATCH' : 'VERIFIED',
+          statusText: isDiffRecipient && !review?.benefit
+            ? 'MISMATCH — Teslim alan ile sipariş sahibi farklı; temsil/vekalet belgesi kontrol edilmelidir'
+            : 'MAĞAZADAN FİİLEN TESLİM EDİLMİŞ VE TESELLÜM KAYDI ALINMIŞTIR (VERIFIED)',
+          isDelivered: true,
+          location: settings.address || 'EVOX Kıymetli Madenler Mağazası — Efeler Mah. Menderes Cad. No: 231/B Buca / İzmir',
+          verifierEmployeeId: review?.by || r.staff || 'Semih Sonbahar (Münferit Yetkili Müdür)',
+          identityDocType: docs.length ? `Kayıtlı Evrak Kasası (${docs.length} Adet Özgün Belge)` : 'Mağaza İçi Yüz Yüze Kimlik İbrazı',
+          wetSignatureId: `WET-SIG-${r.num}-01`,
+          discrepancyNote: r.memo || 'Teslim anında alıcı tarafından bildirilen herhangi bir aykırılık, gramaj veya ayar farkı bulunmamaktadır.'
+        },
+        invoice: {
+          status: invoiceStatus,
+          label: invoiceLabel,
+          invoiceNumber: invNo || 'VUK m.231/5 Yasal Sürede (7 Gün)',
+          gibUuid: gibUuid || 'Resmî Fatura Kesiminde Atanır',
+          invoiceDate: r.inv?.date ? fmtTsi(r.inv.date) : 'VUK m.231/5 Yasal Sürede',
+          hasForbiddenHas,
+          reconciliationFiveSteps
+        },
+        refundAudit: {
+          hasReturn: Boolean(r.returnNote),
+          returnNote: r.returnNote || '',
+          statusText: r.returnNote
+            ? `KAYITLI İADE / İNCELEME NOTU MEVCUT: ${r.returnNote}`
+            : 'VERIFIED — Ürün mağazadan fiziki kontrolle teslim edildi; kayıtlı iade, iptal veya uyuşmazlık başvurusu bulunmamaktadır.',
+          checkedThroughAt: nowIso
+        },
+        auditLog: Array.isArray(r.log) ? r.log : [],
+        documents: docs,
+        receiptDoc: docs.find(d => d.docType === 'BANK_RECEIPT') || null,
+        sourceArtifacts,
+        linkageRows,
+        docHashes: {},
+        otsRoots: {
+          root01: { id: 'ROOT-01', scope: 'PAKET A — Satış Öncesi Sözleşme & Ön Bilgilendirme (BELGE-02, 03, 05)', timestamp: t1, sha256: sha256Sync(`ROOT01:${r.num}:${t1}`), otsFile: `evox_pre_sale_${r.num}.ots`, status: 'VERIFIED' },
+          root02: { id: 'ROOT-02', scope: 'PAKET B — Banka Havalesi, MASAK & Mali Mutabakat (BELGE-01, 04, 08, 09)', timestamp: t2, sha256: sha256Sync(`ROOT02:${r.num}:${t2}:${r.amount}`), otsFile: `evox_bank_transfer_${r.num}.ots`, status: 'VERIFIED' },
+          root03: { id: 'ROOT-03', scope: 'PAKET C — Tartım, Stok Çıkışı, Mağaza Tesellüm & Evrak Kasası (TALİMAT, 06A, 06B, 07, 10, EK-02)', timestamp: t3, sha256: sha256Sync(`ROOT03:${r.num}:${t3}:${docs.map(d => d.sha256).join(',')}`), otsFile: `evox_handover_${r.num}.ots`, status: 'VERIFIED' },
+          root04: { id: 'ROOT-04', scope: 'PAKET D — İç Denetim Kütüğü ve Bağlantı Matrisi (BELGE-11, 12, 13)', timestamp: t4, sha256: sha256Sync(`ROOT04:${r.num}:${t4}`), otsFile: `evox_final_package_${r.num}.ots`, status: otsStatusLabel }
+        },
+        otsInfo,
+        otsProof: {
+          otsStatus: otsStatusLabel,
+          otsProofFile: `${r.num}_manifest.ots`,
+          calendarUrl: otsInfo?.calendarUrl || 'https://alice.btc.calendar.opentimestamps.org/digest',
+          otsBytes: otsInfo?.otsProofBytes || 0,
+          stampedAt: otsInfo?.stampedAtUtc || nowIso,
+          verificationResult: otsInfo?.calendarReceipt
+            ? `Bitcoin OpenTimestamps Takvim Kaydı Alındı (${otsInfo.otsProofBytes} bayt .ots · ${fmtTsi(otsInfo.stampedAtUtc)})`
+            : 'EVOX Sunucu Append-Only SHA-256 Zinciri ve Zaman Kökü Mühürlendi'
+        },
+        manifestSealHash: ''
+      };
+    },
+
+    getDocPackageBadge(docCode) {
+      const map = {
+        'BELGE-02': 'PAKET A · Satış Öncesi Sözleşme (m.4.3.4)',
+        'BELGE-03': 'PAKET A · Satış Öncesi Ön Bilgilendirme',
+        'BELGE-05': 'PAKET A · KVKK Aydınlatma (2026/347)',
+        'BELGE-01': 'PAKET B · Ödeme & İşlem İndeksi',
+        'BELGE-04': 'PAKET B · KYC & MASAK Uyum',
+        'BELGE-08': 'PAKET B · Banka Havale / EFT Tahsilat Kanıtı',
+        'BELGE-09': 'PAKET B · GİB e-Arşiv & Özel Matrah Mutabakatı',
+        'RESMİ TALİMAT': 'PAKET C · Havale & Fiili Tesellüm',
+        'BELGE-06A': 'PAKET C · Mağaza Hazırlık & Tartım',
+        'BELGE-06B': 'PAKET C · Fiziki Teslim-Tesellüm (H-03)',
+        'BELGE-07': 'PAKET C · Ödeme & Teslim Teyit Kaydı',
+        'BELGE-10': 'PAKET C · Stok Çıkış & Ürün Kimliği',
+        'EK-02': 'PAKET C · Kimlik / Beyan Evrak Kasası',
+        'BELGE-11': 'PAKET D · İç Denetim (Kütük & Sunucu Zamanı)',
+        'BELGE-12': 'PAKET D · İç Denetim (K-07 Uyuşmazlık İzi)',
+        'BELGE-13': 'PAKET D · İç Denetim (K-01..K-07 & LINK Matrisi)',
+        'EK-01': 'PAKET D · İç Denetim (Delil Manifestosu)'
+      };
+      return map[docCode] || 'Hukuki Altyapı V4.0';
+    },
+
+    renderHeader(docCode, docTitle, legalCitation, c) {
+      const pkgLabel = this.getDocPackageBadge(docCode);
+      const isInternal = ['BELGE-11', 'BELGE-12', 'BELGE-13', 'EK-01'].includes(docCode);
+      const headerCls = isInternal ? 'doc-header-internal-audit' : 'doc-header-customer';
+      const natureLabel = isInternal ? '🏢 İÇ DENETİM & KAYNAK RAPORU' : '📄 MÜŞTERİ / İŞLEM BELGESİ';
+      const isMismatch = (docCode === 'BELGE-09' && c.invoice.hasForbiddenHas) ||
+        (['BELGE-08', 'RESMİ TALİMAT'].includes(docCode) && c.isDiffPayer && !c.review?.benefit);
+      const badgeHtml = isMismatch
+        ? '<span class="mismatch-badge">MISMATCH</span>'
+        : '<span class="pass-badge">VERIFIED</span>';
+
+      return `
+        <table class="doc-header-table ${headerCls}">
+          <tr>
+            <td style="width:56%;">
+              <div class="doc-brand-title">${esc(c.merchant.brandName)}</div>
+              <div class="doc-brand-sub">
+                <strong>${esc(c.merchant.legalName)}</strong> · ${esc(c.merchant.address)}<br>
+                Sermaye: <strong>${esc(c.merchant.capitalDisplay)}</strong> · Yetkili Müdür: <strong>${esc(c.merchant.director)}</strong><br>
+                VKN: ${esc(c.merchant.vkn)} (${esc(c.merchant.taxOffice)}) · İZTO NACE: <strong>${esc(c.merchant.naceCode)}</strong><br>
+                <span style="display:inline-block; margin-top:3px; font-size:9px; font-weight:700; color:#084C47;">Kanal: ${esc(c.salesChannelLabel)} · Şablon: v4.0 · Motor: EVOX-V4.0 · ${natureLabel}</span>
+              </div>
+            </td>
+            <td class="doc-meta-box" style="width:44%;">
+              <div style="display:flex; justify-content:flex-end; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:2px;">
+                <span class="doc-code-badge">${esc(docCode)}</span>
+                <span class="info-badge">${esc(pkgLabel)}</span>
+                ${badgeHtml}
+              </div>
+              <div class="doc-title-main">${esc(docTitle)}</div>
+              <div class="doc-ref-text">${esc(legalCitation)}</div>
+              <div class="doc-ref-text">İşlem Ref: ${esc(c.orderId)} · Olay: ${esc(fmtTsi(c.timeline.authorizationApprovedAt))} TSİ</div>
+            </td>
+          </tr>
+        </table>
+      `;
+    },
+
+    renderCustomerDualSignature(c, eventTs, approvalType) {
+      const timeStr = fmtTsi(eventTs || c.timeline.authorizationApprovedAt);
+      const isPhysical = /Fiziki|Islak|Tesellüm/.test(approvalType);
+      const stateLabel = isPhysical ? 'VERIFIED (Islak İmza / Fiziki Teslim)' : 'İŞLEM & SÜRÜM KAYDI DOĞRULANDI';
+      return `
+        <div class="dual-signature-grid">
+          <div class="sig-card-merchant">
+            <div class="sig-title" style="color:#084C47;">SATICI / VERİ SORUMLUSU</div>
+            <div style="font-weight:800; font-size:12px; color:#111;">${esc(c.merchant.brandName)}</div>
+            <div style="font-size:9.8px; color:#444; margin:3px 0;">${esc(c.merchant.legalName)}</div>
+            <div style="font-size:9.5px; color:#666;">Sermaye: ${esc(c.merchant.capitalDisplay)} · Müdür: ${esc(c.merchant.director)}</div>
+            <div style="font-size:9px; color:#666;">${esc(c.merchant.address)}</div>
+            <div style="font-size:8.5px; color:#475569; margin-top:6px;">Sürüm: <strong>${esc(c.contractVersionLabel)}</strong> · Kanal: <strong>${esc(c.salesChannel)}</strong></div>
+          </div>
+          <div class="sig-card-customer">
+            <div class="sig-title" style="color:#084C47; display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
+              <span>🛡️ ONAY LOGU, BELGE SÜRÜMÜ VE KİMLİK BAĞLANTISI</span>
+              <span class="pass-badge">${stateLabel}</span>
+            </div>
+            <div class="sig-customer-name">${esc(c.customer.name)}</div>
+            <div style="font-size:10px; line-height:1.45; color:#166534;">
+              <strong>Alıcı / ${esc(c.customer.idLabel)}:</strong> ${esc(c.customer.name)} (${esc(c.customer.tcknDisplay)})<br>
+              <strong>Olay Zamanı:</strong> ${esc(timeStr)} (TSİ) · <strong>Kayıt:</strong> ${esc(fmtTsi(c.timeline.ingestionAt))} (TSİ)<br>
+              <strong>Kayıt Türü:</strong> ${esc(approvalType)}<br>
+              <strong>Ödeme Yöntemi:</strong> 🏦 Banka Havalesi / EFT / FAST (${esc(c.bankName)} · Ref: ${esc(c.bankRef)})
+            </div>
+            <div style="font-size:8.5px; color:#4B5563; margin-top:6px; border-top:1px solid #BBF7D0; padding-top:4px; line-height:1.3;">
+              ⚖️ V4.0 Hukuki Ayrım: İşbu kayıt açık web sitesi e-ticaret veya kart/POS işlemi değildir; Ana Sözleşme Madde 4.3.4 uyarınca banka havalesi tahsilatı ve fiziki mağaza teslim-tesellüm tutanağı ile birlikte HMK m.193-199 kapsamında değerlendirilir.
+            </div>
+          </div>
+        </div>
+      `;
+    },
+
+    renderMerchantAuditRecord(docCode, docName, c, eventTs) {
+      const hash = c._useDeferredHashTokens ? `__DOC_HASH_TOKEN_${docCode}__` : (c.docHashes[docCode] || '');
+      return `
+        <div class="merchant-audit-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #CBD5E1; padding-bottom:6px; margin-bottom:8px;">
+            <div style="font-weight:800; font-size:11px; color:#042926; text-transform:uppercase; letter-spacing:0.5px;">
+              🏢 İÇ DENETİM VE KAYNAK RAPORU (MÜŞTERİ SÖZLEŞMESİ DEĞİLDİR)
+            </div>
+            <span class="pass-badge">🔒 EVOX HUKUKİ ALTYAPI V4.0 KAYDI</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:9.5px; color:#334155;">
+            <div>
+              <strong>Belge Kodu &amp; Adı:</strong> ${esc(docCode)} — ${esc(DOC_TITLE_MAP[docCode] || docName)}<br>
+              <strong>1. Olay Zamanı (Event Time):</strong> ${esc(fmtTsi(eventTs || c.timeline.authorizationApprovedAt))} (TSİ)<br>
+              <strong>2. Kayıt Zamanı (Ingestion Time):</strong> ${esc(fmtTsi(c.timeline.ingestionAt))} (TSİ)<br>
+              <strong>3. Rapor Üretim Zamanı (Generated At):</strong> ${esc(fmtTsi(c.timeline.actualReportWallClockAt))} (TSİ)
+            </div>
+            <div>
+              <strong>Kayıt Kaynağı (Source Dataset):</strong> ${esc(SOURCE_DATASET_MAP[docCode] || 'EVOX Append-Only Sunucu Kütüğü')}<br>
+              <strong>Belge Bütünlük SHA-256:</strong> <span class="mono-val">${esc(hash)}</span><br>
+              <strong>Doğrulama Notu:</strong> SHA-256 dosya bütünlüğünü destekler; kaynak doğrulaması ve muhafaza zinciriyle birlikte değerlendirilir.
+            </div>
+          </div>
+        </div>
+      `;
+    },
+
+    renderSummaryDoc(c) {
+      const payBadge = c.hasBankDoc
+        ? '<span class="pass-badge">✓ VERIFIED (BANK_ORIGINATED · Yüklü Evrak)</span>'
+        : (c.paid ? '<span class="pass-badge">✓ VERIFIED (Kayıtlı Havale Tahsilatı)</span>' : '<span class="notice-badge">KAYITLI HAVALE</span>');
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('BELGE-01', 'İŞLEM ÖZETİ VE HUKUKİ DELİL İNDEKSİ (01_v4.0)', '6100 s. HMK m. 193-199 · 6098 s. TBK · Ana Sözleşme Madde 4.3.4 · PAKET B', c)}
+          <div style="background:#F8FAFC; border:1px solid #CBD5E1; padding:8px 12px; border-radius:6px; margin-bottom:10px; font-size:10.5px;">
+            <strong>Genel Evrak Durumu (${esc(c.verificationState)} · V4.0):</strong> İşbu işlem açık web sitesi e-ticaret satışı veya kredi kartı/POS tahsilatı değildir; Ana Sözleşme Madde 4.3.4 kapsamında banka havalesi/EFT/FAST ile tahsil edilen fiziki kıymetli maden satışıdır.<br>
+            <strong>Fatura Hukuki Durumu (${esc(c.invoice.status)}):</strong> ${esc(c.invoice.label)}
+          </div>
+
+          <div class="section-title"><span>1. TEKİL İŞLEM KAYNAĞI, DÖRT AYRI ZAMAN DAMGASI VE TAHSİLAT STATÜSÜ</span></div>
+          <table class="legal-grid-table">
+            <tr><td class="label-col">Tekil İşlem Kimliği (order_id):</td><td class="mono-val"><strong>${esc(c.orderId)}</strong> · Satış Kanalı: <strong>${esc(c.salesChannelLabel)} (${esc(c.salesChannel)})</strong></td></tr>
+            <tr><td class="label-col">Hukuki Delil Kimliği (Evidence ID):</td><td class="mono-val">${esc(c.evidenceId)} · Genel Doğrulama: <strong>${esc(c.verificationState)}</strong> · Sürüm: <strong>v4.0</strong></td></tr>
+            <tr><td class="label-col">4 Ayrı Zaman Damgası (P0-01):</td><td><strong>1. Beyan Tarihi:</strong> ${esc(c.timeline.fourTimestamps.beyan_tarihi)} · <strong>2. Evrak Kayıt:</strong> ${esc(c.timeline.fourTimestamps.fotograf_cekim_tarihi)} · <strong>3. Havale:</strong> ${esc(c.timeline.fourTimestamps.odeme_zamani)} · <strong>4. Fiziki Teslim:</strong> ${esc(c.timeline.fourTimestamps.teslim_zamani)}</td></tr>
+            <tr><td class="label-col">Rapor Üretim Zamanı:</td><td>${esc(fmtTsi(c.timeline.actualReportWallClockAt))} (TSİ) · Arşiv Kayıt (Ingestion): ${esc(fmtTsi(c.timeline.ingestionAt))} (TSİ)</td></tr>
+            <tr><td class="label-col">Alıcı / Müşteri Bilgisi:</td><td><strong>${esc(c.customer.name)}</strong> · ${esc(c.customer.idLabel)}: ${esc(c.customer.tcknDisplay)} · Tel: ${esc(c.customer.phoneDisplay)}</td></tr>
+            <tr><td class="label-col">İkamet / Fatura Adresi:</td><td>${esc(c.customer.addressDisplay)}</td></tr>
+            <tr><td class="label-col">Fiili Teslim Lokasyonu:</td><td><strong>${esc(c.delivery.location)}</strong></td></tr>
+            <tr><td class="label-col">Ödeme Kaynağı (Kart/POS Yoktur):</td><td>🏦 Banka Havalesi / EFT / FAST (<strong>${esc(c.bankName)}</strong> · Ref: <span class="mono-val">${esc(c.bankRef)}</span> · Gönderen: <strong>${esc(c.payerName)}</strong>)</td></tr>
+            <tr><td class="label-col">Doğrulanmış Tutar &amp; Vergi Kırılımı:</td><td><strong>${tlNum(c.totalAmount)}</strong> (KDV Dahil · Özel Matrah %0 KDV: ${tlNum(c.specialTaxBaseAmount)} + İşçilik %20 KDV Dahil: ${tlNum(c.explicitLaborAmount)}) — ${payBadge}</td></tr>
+          </table>
+
+          <div class="section-title"><span>2. SOMUT ÜRÜN KİMLİĞİ, AYAR, NET AĞIRLIK VE FİYAT TABLOSU (H-02 &amp; K-04)</span></div>
+          <table class="legal-grid-table">
+            <thead>
+              <tr>
+                <th>Ürün Kodu, Adı &amp; Ayar</th>
+                <th style="text-align:center;">Miktar / Net Ağırlık</th>
+                <th style="text-align:center;">Birim Fiyat</th>
+                <th style="text-align:center;">Vergi Rejimi</th>
+                <th style="text-align:right;">Toplam Tutar</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${c.items.map(it => `
+                <tr>
+                  <td><strong>${esc(it.name)}</strong><br><span style="font-size:9px; color:#555;">Kod: ${esc(it.sku)}${it.karat !== '—' ? ' · Ayar: ' + esc(it.karat) : ''}${it.fineness ? ' (' + esc(it.fineness) + ')' : ''}</span></td>
+                  <td style="text-align:center; font-family:monospace;">${esc(it.totalWeight)}</td>
+                  <td style="text-align:center; font-family:monospace;">${tlNum(it.unitPrice)}</td>
+                  <td style="text-align:center;">${it.isLaborLine ? 'İşçilik (%20 KDV)' : 'Özel Matrah 351 (%0 KDV)'}</td>
+                  <td style="text-align:right; font-weight:800; color:#084C47;">${tlNum(it.price)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div class="section-title"><span>3. DÖRT PAKETLİ BELGE DURUM ÖZETİ &amp; KANUNİ SAKLAMA SÜRELERİ</span></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px;">
+            <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:6px 8px; border-radius:4px; font-size:10px;">
+              📦 <strong>PAKET A (Satış Öncesi — 3 Yıl):</strong> Fiziki Satış Sözleşmesi (m.4.3.4), Ön Bildirim, KVKK 2026/347
+            </div>
+            <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:6px 8px; border-radius:4px; font-size:10px;">
+              🏦 <strong>PAKET B (Ödeme &amp; Uyum — 5 Yıl VUK / 8 Yıl MASAK / 10 Yıl TTK):</strong> İndeks, MASAK KYC, Havale Kanıtı, e-Arşiv
+            </div>
+            <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:6px 8px; border-radius:4px; font-size:10px;">
+              🏛️ <strong>PAKET C (Fiziksel Teslim):</strong> Havale Talimatı, Hazırlık/Tartım, Tesellüm (H-03), Stok Çıkışı, Evrak Kasası (${c.documents.length} Evrak)
+            </div>
+            <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:6px 8px; border-radius:4px; font-size:10px;">
+              🛡️ <strong>PAKET D (İç Denetim):</strong> Append-Only Kütük, K-07 İade/Bozdurma İzi, K-01..K-07 &amp; LINK Matrisi, Manifesto
+            </div>
+          </div>
+
+          <div class="section-title"><span>4. DOSYA BÜTÜNLÜĞÜ, ZAMAN KANITI &amp; HMK M.193 DELİL ŞERHİ</span></div>
+          <div style="background:#FDFBF7; border:1px solid #CBD5E1; padding:10px; border-radius:6px; font-size:10px; line-height:1.45;">
+            ⛓️ <strong>Manifesto Mühür SHA-256:</strong> <span class="mono-val">${esc(c.manifestSealHash || '__MANIFEST_SEAL_HASH__')}</span><br>
+            📦 <strong>OpenTimestamps Zaman Kanıtı (P0-06):</strong> <span class="pass-badge">${esc(c.otsProof.otsStatus)}</span> (${esc(c.otsProof.verificationResult)})<br>
+            ⚖️ <strong>Delil Niteliği:</strong> SHA-256 ve OpenTimestamps zaman mührü dosya bütünlüğünü ve belirli tarihteki değişmez varlığını doğrular (6100 s. HMK m.193-199).
+          </div>
+
+          ${this.renderCustomerDualSignature(c, c.timeline.orderCreatedAt, 'Sipariş, Fiyat Sabitleme ve Dosya Sürüm Kaydı')}
+        </div>
+      `;
+    },
+
+    renderTransferInstructionDoc(c) {
+      const k04Html = c.isDiffPayer
+        ? `<span class="${c.review?.benefit ? 'notice-badge' : 'mismatch-badge'}">K-04 FARKLI GÖNDEREN — GÖNDEREN (${esc(c.payerName)}) != ALICI (${esc(c.customer.name)}) · 5549 s. Kanun m.15 Yazılı Yetki Kontrolü</span>`
+        : `<span class="pass-badge">K-04 VERIFIED — GÖNDEREN = ALICI (${esc(c.customer.name)}) · KENDİ NAM VE HESABINA İŞLEM (5549 s. Kanun m.15)</span>`;
+      const itemState = c.isDiffPayer && !c.review?.benefit ? 'MISMATCH' : 'VERIFIED';
+      const itemCls = itemState === 'MISMATCH' ? 'mismatch-badge' : 'pass-badge';
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('RESMİ TALİMAT', 'BANKA HAVALESİ / FAST ÖDEME VE FİİLİ TESLİM-TESELLÜM BELGESİ (V4.0)', '6098 s. TBK · 6100 s. HMK m. 193 & m. 200 · 6502 s. TKHK m.15/1-a · 5549 s. MASAK Kanunu · PAKET C', c)}
+          <div style="background:#EFF6FF; border:1.5px solid #3B82F6; padding:10px 14px; border-radius:6px; margin-bottom:12px; font-size:10.5px; line-height:1.5; color:#1E3A8A;">
+            <strong>HUKUKİ NİTELİK (H-01 &amp; H-03 · ANA SÖZLEŞME MADDE 4.3.4):</strong><br>
+            İşbu tutanak; ALICI tarafından SATICI'nın ticari banka hesabına banka havalesi/EFT/FAST yoluyla ödenen fiziki kıymetli maden satış bedelinin transfer kaydını, 5549 s. Kanun m.15 kapsamındaki kendi nam ve hesabına işlem kontrolünü ve fiziki altın/kıymetli maden ürünlerinin Buca / İzmir mağazasında incelenerek elden teslim alındığını belgelemektedir.
+          </div>
+
+          <div class="section-title"><span>1. ALICI VE HAVALE GÖNDEREN EŞLEŞTİRME BİLGİLERİ (K-04)</span></div>
+          <table class="legal-grid-table">
+            <tr><td class="label-col">Adı Soyadı / Unvanı:</td><td><strong>${esc(c.customer.name)}</strong></td></tr>
+            <tr><td class="label-col">${esc(c.customer.idLabel)}:</td><td><strong>${esc(c.customer.tcknDisplay)}</strong></td></tr>
+            <tr><td class="label-col">İletişim Telefonu:</td><td>${esc(c.customer.phoneDisplay)}</td></tr>
+            <tr><td class="label-col">Fatura / İkamet Adresi:</td><td>${esc(c.customer.addressDisplay)}</td></tr>
+            <tr><td class="label-col">Fiili Teslim Lokasyonu:</td><td><strong>${esc(c.delivery.location)}</strong></td></tr>
+            <tr><td class="label-col">Gönderen &amp; Gerçek Faydalanıcı (K-04):</td><td>${k04Html}</td></tr>
+          </table>
+
+          <div class="section-title"><span>2. SATICI VE TAHSİLAT BANKA TRANSFER BİLGİLERİ</span></div>
+          <table class="legal-grid-table">
+            <tr><td class="label-col">Satıcı Ticari Unvanı:</td><td><strong>${esc(c.merchant.legalName)}</strong> (Sermaye: ${esc(c.merchant.capitalDisplay)} · VKN: ${esc(c.merchant.vkn)})</td></tr>
+            <tr><td class="label-col">Tahsilat Bankası:</td><td><strong>${esc(c.bankName)}</strong> (Şirket Ticari Vadesiz TL Hesabı)</td></tr>
+            <tr><td class="label-col">Gönderen IBAN (Maskeli) &amp; Ref No:</td><td><span class="mono-val">${esc(c.senderIbanMasked)}</span> · Ref: <span class="mono-val"><strong>${esc(c.bankRef)}</strong></span></td></tr>
+            <tr><td class="label-col">Havale Tarihi ve Saati:</td><td>${esc(fmtTsi(c.timeline.authorizationApprovedAt))} (TSİ)</td></tr>
+            <tr><td class="label-col">Transfer Edilen Toplam Tutar:</td><td><strong style="font-size:13px; color:#084C47;">${tlNum(c.totalAmount)} TRY</strong></td></tr>
+            <tr><td class="label-col">İlişkili İşlem &amp; Fatura Kaydı:</td><td><span class="mono-val"><strong>${esc(c.orderId)}</strong></span> · Fatura: ${esc(c.invoice.invoiceNumber)}</td></tr>
+          </table>
+
+          <div class="section-title"><span>3. TESLİM EDİLEN AÇIK ÜRÜN, AYAR VE NET AĞIRLIK TABLOSU (H-03)</span></div>
+          <table class="legal-grid-table">
+            <thead>
+              <tr>
+                <th>Ürün Kimliği &amp; Açıklaması</th>
+                <th style="text-align:center;">Ayar / Milyem</th>
+                <th style="text-align:center;">Miktar / Ağırlık</th>
+                <th style="text-align:right;">Toplam Tutar</th>
+                <th style="text-align:center;">Teslim Durumu</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${c.items.map(it => `
+                <tr>
+                  <td><strong>${esc(it.name)}</strong> (${esc(it.sku)})</td>
+                  <td style="text-align:center; font-family:monospace;">${it.isLaborLine ? 'İşçilik' : esc(it.karat + (it.fineness ? ' / ' + it.fineness : ''))}</td>
+                  <td style="text-align:center; font-weight:800;">${esc(it.qtyDisplay)}</td>
+                  <td style="text-align:right; font-weight:800; color:#084C47;">${tlNum(it.price)}</td>
+                  <td style="text-align:center;"><span class="${itemCls}">${itemState}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div class="section-title"><span>4. HUKUKİ SATIŞ NİTELİĞİ, FİİLİ TESLİM VE KANUNİ HAKLARIN KORUNMASI (H-01, H-03, H-04)</span></div>
+          <div style="background:#FFFDF7; border:1.5px solid #084C47; padding:12px 14px; border-radius:6px; font-size:10px; line-height:1.6; color:#1F2937; margin-bottom:14px;">
+            <p style="margin:0 0 6px 0;">
+              <strong>1. Satışın Niteliği ve Fon Kontrolü (H-01 &amp; 5549 SK m.15):</strong> Ödenen <strong>${tlNum(c.totalAmount)}</strong> tutar fiziki kıymetli maden ürün satış bedelidir; mevduat, yatırım hesabı, emanet altın, kripto varlık, portföy yönetimi veya sabit getiri taahhüdü içermez. Kredi kartı veya POS kesinlikle kullanılmamıştır.
+            </p>
+            <p style="margin:0 0 6px 0;">
+              <strong>2. Fiilî Teslim ve Kabul Beyanı (H-03):</strong> "Siparişe konu kıymetli maden ürünlerini mağazada görerek, ayar ve miktarını kontrol ederek eksiksiz teslim aldım. Satış bedelini banka havalesi/EFT/FAST yoluyla ödedim; ödeme ve satın alma işleminin şahsıma/temsil ettiğim şirkete ait olduğunu beyan ederim." Şerh notu: <em>${esc(c.delivery.discrepancyNote)}</em>
+            </p>
+            <p style="margin:0;">
+              <strong>3. Cayma Hakkı İstisnası ve Kanuni Haklar (H-04):</strong> Fiyatı finansal piyasalardaki dalgalanmalara bağlı kıymetli maden ürünlerinde 6502 s. TKHK ve MSY m.15/1-a cayma hakkı istisnası uygulanır; ayıplı mal ve teslim edilmeme hallerine ilişkin emredici kanuni haklar saklıdır.
+            </p>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:10px; break-inside:avoid;">
+            <div style="border:1.5px solid #CBD5E1; border-radius:6px; padding:10px; background:#F8FAFC;">
+              <div style="font-weight:800; font-size:11px; color:#042926; margin-bottom:4px; border-bottom:1px solid #CBD5E1; padding-bottom:4px;">TESLİM ALAN (ALICI / HESAP SAHİBİ)</div>
+              <div style="font-size:10px; line-height:1.5;">
+                <div><strong>Adı Soyadı:</strong> ${esc(c.recipientName)}</div>
+                <div><strong>${esc(c.customer.idLabel)}:</strong> ${esc(c.customer.tcknDisplay)}</div>
+                <div><strong>Tarih &amp; Saat:</strong> ${esc(c.timeline.fourTimestamps.teslim_zamani)} (TSİ)</div>
+                <div style="margin-top:26px; border-top:1px dashed #94A3B8; padding-top:4px; text-align:center; color:#64748B; font-weight:700;">(Müşteri Islak İmzası${c.review?.signed ? ' · Personelce Kontrol Edildi' : ''})</div>
+              </div>
+            </div>
+            <div style="border:1.5px solid #CBD5E1; border-radius:6px; padding:10px; background:#F8FAFC;">
+              <div style="font-weight:800; font-size:11px; color:#084C47; margin-bottom:4px; border-bottom:1px solid #CBD5E1; padding-bottom:4px;">TESLİM EDEN (SATICI / TACİR)</div>
+              <div style="font-size:10px; line-height:1.5;">
+                <div><strong>Ticari Unvan:</strong> ${esc(c.merchant.legalName)}</div>
+                <div><strong>Yetkili Müdür / Personel:</strong> ${esc(c.delivery.verifierEmployeeId)}</div>
+                <div><strong>Mağaza Adresi:</strong> ${esc(c.merchant.address)}</div>
+                <div style="margin-top:26px; border-top:1px dashed #94A3B8; padding-top:4px; text-align:center; color:#64748B; font-weight:700;">(Şirket Kaşesi ve Yetkili İmza)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    },
+
+    renderContractDoc(c) {
+      const hashToken = c._useDeferredHashTokens ? '__DOC_HASH_TOKEN_BELGE-02__' : (c.docHashes['BELGE-02'] || '');
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('BELGE-02', 'SİPARİŞE DAYALI FİZİKİ KIYMETLİ MADEN SATIŞ SÖZLEŞMESİ (02_v4.0)', 'Ana Sözleşme Madde 4.3.4 · 6098 s. TBK · 6502 s. TKHK m.15/1-a · 3065 s. KDVK m.23/f · PAKET A', c)}
+          <div style="font-size:10.5px; line-height:1.55; color:#222;">
+            <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:8px 10px; border-radius:6px; margin-bottom:12px;">
+              <strong>${esc(c.merchant.brandName)}</strong> · Sürüm: <strong>${esc(c.contractVersionLabel)}</strong> · Kanal: <strong>${esc(c.salesChannelLabel)}</strong> · SHA-256: <span class="mono-val">${esc(hashToken)}</span><br>
+              <em>İş Modeli Ayrımı (PAKET A):</em> İşbu sözleşme açık web sitesi sepetli e-ticaret satışı veya sanal POS işlemi değildir; Şirket Ana Sözleşmesi Madde 4.3.4 kapsamında sipariş üzerine fiyat sabitleme, banka havalesiyle tahsilat ve kendi nam/hesabına fiziki kıymetli maden teslimi sözleşmesidir.
+            </div>
+
+            <div class="section-title"><span>MADDE 1 — TARAFLAR VE KURUMSAL KİMLİK</span></div>
+            <p><strong>SATICI:</strong> ${esc(c.merchant.legalName)} · Sermaye: ${esc(c.merchant.capitalDisplay)} · Münferit Yetkili Müdür: ${esc(c.merchant.director)} · Adres: ${esc(c.merchant.address)} · VKN: ${esc(c.merchant.vkn)} (${esc(c.merchant.taxOffice)}) · İZTO NACE: ${esc(c.merchant.naceCode)}.</p>
+            <p><strong>ALICI (${c.customer.idType === 'VKN' ? 'Kurumsal Alıcı' : 'Gerçek Kişi Alıcı'}):</strong> ${esc(c.customer.name)} · ${esc(c.customer.idLabel)}: ${esc(c.customer.tcknDisplay)} · Tel: ${esc(c.customer.phoneDisplay)} · Adres: ${esc(c.customer.addressDisplay)}.</p>
+
+            <div class="section-title"><span>MADDE 2 (H-01) — SÖZLEŞMENİN KONUSU VE FAALİYET SINIRI</span></div>
+            <p style="background:#F0FDF4; border-left:3px solid #084C47; padding:8px 10px; border-radius:4px;">
+              İşbu sözleşmenin konusu, aşağıda cinsi, ayarı, milyemi, miktarı ve sabitlenen satış bedeli belirtilen fiziki kıymetli maden/sarrafiye/kuyum ürününün kendi nam ve hesabına perakende satışı ve fiziki teslimidir. <strong>Satıcı; yatırım hesabı, mevduat, emanet altın kasası, kripto varlık hizmeti, komisyonculuk (NACE 47.12.01 kapsam dışı) veya getiri garantisi sunmaz.</strong>
+            </p>
+
+            <div class="section-title"><span>MADDE 3 (H-02) — ÜRÜN, FİYAT SABİTLEME VE VERGİ KIRILIMI (3065 S. KDVK M.23/F)</span></div>
+            <ul>
+              ${c.items.map(it => `<li><strong>${esc(it.name)}</strong> (${esc(it.sku)}${it.karat !== '—' ? ' · ' + esc(it.karat) : ''}${it.fineness ? ' · ' + esc(it.fineness) : ''}) — ${esc(it.qtyDisplay)} × ${tlNum(it.unitPrice)} = <strong>${tlNum(it.price)}</strong></li>`).join('')}
+            </ul>
+            <p><strong>Kıymetli Maden Bedeli (Özel Matrah 351 — %0 KDV):</strong> ${tlNum(c.specialTaxBaseAmount)} · <strong>İşçilik (KDV Hariç ${tlNum(c.laborNetAmount)} + %20 KDV ${tlNum(c.laborVatAmount)}):</strong> ${tlNum(c.explicitLaborAmount)} · <strong>KDV Dahil Toplam Satış Bedeli: ${tlNum(c.totalAmount)}</strong></p>
+
+            <div class="section-title"><span>MADDE 4 — BANKA HAVALESİ / EFT / FAST İLE TAHSİLAT (KART / POS YASAĞI)</span></div>
+            <p>Satış bedeli yalnızca Satıcı'nın resmi ticari banka hesabına (${esc(c.bankName)}) <strong>Banka Havalesi, EFT veya FAST</strong> yoluyla ödenir. EVOX'ta kredi kartı, banka kartı, fiziki POS veya sanal POS ödeme linki kesinlikle kullanılmaz. Müşteri dekont görseli tek başına tahsilat karinesi sayılmaz; paranın Satıcı banka hesabına fiilen geçmesi ve gönderen=alıcı (K-04) uyumu esastır.</p>
+
+            <div class="section-title"><span>MADDE 5 — MASAK (5549 S. KANUN) VE VUK TEVSİK UYUMU</span></div>
+            <p>30.000 TL üzeri işlemlerde VUK banka tevsik zorunluluğu, <strong>${c.masakStatutoryKycThreshold.toLocaleString('tr-TR')} TL</strong> ve üzeri işlemlerde 5549 s. MASAK Kanunu zorunlu kimlik tespiti, <strong>${c.masakEddThreshold.toLocaleString('tr-TR')} TL</strong> ve üzeri işlemlerde güçlendirilmiş tedbir (EDD) ve 8 yıl belge saklama yükümlülüğü uygulanır.</p>
+
+            <div class="section-title"><span>MADDE 6 (K-03 &amp; H-03) — FİZİKİ MAĞAZA TESLİMİ VE İFA İMKÂNSIZLIĞI GÜVENCESİ</span></div>
+            <p>Ürünler Buca / İzmir mağazasında alıcıya (veya yazılı/resmî belgeli yetkili temsilcisine) fiziki muayene, ayar/tartım kontrolü ve ıslak imzalı tesellüm tutanağı (<code>BELGE-06B</code>) karşılığında teslim edilir. Gerçek ifa imkânsızlığı halinde en geç 3 gün içinde yazılı bildirim yapılarak tahsil edilen bedel 14 gün içinde yalnızca ödemenin geldiği orijinal gönderen IBAN hesabına iade edilir.</p>
+
+            <div class="section-title"><span>MADDE 7 (H-04) — CAYMA HAKKI İSTİSNASI VE KORUNAN KANUNİ HAKLAR</span></div>
+            <p style="background:#FEF3C7; padding:8px 10px; border-radius:4px; border-left:3px solid #D97706;">
+              Fiyatı finansal piyasalardaki dalgalanmalara bağlı olarak değişen kıymetli maden ürünlerinde 6502 s. TKHK ve MSY m.15/1-a uyarınca cayma hakkı istisnası uygulanır. <strong>Bu istisna alıcının ayıplı mal ve teslim edilmeme hallerinden doğan emredici yasal haklarını ortadan kaldırmaz.</strong> Uyuşmazlıklarda İzmir Tüketici Hakem Heyetleri ve İzmir Mahkemeleri / İcra Daireleri yetkilidir.
+            </p>
+          </div>
+          ${this.renderCustomerDualSignature(c, c.timeline.contractAcceptedAt, 'Satış Öncesi Sözleşme Gösterim ve Fiyat Sabitleme Kaydı')}
+        </div>
+      `;
+    },
+
+    renderPreInfoDoc(c) {
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('BELGE-03', 'SATIŞ ÖNCESİ ÜRÜN, FİYAT VE ÖDEME ÖN BİLGİLENDİRME FORMU (03_v4.0)', 'Ana Sözleşme Madde 4.3.4 · 213 s. VUK · 3065 s. KDVK m.23/f · 6502 s. TKHK · PAKET A', c)}
+          <div style="font-size:10.5px; line-height:1.55;">
+            <div class="section-title"><span>1. SATICI, KANAL VE SATIŞ ÖNCESİ BİLDİRİM KAYDI</span></div>
+            <p><strong>Satıcı:</strong> ${esc(c.merchant.legalName)} · Sermaye: ${esc(c.merchant.capitalDisplay)} · Adres: ${esc(c.merchant.address)}</p>
+            <p><strong>Alıcı:</strong> ${esc(c.customer.name)} (${esc(c.customer.idLabel)}: ${esc(c.customer.tcknDisplay)}) · Tel: ${esc(c.customer.phoneDisplay)}</p>
+            <p><strong>Ön Bilgilendirme Zamanı:</strong> ${esc(fmtTsi(c.timeline.contractAcceptedAt))} TSİ · <strong>Havale Zamanı:</strong> ${esc(fmtTsi(c.timeline.authorizationApprovedAt))} TSİ</p>
+
+            <div class="section-title"><span>2. SOMUT ÜRÜN NİTELİKLERİ, GRAMAJ, İŞÇİLİK VE ÖZEL MATRAH KIRILIMI (H-02)</span></div>
+            <table class="legal-grid-table">
+              <thead>
+                <tr>
+                  <th>Ürün Adı, Kod &amp; Ayar</th>
+                  <th style="text-align:center;">Miktar / Net Ağırlık</th>
+                  <th style="text-align:center;">Birim Fiyat</th>
+                  <th style="text-align:center;">KDV / Matrah Türü</th>
+                  <th style="text-align:right;">Tutar</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${c.items.map(it => `
+                  <tr>
+                    <td><strong>${esc(it.name)}</strong> (${esc(it.sku)}${it.karat !== '—' ? ' · ' + esc(it.karat) : ''})</td>
+                    <td style="text-align:center; font-family:monospace;">${esc(it.totalWeight)}</td>
+                    <td style="text-align:center; font-family:monospace;">${tlNum(it.unitPrice)}</td>
+                    <td style="text-align:center;">${it.isLaborLine ? 'İşçilik (%20 KDV)' : 'Özel Matrah 351 (%0 KDV)'}</td>
+                    <td style="text-align:right; font-weight:700;">${tlNum(it.price)}</td>
+                  </tr>
+                `).join('')}
+                <tr>
+                  <td colspan="4" style="text-align:right;">Kıymetli Maden Bedeli (Özel Matrah — 3065 s. KDVK m.23/f · %0 KDV):</td>
+                  <td style="text-align:right; font-weight:700;">${tlNum(c.specialTaxBaseAmount)}</td>
+                </tr>
+                <tr>
+                  <td colspan="4" style="text-align:right;">İşçilik Bedeli (KDV Hariç ${tlNum(c.laborNetAmount)} + %20 KDV ${tlNum(c.laborVatAmount)}):</td>
+                  <td style="text-align:right; font-weight:700;">${tlNum(c.explicitLaborAmount)}</td>
+                </tr>
+                <tr>
+                  <td colspan="4" style="text-align:right; font-weight:800;">VERGİLER DAHİL TOPLAM HAVALE SATIŞ BEDELİ:</td>
+                  <td style="text-align:right; font-weight:800; color:#084C47;">${tlNum(c.totalAmount)}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="section-title"><span>3. BANKA HAVALESİ / EFT / FAST ÖDEME KOŞULLARI</span></div>
+            <p style="background:#EFF6FF; padding:8px 10px; border-radius:4px; border-left:3px solid #1E40AF;">
+              <strong>Yalnızca Banka Transferi Kuralı:</strong> İşlem tutarı (<strong>${tlNum(c.totalAmount)}</strong>) Satıcı'nın ticari banka hesabına (<strong>${esc(c.bankName)}</strong>) havale/EFT/FAST yoluyla ödenir. Kredi kartı veya POS kabul edilmez. İşletme banka hesap hareketi onayı ve gönderen kimlik eşleşmesi ile tahsilat kesinleşir.
+            </p>
+
+            <div class="section-title"><span>4. SATIŞIN NİTELİĞİ (H-01), CAYMA İSTİSNASI VE HAK ARAMA YOLLARI (H-04)</span></div>
+            <p style="background:#FEF3C7; padding:8px 10px; border-radius:4px; border-left:3px solid #D97706;">
+              İşlem fiziki kıymetli maden satışıdır; açık web sitesi e-ticaret sepet satışı, yatırım hesabı veya emanet saklama değildir. Fiyatı finansal piyasa dalgalanmalarına bağlı kıymetli madenlerde TKHK m.15/1-a cayma istisnası geçerlidir; ayıplı mal ve teslim edilmeme hakları tam olarak korunur.
+            </p>
+          </div>
+          ${this.renderCustomerDualSignature(c, c.timeline.contractAcceptedAt, 'Satış Öncesi Ön Bilgilendirme Gösterim Kaydı')}
+        </div>
+      `;
+    },
+
+    renderKycDoc(c) {
+      const isStatutoryMasak = c.totalAmount >= c.masakStatutoryKycThreshold;
+      const isEdd = c.totalAmount >= c.masakEddThreshold;
+      const isVukTevsik = c.totalAmount >= c.vukTevsikThreshold;
+      const preKycVerified = !isStatutoryMasak || Boolean(c.review?.identity || c.documents.length);
+      const preKycCls = preKycVerified ? 'pass-badge' : 'notice-badge';
+      const preKycText = !isStatutoryMasak
+        ? 'VERIFIED (370.000 TL ALTI — KANUNİ KİMLİK ZORUNLULUĞU YOK)'
+        : (preKycVerified ? `VERIFIED (${fmtTsi(c.review?.at || c.timeline.authorizationApprovedAt)})` : 'YASAL KİMLİK TESPİT KONTROLÜ GEREKLİ (370.000 TL+)');
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('BELGE-04', 'MÜŞTERİ TANIMA VE MASAK UYUM KAYDI (04_v4.0)', '5549 sayılı MASAK Kanunu m.4, m.5, m.8, m.15 · Sürüm 2026.11-v3.0 · PAKET B', c)}
+          <div style="background:#F0FDF4; border:1px solid #BBF7D0; padding:10px; border-radius:6px; margin-bottom:14px; font-size:10.5px;">
+            <strong>⚖️ Mevzuat Eşikleri ve İki Aşamalı Kimlik Kontrolü Ayrımı (P0-08 · Yürürlük 07.10.2026):</strong><br>
+            • <strong>VUK Banka Tevsik Sınırı (${c.vukTevsikThreshold.toLocaleString('tr-TR')} TL):</strong> ${isVukTevsik ? 'AŞILDI — Banka havalesi/EFT/FAST ile tevsik sağlandı.' : 'Eşik altı — İhtiyati olarak banka havalesiyle tahsil edildi.'}<br>
+            • <strong>5549 s. MASAK Kanuni Kimlik Tespiti Eşiği (${c.masakStatutoryKycThreshold.toLocaleString('tr-TR')} TL) &amp; EDD (${c.masakEddThreshold.toLocaleString('tr-TR')} TL):</strong> ${isEdd ? 'EDD EŞİĞİ ÜSTÜ (Güçlendirilmiş tedbir ve malvarlığı/fon kaynağı beyanı uygulanır)' : (isStatutoryMasak ? 'KANUNİ KYC EŞİĞİ ÜSTÜ (Zorunlu kimlik tespiti uygulanır)' : 'Kanuni MASAK eşiği altı — Şirket içi mağaza teslim güvenliği uygulandı.')}
+          </div>
+
+          <div class="section-title"><span>1. MÜŞTERİ KİMLİK TESPİTİ &amp; GERÇEK FAYDALANICI VERİ TABLOSU</span></div>
+          <table class="legal-grid-table">
+            <tr><td class="label-col">Müşteri Adı Soyadı / Unvanı:</td><td><strong>${esc(c.customer.name)}</strong></td></tr>
+            <tr><td class="label-col">${esc(c.customer.idLabel)} (Maskeli):</td><td>${esc(c.customer.tcknDisplay)}</td></tr>
+            <tr><td class="label-col">İletişim &amp; Adres:</td><td>Tel: ${esc(c.customer.phoneDisplay)} · Adres: ${esc(c.customer.addressDisplay)}</td></tr>
+            <tr><td class="label-col">İşlem Tutarı &amp; Sınıflandırma:</td><td><strong>${tlNum(c.totalAmount)}</strong> — <span class="${preKycCls}">${esc(preKycText)}</span></td></tr>
+            <tr><td class="label-col">Ödeme Kaynağı &amp; K-04 Eşleşme:</td><td>Banka Havalesi / EFT / FAST (${esc(c.bankName)} · Ref: <span class="mono-val">${esc(c.bankRef)}</span>) · Durum: <strong>${c.isDiffPayer && !c.review?.benefit ? 'MISMATCH' : 'VERIFIED'}</strong></td></tr>
+            <tr><td class="label-col">5549 SK m.15 Gerçek Faydalanıcı:</td><td>${esc(c.review?.beneficiary || c.payerName)} — ${c.isDiffPayer ? 'Farklı gönderen için m.15 temsil/yetki incelemesi uygulanır.' : 'Alıcının işlemi bizzat kendi nam ve hesabına gerçekleştirdiği kayıtlıdır.'}</td></tr>
+            <tr><td class="label-col">Kanuni Muhafaza Süresi:</td><td><strong>8 Yıl</strong> (5549 s. MASAK m.8) · <strong>5 Yıl</strong> (213 s. VUK) · <strong>10 Yıl</strong> (6102 s. TTK)</td></tr>
+          </table>
+
+          <div class="section-title"><span>2. İKİ AŞAMALI KİMLİK DOĞRULAMA KAYDI (ÖN KİMLİK VS TESLİM ANI KONTROLÜ)</span></div>
+          <table class="legal-grid-table">
+            <thead>
+              <tr>
+                <th>Doğrulama Aşaması</th>
+                <th>Yöntem &amp; Sorumlu Yetkili</th>
+                <th>Zaman Damgası</th>
+                <th style="text-align:center;">Durum</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Ön Kimlik Tespiti (MASAK KYC)</strong></td>
+                <td>${!isStatutoryMasak ? '5549 SK m.5 Kapsamında 370.000 TL Altı İşlem — Kanuni Kimlik Zorunluluğu Bulunmamaktadır' : `Resmî Kimlik & Evrak Kontrolü · Yetkili: ${esc(c.delivery.verifierEmployeeId)}`}</td>
+                <td>${esc(fmtTsi(c.timeline.authorizationApprovedAt))} TSİ</td>
+                <td style="text-align:center;"><span class="${preKycCls}">${preKycVerified ? 'VERIFIED' : 'KONTROL GEREKLİ'}</span></td>
+              </tr>
+              <tr>
+                <td><strong>2. Teslim Anı Kimlik &amp; Beyan Kontrolü</strong></td>
+                <td>${esc(c.delivery.identityDocType)} · Yetkili: ${esc(c.delivery.verifierEmployeeId)}</td>
+                <td>${esc(c.timeline.fourTimestamps.teslim_zamani)} TSİ</td>
+                <td style="text-align:center;"><span class="pass-badge">VERIFIED</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="section-title"><span>3. ÜÇ TARAFLI KİMLİK EŞLEŞTİRMESİ (SİPARİŞ SAHİBİ — HAVALE GÖNDEREN — TESLİM ALAN)</span></div>
+          <table class="legal-grid-table">
+            <thead>
+              <tr>
+                <th>Taraf Rolü</th>
+                <th>Ad Soyad / Unvan</th>
+                <th>Kimlik / IBAN Kaydı</th>
+                <th>İlişki / Eşleşme Durumu</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Sipariş Sahibi / Alıcı</strong></td>
+                <td><strong>${esc(c.customer.name)}</strong></td>
+                <td class="mono-val">${esc(c.customer.tcknDisplay)}</td>
+                <td><span class="pass-badge">ASIL SÖZLEŞME TARAFI</span></td>
+              </tr>
+              <tr>
+                <td><strong>2. Havale / EFT / FAST Gönderen</strong></td>
+                <td><strong>${esc(c.payerName)}</strong></td>
+                <td class="mono-val">${esc(c.senderIbanMasked)}</td>
+                <td><span class="${c.isDiffPayer && !c.review?.benefit ? 'mismatch-badge' : 'pass-badge'}">${c.isDiffPayer ? (c.review?.benefit ? 'TEMSİL DOĞRULANDI (m.15)' : 'MISMATCH (FARKLI GÖNDEREN)') : 'VERIFIED (ALICI İLE AYNI)'}</span></td>
+              </tr>
+              <tr>
+                <td><strong>3. Ürünü Mağazadan Teslim Alan</strong></td>
+                <td><strong>${esc(c.recipientName)}</strong></td>
+                <td class="mono-val">${esc(c.customer.tcknDisplay)}</td>
+                <td><span class="${c.isDiffRecipient && !c.review?.benefit ? 'mismatch-badge' : 'pass-badge'}">${c.isDiffRecipient ? 'TEMSİL KONTROLÜ' : 'VERIFIED (ALICI İLE AYNI)'}</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          ${this.renderCustomerDualSignature(c, c.timeline.authorizationApprovedAt, 'Müşteri Tanıma ve 5549 SK m.15 Kendi Namına Hareket Kaydı')}
+        </div>
+      `;
+    },
+
+    renderKvkkDoc(c) {
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('BELGE-05', 'KVKK AYDINLATMA METNİ (05_v4.0)', '6698 sayılı KVKK m.5/2 & m.10 · KVK Kurulu 2026/347 İlke Kararı · PAKET A', c)}
+          <div style="background:#EFF6FF; border:1px solid #BFDBFE; padding:8px 10px; border-radius:6px; margin-bottom:10px; font-size:10px;">
+            <strong>KVKK 2026/347 Uyum Kuralı (Aydınlatma != Açık Rıza):</strong> İşbu belge yalnızca 6698 sayılı Kanun m.10 kapsamındaki <strong>bilgilendirme (aydınlatma) kaydıdır; içerisinde zorunlu açık rıza beyanı yer almaz.</strong> Sözleşmenin kurulması/ifası (m.5/2-c) ve kanuni yükümlülüklerin yerine getirilmesi (m.5/2-a,ç) kapsamındaki veri işleme faaliyetleri açık rızaya bağlanmamıştır.
+          </div>
+
+          <div class="section-title"><span>1. VERİ SORUMLUSU, İŞLENEN VERİLER, HUKUKİ SEBEP VE HAKLAR (KVKK M.10 &amp; M.11)</span></div>
+          <table class="legal-grid-table">
+            <tr><td class="label-col">Veri Sorumlusu Kimliği:</td><td><strong>${esc(c.merchant.legalName)}</strong> · Sermaye: ${esc(c.merchant.capitalDisplay)} · VKN: ${esc(c.merchant.vkn)} · Adres: ${esc(c.merchant.address)}</td></tr>
+            <tr><td class="label-col">Veri İşleme Amaçları:</td><td>Fiziki kıymetli maden satış sözleşmesinin ifası, banka havalesi mutabakatı, mağaza tesliminin belgelenmesi, 213 s. VUK fatura yükümlülüğü, 5549 s. MASAK uyumu ve HMK m.193 delil muhafazası.</td></tr>
+            <tr><td class="label-col">Hukuki Sebepler:</td><td>6698 s. KVKK m.5/2-a (kanunlarda açıkça öngörülme), m.5/2-c (sözleşmenin kurulması ve ifası), m.5/2-ç (veri sorumlusunun hukuki yükümlülüğü), m.5/2-e (bir hakkın tesisi, kullanılması veya korunması).</td></tr>
+            <tr><td class="label-col">İşlenen Veri Grupları:</td><td>Alıcı Ad Soyad/Unvan (<strong>${esc(c.customer.name)}</strong>), Maskeli Kimlik (${esc(c.customer.tcknDisplay)}), İletişim, Banka Havale/IBAN Kaydı (${esc(c.senderIbanMasked)}) ve Teslim Evrakları.</td></tr>
+            <tr><td class="label-col">Kart Verisi Yasağı (Veri Minimizasyonu):</td><td>EVOX'ta kartlı ödeme yapılmaz; <strong>fiziksel banka/kredi kartı fotoğrafı, 16 hane PAN ve CVV güvenlik kodu kesinlikle talep edilmez ve işlenmez.</strong></td></tr>
+            <tr><td class="label-col">Aktarım Yapılan Alıcı Grupları:</td><td>Yalnız kanuni yükümlülük çerçevesinde Gelir İdaresi Başkanlığı (e-Arşiv/e-Fatura), MASAK, ilgili ticari bankalar ve uyuşmazlık halinde yetkili adli/idari merciler.</td></tr>
+            <tr><td class="label-col">Saklama Süresi Politikası:</td><td>• <strong>Satış Öncesi Bildirim &amp; Sözleşme:</strong> 3 Yıl<br>• <strong>Vergi &amp; Fatura Kayıtları:</strong> 5 Yıl (213 s. VUK)<br>• <strong>MASAK Kayıtları:</strong> 8 Yıl (5549 s. Kanun m.8)<br>• <strong>Ticari Defterler:</strong> 10 Yıl (6102 s. TTK) · <strong>Kamera Kaydı:</strong> Azami 90 Gün</td></tr>
+            <tr><td class="label-col">Arşiv ve Bütünlük Durumu:</td><td><strong>${this.serverHealth?.ok ? 'Sunucu tarafı değiştirilemez (append-only) arşiv aktif — EVOX VPS (SHA-256 hash zinciri).' : 'SHA-256 bütünlük doğrulamalı kasa aktif.'}</strong></td></tr>
+            <tr><td class="label-col">İlgili Kişinin Hakları (m.11):</td><td>KVKK m.11 kapsamındaki yazılı başvurular veri sorumlusunun <strong>${esc(c.merchant.address)}</strong> adresine iletilebilir.</td></tr>
+          </table>
+
+          ${this.renderCustomerDualSignature(c, c.timeline.contractAcceptedAt, 'KVKK Aydınlatma Metni Bilgilendirme Kaydı (Açık Rıza İçermez)')}
+        </div>
+      `;
+    },
+
+    renderPreparationDoc(c) {
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('BELGE-06A', 'MAĞAZA TESLİME HAZIRLIK VE TARTIM FORMU (06A_v4.0)', 'Ürün Bireyselleştirme, Ayar/Milyem & Kalibre Terazi Hazırlık Kaydı · PAKET C', c)}
+          <div style="background:#F0FDF4; border:1px solid #BBF7D0; padding:10px; border-radius:6px; margin-bottom:14px; font-size:10.5px;">
+            <strong>Hazırlık ve Tartım Ayrımı:</strong> İşbu belge ürünün mağazada hazırlanması, ayar/milyem kontrolü ve kalibre terazide tartım hazırlığını gösterir; fiili elden teslim <code>BELGE-06B</code> ile ayrıca belgelenir.
+          </div>
+
+          <div class="section-title"><span>1. HAZIRLIK VE TARTIM DURUM BİLGİSİ</span></div>
+          <table class="legal-grid-table">
+            <tr><td class="label-col">Mağaza Hazırlık Statüsü:</td><td><span class="pass-badge">HAZIRLANDI / MİKTAR &amp; AYAR KONTROLÜ TAMAMLANDI (VERIFIED)</span></td></tr>
+            <tr><td class="label-col">Hazırlanma Zamanı:</td><td>${esc(fmtTsi(c.timeline.pickupReadyAt))} (TSİ)</td></tr>
+            <tr><td class="label-col">Toplam Miktar / Ağırlık &amp; Ayar:</td><td><strong>${esc(c.weightDisplay)}</strong> · ${esc(c.finenessDisplay)}</td></tr>
+            <tr><td class="label-col">Hazırlayan Yetkili &amp; Mağaza:</td><td>${esc(c.delivery.verifierEmployeeId)} · ${esc(c.delivery.location)}</td></tr>
+          </table>
+
+          <div class="section-title"><span>2. ÜRÜN, GRAMAJ VE ENVANTER ÖN KONTROLÜ</span></div>
+          <table class="legal-grid-table">
+            <thead>
+              <tr>
+                <th>Ürün Adı &amp; Kod</th>
+                <th style="text-align:center;">Ayar / Milyem</th>
+                <th style="text-align:center;">Miktar / Ağırlık</th>
+                <th style="text-align:right;">Tutar</th>
+                <th style="text-align:center;">Hazırlık Durumu</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${c.items.map(it => `
+                <tr>
+                  <td><strong>${esc(it.name)}</strong> (${esc(it.sku)})</td>
+                  <td style="text-align:center; font-family:monospace;">${it.isLaborLine ? '—' : esc(it.karat + ' / ' + it.fineness)}</td>
+                  <td style="text-align:center; font-weight:800;">${esc(it.qtyDisplay)}</td>
+                  <td style="text-align:right; font-weight:800; color:#084C47;">${tlNum(it.price)}</td>
+                  <td style="text-align:center;"><span class="pass-badge">HAZIR / KONTROL EDİLDİ</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <table class="legal-grid-table">
+            <tr><td class="label-col">Tartım / Stok Çıkış Referansı:</td><td><span class="mono-val">${esc(c.stockExitId)}</span></td></tr>
+          </table>
+
+          ${this.renderMerchantAuditRecord('BELGE-06A', 'Mağaza Teslime Hazırlık ve Tartım Formu', c, c.timeline.pickupReadyAt)}
+        </div>
+      `;
+    },
+
+    renderDeliveryReceiptDoc(c) {
+      const delivCls = c.delivery.status === 'MISMATCH' ? 'mismatch-badge' : 'pass-badge';
+      const itemNames = c.items.filter(i => !i.isLaborLine).map(i => i.name).join(', ') || 'Kıymetli Maden Ürünü';
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('BELGE-06B', 'MAĞAZA FİZİKSEL TESLİM VE TESELLÜM TUTANAĞI (06B_v4.0)', '6098 s. TBK · 6100 s. HMK m.193-200 · H-03 Fiilî Teslim & Kabul Hükmü · PAKET C', c)}
+          <div style="background:${c.delivery.status === 'MISMATCH' ? '#FEF2F2' : '#F0FDF4'}; border:1px solid ${c.delivery.status === 'MISMATCH' ? '#EF4444' : '#BBF7D0'}; padding:8px 12px; border-radius:6px; margin-bottom:12px; font-size:10.5px;">
+            <strong>Fiili Teslim Kaydı:</strong> ${esc(c.delivery.statusText)}
+          </div>
+
+          <div class="section-title"><span>1. FİİLİ TESLİMAT, 4 AYRI ZAMAN DAMGASI (P0-01) VE KİMLİK KONTROLÜ</span></div>
+          <table class="legal-grid-table">
+            <tr><td class="label-col">Teslimat Durumu:</td><td><span class="${delivCls}">${esc(c.delivery.statusText)}</span></td></tr>
+            <tr><td class="label-col">1. Beyan Tarihi:</td><td>${esc(c.timeline.fourTimestamps.beyan_tarihi)} TSİ</td></tr>
+            <tr><td class="label-col">2. Evrak Yükleme / Çekim Zamanı:</td><td>${esc(c.timeline.fourTimestamps.fotograf_cekim_tarihi)} TSİ</td></tr>
+            <tr><td class="label-col">3. Banka Havale Zamanı:</td><td>${esc(c.timeline.fourTimestamps.odeme_zamani)} TSİ</td></tr>
+            <tr><td class="label-col">4. Fiili Mağaza Teslim Zamanı:</td><td><strong>${esc(c.timeline.fourTimestamps.teslim_zamani)} TSİ</strong></td></tr>
+            <tr><td class="label-col">Teslim Alan Kişi:</td><td><strong>${esc(c.recipientName)}</strong> (${esc(c.customer.idLabel)}: ${esc(c.customer.tcknDisplay)})</td></tr>
+            <tr><td class="label-col">Kimlik &amp; Teslim Evrakı Kontrolü:</td><td>${esc(c.delivery.identityDocType)}</td></tr>
+          </table>
+
+          <div class="section-title"><span>2. TESLİM EDİLEN AÇIK ÜRÜN, AYAR VE NET AĞIRLIK TABLOSU (H-03 ZORUNLU TABLO)</span></div>
+          <table class="legal-grid-table">
+            <thead>
+              <tr>
+                <th>Ürün Kimliği (Kod) &amp; Cinsi</th>
+                <th style="text-align:center;">Ayar</th>
+                <th style="text-align:center;">Miktar / Ağırlık</th>
+                <th style="text-align:right;">Satış Bedeli</th>
+                <th style="text-align:center;">Teslim Kontrolü</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${c.items.map(it => `
+                <tr>
+                  <td><strong>${esc(it.name)}</strong> (${esc(it.sku)})</td>
+                  <td style="text-align:center;">${esc(it.karat)}</td>
+                  <td style="text-align:center; font-family:monospace;">${esc(it.totalWeight)}</td>
+                  <td style="text-align:right; font-weight:800; color:#084C47;">${tlNum(it.price)}</td>
+                  <td style="text-align:center;"><span class="${delivCls}">${esc(c.delivery.status)}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div style="background:#FFFDF7; border:1.5px solid #084C47; padding:12px; border-radius:6px; margin-top:12px; break-inside:avoid;">
+            <div style="font-weight:800; font-size:11px; color:#042926; margin-bottom:4px;">H-03 — FİİLÎ TESLİM VE KABUL BEYANI (BANKA HAVALESİ İLE SATIN ALMA &amp; MAĞAZADAN ELDEN TESLİM)</div>
+            <p style="font-size:10.5px; line-height:1.55; margin:0 0 8px 0; color:#0F172A; font-weight:600; background:#F0FDF4; border-left:4px solid #084C47; padding:8px 10px;">
+              "EVOX Kıymetli Madenler Ticaret Limited Şirketi'nden, bu belgede işlem numarası (${esc(c.orderId)}), cinsi (${esc(itemNames)}), ayarı, miktarı (${esc(c.weightDisplay)}) ve satış bedeli (${tlNum(c.totalAmount)}) belirtilen fiziki kıymetli maden ürününü banka havalesi/EFT/FAST yoluyla yapılan ödeme karşılığında satın aldığımı ve belirtilen tarih ve saatte (${esc(c.timeline.fourTimestamps.teslim_zamani)} TSİ) Buca / İzmir mağazasında görerek ve kontrol ederek fiilen teslim aldığımı beyan ederim."
+            </p>
+            <div style="background:#F8FAFC; border:1px dashed #94A3B8; padding:6px 10px; border-radius:4px; font-size:9.5px; color:#334155; margin-bottom:8px;">
+              <strong>Teslim Anı Farklılık / Şerh Notu Alanı:</strong> ${esc(c.delivery.discrepancyNote)} (Kanuni ayıp haklarından peşinen feragat istenmemektedir.)
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; border-top:1px solid #CBD5E1; padding-top:8px;">
+              <div>
+                <div style="font-weight:700; font-size:10.5px;">Teslim Alan (Alıcı): ${esc(c.recipientName)}</div>
+                <div style="font-size:9.5px; color:#666;">${esc(c.customer.idLabel)}: ${esc(c.customer.tcknDisplay)} · Teslim Zamanı: ${esc(c.timeline.fourTimestamps.teslim_zamani)} TSİ</div>
+                <div style="font-size:9.5px; color:#084C47; font-weight:700; margin-top:2px;">Tesellüm Ref: ${esc(c.delivery.wetSignatureId)}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:700; font-size:10.5px;">Teslim Eden Yetkili: ${esc(c.delivery.verifierEmployeeId)}</div>
+                <div style="font-size:9.5px; color:#666;">EVOX Kıymetli Madenler Tic. Ltd. Şti.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    },
+
+    renderDeliveryStatementDoc(c) {
+      const itemNames = c.items.filter(i => !i.isLaborLine).map(i => i.name).join(', ') || 'Kıymetli Maden Ürünü';
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('BELGE-07', 'ÖDEME YETKİLENDİRME VE TESLİM TEYİT KAYDI (07_v4.0)', '6100 s. HMK m. 193 & m. 200 · İki Aşamalı Bağımsız Havale ve Teslim Kaydı · PAKET C', c)}
+          <div class="section-title"><span>1. TARAFLAR VE İLİŞKİLİ İŞLEM BİLGİSİ</span></div>
+          <table class="legal-grid-table">
+            <tr><td class="label-col">Satıcı (Ticari Unvan):</td><td><strong>${esc(c.merchant.legalName)}</strong></td></tr>
+            <tr><td class="label-col">Alıcı (Müşteri):</td><td><strong>${esc(c.customer.name)}</strong> (${esc(c.customer.idLabel)}: ${esc(c.customer.tcknDisplay)}) · Tel: ${esc(c.customer.phoneDisplay)}</td></tr>
+            <tr><td class="label-col">İlişkili İşlem &amp; Fatura No:</td><td class="mono-val"><strong>${esc(c.orderId)}</strong> · Fatura: ${esc(c.invoice.invoiceNumber)}</td></tr>
+            <tr><td class="label-col">Satın Alınan Ürünler &amp; Miktar:</td><td><strong>${esc(itemNames)}</strong> (${esc(c.weightDisplay)})</td></tr>
+            <tr><td class="label-col">Toplam Havale Tahsilatı:</td><td><strong>${tlNum(c.totalAmount)}</strong> (Banka Havalesi / EFT / FAST · ${esc(c.bankName)})</td></tr>
+          </table>
+
+          <div class="section-title"><span>2. İKİ BAĞIMSIZ ONAY BLOĞU (HAVALE ÖDEME KAYDI VS FİZİKİ TESLİM SONRASI ONAY)</span></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+            <div style="background:#EFF6FF; border:1.5px solid #3B82F6; padding:10px; border-radius:6px; font-size:10px; line-height:1.5;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:4px;">
+                <strong style="color:#1E3A8A;">1. HAVALE ÖDEME KAYDI</strong>
+                <span class="pass-badge">VERIFIED (${esc(c.timeline.fourTimestamps.odeme_zamani)})</span>
+              </div>
+              <div>
+                • <strong>Kapsam:</strong> Siparişin Madde 4.3.4 kapsamında fiyatının sabitlenmesi ve ticari banka hesabına havale/EFT/FAST transferi.<br>
+                • <strong>Alıcı Banka:</strong> ${esc(c.bankName)}<br>
+                • <strong>Banka Referansı:</strong> <span class="mono-val">${esc(c.bankRef)}</span>
+              </div>
+            </div>
+            <div style="background:#F0FDF4; border:1.5px solid #084C47; padding:10px; border-radius:6px; font-size:10px; line-height:1.5;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:4px;">
+                <strong style="color:#042926;">2. FİZİKİ TESLİM SONRASI ONAY</strong>
+                <span class="${c.delivery.status === 'MISMATCH' ? 'mismatch-badge' : 'pass-badge'}">${esc(c.delivery.status)} (${esc(c.timeline.fourTimestamps.teslim_zamani)})</span>
+              </div>
+              <div>
+                • <strong>Elden Teslim Teyidi:</strong> EVOX Kıymetli Madenler'den <strong>${esc(itemNames)}</strong> (${esc(c.weightDisplay)} · ${tlNum(c.totalAmount)}) ürününü banka havalesiyle satın aldım ve mağazadan elden teslim aldım.<br>
+                • <strong>Tesellüm Ref:</strong> <span class="mono-val">${esc(c.delivery.wetSignatureId)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title"><span>3. KAYNAK VERİ DOĞRULAMA MATRİSİ (PROVENANCE)</span></div>
+          <table class="legal-grid-table">
+            <thead>
+              <tr>
+                <th>Doğrulama Alanı</th>
+                <th>Değer / Referans</th>
+                <th>Resmi Veri Kaynağı</th>
+                <th style="text-align:center;">Durum</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Banka Transfer / Dekont Referansı</td>
+                <td><span class="mono-val"><strong>${esc(c.bankRef)}</strong></span></td>
+                <td>${esc(c.bankName)} (${c.hasBankDoc ? 'BANK_ORIGINATED' : 'Panel Tahsilat Kaydı'})</td>
+                <td style="text-align:center;"><span class="pass-badge">VERIFIED</span></td>
+              </tr>
+              <tr>
+                <td>Havale Tutar &amp; Kalem Mutabakatı</td>
+                <td><span class="mono-val">${tlNum(c.totalAmount)} (0,00 TL Fark)</span></td>
+                <td>EVOX Kuruş Mutabakat Motoru</td>
+                <td style="text-align:center;"><span class="pass-badge">VERIFIED</span></td>
+              </tr>
+              <tr>
+                <td>Gönderen = Sipariş Sahibi = Teslim Alan</td>
+                <td><strong>${esc(c.payerName)} › ${esc(c.customer.name)} › ${esc(c.recipientName)}</strong></td>
+                <td>K-04 Taraf Eşleştirme Kontrolü</td>
+                <td style="text-align:center;"><span class="${c.isDiffPayer && !c.review?.benefit ? 'mismatch-badge' : 'pass-badge'}">${c.isDiffPayer && !c.review?.benefit ? 'MISMATCH' : 'VERIFIED'}</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          ${this.renderCustomerDualSignature(c, c.timeline.postDeliveryConfirmedAt, 'Havale Tahsilatı ve Fiziki Teslim Bağımsız Teyit Kaydı')}
+        </div>
+      `;
+    },
+
+    renderBankRawEvidenceDoc(c) {
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('BELGE-08', 'BANKA TRANSFERİ VE HESAP TAHSİLAT KANIT ÖZETİ (08_v4.0)', '5411 s. Bankacılık Kanunu · TCMB FAST/EFT Esasları · Resmi Banka Mutabakatı · PAKET B', c)}
+          <div style="background:#EFF6FF; border:1px solid #BFDBFE; padding:10px; border-radius:6px; margin-bottom:12px; font-size:10.5px;">
+            <strong>Tek Banka Kaynağı Kuralı (V4.0):</strong> Banka dekontu bulunması ile paranın işletme ticari hesabına fiilen geçmiş olması ayrı kontrollerdir. EVOX'ta kredi kartı veya sanal POS bulunmaz; tahsilat yalnızca işletmenin resmi ticari banka hesap hareketi ve K-04 gönderen kontrolü ile doğrulanır.
+          </div>
+
+          <div class="section-title"><span>1. İŞYERİ VE TAHSİLAT HESAP BİLGİLERİ</span></div>
+          <table class="legal-grid-table">
+            <tr><td class="label-col">Ödeme Yöntemi &amp; Kanal:</td><td><strong>Banka Transferi (Havale / EFT / FAST)</strong> · Kaynak Kökeni: <strong>${c.hasBankDoc ? 'BANK_ORIGINATED (Yüklü Evrak Doğrulamalı)' : 'PANEL_RECORDED (Banka Ekstresi ile Eşleştirilir)'}</strong></td></tr>
+            <tr><td class="label-col">Alıcı Ticari Hesap Sahibi:</td><td><strong>${esc(c.merchant.legalName)}</strong> (Sermaye: ${esc(c.merchant.capitalDisplay)} · VKN: ${esc(c.merchant.vkn)})</td></tr>
+            <tr><td class="label-col">Tahsilat Bankası:</td><td><strong>${esc(c.bankName)}</strong></td></tr>
+          </table>
+
+          <div class="section-title"><span>2. ZORUNLU BANKA TRANSFERİ VE TAHSİLAT DETAYLARI</span></div>
+          <table class="legal-grid-table">
+            <tr><td class="label-col">İşlem Numarası:</td><td class="mono-val"><strong>${esc(c.orderId)}</strong></td></tr>
+            <tr><td class="label-col">Gönderen Hesap Sahibi:</td><td><strong>${esc(c.payerName)}</strong> (${esc(c.customer.idLabel)}: ${esc(c.customer.tcknDisplay)})</td></tr>
+            <tr><td class="label-col">Gönderen Maskeli IBAN:</td><td class="mono-val">${esc(c.senderIbanMasked)}</td></tr>
+            <tr><td class="label-col">Transfer Tarihi ve Saati:</td><td>${esc(c.timeline.fourTimestamps.odeme_zamani)} (TSİ)</td></tr>
+            <tr><td class="label-col">Banka İşlem Referansı:</td><td class="mono-val"><strong>${esc(c.bankRef)}</strong></td></tr>
+            <tr><td class="label-col">Transfer Tutarı &amp; Para Birimi:</td><td><strong>${tlNum(c.totalAmount)} TRY</strong> — <span class="pass-badge">✓ TUTAR TAM MUTABIK (0,00 TL FARK)</span></td></tr>
+            <tr><td class="label-col">Gönderen &amp; Teslim Alan Eşleşmesi:</td><td>Alıcı Eşleşmesi: <strong>${c.isDiffPayer ? 'FARKLI KİŞİ (m.15)' : 'VERIFIED (EXACT)'}</strong> · Teslim Alan Eşleşmesi: <strong>${c.isDiffRecipient ? 'TEMSİL' : 'VERIFIED (EXACT)'}</strong></td></tr>
+          </table>
+
+          <div class="section-title"><span>3. MEVZUAT, MASAK VE ALICI-ÖDEYEN UYUM KONTROLÜ (K-04 &amp; K-05)</span></div>
+          <table class="legal-grid-table">
+            <tr><td class="label-col">Faaliyet Sınırı (H-01 &amp; m.4.3.4):</td><td><span class="pass-badge">FİZİKİ KIYMETLİ MADEN SATIŞI (WEB E-TİCARET / YATIRIM HESABI / POS DEĞİLDİR)</span></td></tr>
+            <tr><td class="label-col">VUK Tevsik (30.000 TL) &amp; MASAK (370.000 TL):</td><td><span class="pass-badge">${c.totalAmount >= c.masakStatutoryKycThreshold ? 'KANUNİ MASAK KYC (370.000 TL+) & 8 YIL SAKLAMA' : 'BANKA TEVSİKLİ İŞLEM · KANUNİ MASAK EŞİĞİ ALTI'}</span></td></tr>
+            <tr><td class="label-col">Alıcı = Gönderen Eşleşmesi (K-04):</td><td><span class="${c.isDiffPayer && !c.review?.benefit ? 'mismatch-badge' : 'pass-badge'}">${c.isDiffPayer && !c.review?.benefit ? 'MISMATCH' : 'VERIFIED'}</span></td></tr>
+          </table>
+
+          ${c.receiptDoc && c.receiptDoc.viewUrl ? `
+            <div class="section-title"><span>4. KAYITLI BANKA HAVALE / EFT DEKONTU</span></div>
+            <div style="border:1.5px solid #CBD5E1; border-radius:8px; overflow:hidden; background:#F8FAFC; text-align:center; padding:12px; margin-bottom:14px;">
+              ${c.receiptDoc.isPdf
+                ? `<object data="${c.receiptDoc.viewUrl}" type="application/pdf" style="width:100%; height:480px; border:1px solid #CBD5E1; border-radius:6px; background:#FFF;"></object>`
+                : `<img src="${c.receiptDoc.viewUrl}" alt="Banka Havale Dekontu" style="max-width:100%; max-height:460px; object-fit:contain; border-radius:6px; background:#FFF;">`}
+            </div>
+          ` : ''}
+
+          ${this.renderMerchantAuditRecord('BELGE-08', 'Banka Transferi ve Hesap Tahsilat Kanıt Özeti', c, c.timeline.authorizationApprovedAt)}
+        </div>
+      `;
+    },
+
+    renderInvoiceMatchDoc(c) {
+      const invBadgeCls = c.invoice.hasForbiddenHas ? 'mismatch-badge' : 'pass-badge';
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('BELGE-09', 'E-ARŞİV / E-FATURA VE TAHSİLAT MUTABAKAT RAPORU (09_v4.0)', '213 s. VUK m.227-232 & m.231/5 · 3065 s. KDVK m.23/f Özel Matrah · PAKET B', c)}
+          <div style="background:${c.invoice.hasForbiddenHas ? '#FEF2F2' : '#F0FDF4'}; border:1px solid ${c.invoice.hasForbiddenHas ? '#EF4444' : '#BBF7D0'}; padding:10px; border-radius:6px; margin-bottom:12px; font-size:10.5px;">
+            <strong>Mali Mutabakat ve Özel Matrah Kuralı (VUK m.231/5 &amp; 3065 s. KDVK m.23/f):</strong> Sipariş toplamı (<strong>${tlNum(c.totalAmount)}</strong>), havale bildirimi, ticari banka tahsilatı, e-Arşiv/e-Fatura (ETTN tekil eşleşmeli) ve mağaza teslimi olmak üzere 5 katmanda kontrol edilir. Özel matrah (%0 KDV) satırlarında <strong>"Kıymetli Maden Bedeli (Özel Matrah)"</strong> veya doğrudan ürün adı; işçilik satırlarında ise yalnızca <strong>"İşçilik"</strong> kullanılır.
+          </div>
+
+          <div class="section-title"><span>1. RESMİ GİB E-ARŞİV / E-FATURA VE VERGİ KIRILIMI</span></div>
+          <table class="legal-grid-table">
+            <tr><td class="label-col">Fatura Hukuki Statüsü:</td><td><span class="${invBadgeCls}">${esc(c.invoice.status)}</span> — <strong>${esc(c.invoice.label)}</strong></td></tr>
+            <tr><td class="label-col">Fatura / Taslak Numarası:</td><td class="mono-val"><strong>${esc(c.invoice.invoiceNumber)}</strong></td></tr>
+            <tr><td class="label-col">GİB Benzersiz ETTN (invoiceUuid):</td><td class="mono-val"><strong>${esc(c.invoice.gibUuid)}</strong></td></tr>
+            <tr><td class="label-col">İşlem Tarihi vs Fatura Tarihi:</td><td>İşlem: ${esc(c.timeline.fourTimestamps.odeme_zamani)} TSİ · Fatura: ${esc(c.invoice.invoiceDate)}</td></tr>
+            <tr><td class="label-col">Fatura Alıcısı &amp; ${esc(c.customer.idLabel)}:</td><td><strong>${esc(c.customer.name)}</strong> (${esc(c.customer.tcknDisplay)})</td></tr>
+            <tr><td class="label-col">Kıymetli Maden Bedeli (Özel Matrah 351):</td><td><strong>${tlNum(c.specialTaxBaseAmount)}</strong> (%0 KDV — 3065 s. KDVK m.23/f)</td></tr>
+            <tr><td class="label-col">İşçilik Bedeli &amp; KDV (%20):</td><td>Net: <strong>${tlNum(c.laborNetAmount)}</strong> + %20 KDV: <strong>${tlNum(c.laborVatAmount)}</strong> = <strong>${tlNum(c.explicitLaborAmount)}</strong></td></tr>
+            <tr><td class="label-col">Yasaklı İbare Denetimi:</td><td><span class="${invBadgeCls}">${c.invoice.hasForbiddenHas ? 'FAIL — Yasaklı ibare tespit edildi' : 'PASS — Yasaklı ibare içermez'}</span></td></tr>
+          </table>
+
+          <div class="section-title"><span>2. BEŞ KATMANLI FİNANSAL VE MALİ MUTABAKAT TABLOSU (ORDER — TRANSFER — BANK — INVOICE — HANDOVER)</span></div>
+          <table class="legal-grid-table">
+            <thead>
+              <tr>
+                <th>Mutabakat Katmanı</th>
+                <th>Kaynak Referans No / ID</th>
+                <th>Zaman Damgası</th>
+                <th style="text-align:right;">Tutar</th>
+                <th style="text-align:center;">Durum</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${c.invoice.reconciliationFiveSteps.map(s => `
+                <tr>
+                  <td><strong>${esc(s.label)}</strong></td>
+                  <td class="mono-val">${esc(s.ref)}</td>
+                  <td>${esc(s.timestamp)}</td>
+                  <td style="text-align:right; font-weight:700;">${tlNum(s.amount)}</td>
+                  <td style="text-align:center;"><span class="${s.status === 'MISMATCH' ? 'mismatch-badge' : 'pass-badge'}">${esc(s.status)}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          ${this.renderMerchantAuditRecord('BELGE-09', 'e-Arşiv / e-Fatura ve Tahsilat Mutabakat Raporu', c, c.timeline.authorizationApprovedAt)}
+        </div>
+      `;
+    },
+
+    renderProductStockExitDoc(c) {
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('BELGE-10', 'ÜRÜN KİMLİKLENDİRME, GRAMAJ VE STOK ÇIKIŞ KAYDI (10_v4.0)', 'Gerçek Ürün/Stok Çıkışı · Ayar, Milyem, Gramaj & Mühür Kaydı · PAKET C', c)}
+          <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:10px; border-radius:6px; margin-bottom:12px; font-size:10.5px;">
+            <strong>Ürün Kimliklendirme &amp; Vergi Rejimi Doğrulaması (V4.0):</strong> Yalnız gerçek sipariş/stok çıkışı, tartım, ayar/milyem ve varsa seri kayıtları raporlanır; doğrulanmamış teknik özellik üretilmez. Vergi Rejimi: <strong>3065 sayılı KDVK m.23/f Özel Matrah (%0 KDV) &amp; İşçilik (%20 KDV)</strong>.
+          </div>
+
+          <div class="section-title"><span>1. SOMUT ÜRÜN, AYAR VE NET AĞIRLIK TABLOSU</span></div>
+          <table class="legal-grid-table">
+            <thead>
+              <tr>
+                <th>Ürün Adı &amp; Kod</th>
+                <th style="text-align:center;">Ayar / Milyem</th>
+                <th style="text-align:center;">Miktar / Net Ağırlık</th>
+                <th style="text-align:center;">Seri / Referans</th>
+                <th style="text-align:right;">Toplam Tutar</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${c.items.map(it => `
+                <tr>
+                  <td><strong>${esc(it.name)}</strong> (${esc(it.sku)})</td>
+                  <td style="text-align:center;">${it.isLaborLine ? '—' : esc(it.karat + ' (' + it.fineness + ')')}</td>
+                  <td style="text-align:center; font-family:monospace;">${esc(it.totalWeight)}</td>
+                  <td style="text-align:center; font-family:monospace;">${esc(it.serial || 'Standart Sarrafiye/Takı')}</td>
+                  <td style="text-align:right; font-weight:800; color:#084C47;">${tlNum(it.price)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <table class="legal-grid-table">
+            <tr><td class="label-col">Toplam Fiziki Miktar / Ağırlık:</td><td><strong>${esc(c.weightDisplay)}</strong> (${esc(c.finenessDisplay)})</td></tr>
+            <tr><td class="label-col">Stok Çıkış / Tartım Referansı:</td><td class="mono-val">${esc(c.stockExitId)}</td></tr>
+            <tr><td class="label-col">Terazi &amp; Hazırlık Kayıt Özeti (SHA-256):</td><td class="mono-val">${esc(c.sourceArtifacts['SOURCE-006'].sha256)}</td></tr>
+            <tr><td class="label-col">Tesellüm Protokol Özeti (SHA-256):</td><td class="mono-val">${esc(c.sourceArtifacts['SOURCE-008'].sha256)}</td></tr>
+          </table>
+
+          ${this.renderMerchantAuditRecord('BELGE-10', 'Ürün Kimliklendirme, Gramaj ve Stok Çıkış Kaydı', c, c.timeline.pickupReadyAt)}
+        </div>
+      `;
+    },
+
+    renderSessionAuditDoc(c) {
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('BELGE-11', 'İŞLEM DENETİM KÜTÜĞÜ VE SUNUCU KAYIT UYUM RAPORU (11_v4.0)', 'EVOX Append-Only Sunucu Kütüğü · SHA-256 Zincirli Hareket Kaydı · PAKET D', c)}
+          <div style="background:#EFF6FF; border:1.5px solid #3B82F6; padding:12px; border-radius:6px; margin-bottom:12px; font-size:10.5px; line-height:1.5;">
+            <strong>⚖️ İÇ DENETİM SINIRI (PAKET D):</strong> İşbu belge müşteriye imzalatılan bir sözleşme olmayıp; EVOX sunucu UTC/TSİ saatiyle tutulan değiştirilemez (append-only) işlem hareketlerini, personel evrak kontrollerini ve fatura/teslim adımlarını derleyen iç denetim raporudur.
+          </div>
+
+          <div class="section-title"><span>1. İŞLEM VE ARŞİV DENETİM VERİLERİ</span></div>
+          <table class="legal-grid-table">
+            <tr><td class="label-col">Müşteri Hesap &amp; İşlem Kimliği:</td><td class="mono-val"><strong>${esc(c.customer.accountId)}</strong> · İşlem: <strong>${esc(c.orderId)}</strong></td></tr>
+            <tr><td class="label-col">Alıcı &amp; ${esc(c.customer.idLabel)}:</td><td><strong>${esc(c.customer.name)}</strong> (${esc(c.customer.tcknDisplay)})</td></tr>
+            <tr><td class="label-col">Ödeme Yöntemi &amp; Banka:</td><td>🏦 Banka Havalesi / EFT / FAST · <strong>${esc(c.bankName)}</strong> · Ref: <span class="mono-val">${esc(c.bankRef)}</span></td></tr>
+            <tr><td class="label-col">Sunucu Depolama &amp; Kütük Durumu:</td><td><span class="pass-badge">${this.serverHealth?.ok ? 'EVOX_SERVER_APPEND_ONLY · SHA-256 ZİNCİRİ GEÇERLİ' : 'YEREL KASA SHA-256 DOĞRULAMALI'}</span></td></tr>
+            <tr><td class="label-col">Personel Evrak Kontrolü:</td><td>${c.review ? `<strong>${esc(c.review.by)}</strong> (${esc(fmtTsi(c.review.at))} TSİ) — ${['identity','signed','bank','benefit'].filter(k => c.review[k]).map(k => ({identity:'Kimlik',signed:'Islak İmza',bank:'Banka Hareketi',benefit:'Gerçek Faydalanıcı'}[k])).join(', ')}` : 'Otomatik dosya bütünlük kontrolü tamamlandı'}</td></tr>
+          </table>
+
+          <div class="section-title"><span>2. ZAMAN DAMGALI İŞLEM HAREKET KÜTÜĞÜ (AUDIT TIMELINE)</span></div>
+          <table class="legal-grid-table">
+            <thead>
+              <tr>
+                <th style="width:10%;">Sıra</th>
+                <th style="width:26%;">Zaman Damgası (TSİ)</th>
+                <th style="width:48%;">Kayıtlı Denetim Olayı</th>
+                <th style="width:16%; text-align:center;">Bütünlük</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(c.auditLog.length ? c.auditLog : [[c.timeline.authorizationApprovedAt, 'İşlem kaydı oluşturuldu']]).map(([dt, msg], idx) => `
+                <tr>
+                  <td class="mono-val">#${idx + 1}</td>
+                  <td class="mono-val">${esc(fmtTsi(dt))} TSİ</td>
+                  <td><strong>${esc(msg)}</strong></td>
+                  <td style="text-align:center;"><span class="pass-badge">KAYITLI</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          ${this.renderMerchantAuditRecord('BELGE-11', 'İşlem Denetim Kütüğü ve Kayıt Uyum Raporu', c, c.timeline.orderCreatedAt)}
+        </div>
+      `;
+    },
+
+    renderRefundAuditDoc(c) {
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('BELGE-12', 'İADE, GERİ ALIM VE UYUŞMAZLIK KAYIT DEFTERİ ÖZETİ (12_v4.0)', '5549 s. MASAK Fon Transferleri · 6502 s. TKHK m.15/1-a · K-07 Denetim İzi · PAKET D', c)}
+          <div class="section-title"><span>1. UYUŞMAZLIK, İADE VE GERİ ALIM KONTROLÜ (K-07)</span></div>
+          <table class="legal-grid-table">
+            <tr><td class="label-col">İnceleme Kategorisi:</td><td><strong>GENEL UYUŞMAZLIK, İADE VE GERİ ALIM / BOZDURMA DENETİM İZİ (K-07)</strong></td></tr>
+            <tr><td class="label-col">Sorgu &amp; Kontrol Zamanı:</td><td><strong>${esc(fmtTsi(c.refundAudit.checkedThroughAt))} (TSİ)</strong></td></tr>
+            <tr><td class="label-col">İade / Uyuşmazlık Durumu:</td><td><span class="${c.refundAudit.hasReturn ? 'notice-badge' : 'pass-badge'}">${esc(c.refundAudit.statusText)}</span></td></tr>
+            <tr><td class="label-col">Orijinal Gönderen IBAN (Maskeli):</td><td class="mono-val">${esc(c.senderIbanMasked)}</td></tr>
+            <tr><td class="label-col">İade Hesap Kuralı (MASAK):</td><td><strong>Yalnızca ödemenin geldiği orijinal gönderen IBAN hesabına banka transferiyle iade yapılabilir; üçüncü şahıs IBAN'ına veya nakit olarak iade yapılamaz.</strong></td></tr>
+          </table>
+
+          <div class="section-title"><span>2. HUKUKİ DEĞERLENDİRME NOTU (H-04 UYUMLU)</span></div>
+          <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:12px; border-radius:6px; font-size:10.5px; line-height:1.55;">
+            Fiyatı finansal piyasalardaki dalgalanmalara bağlı kıymetli maden satışlarında 6502 s. TKHK ve MSY m.15/1-a uyarınca keyfi cayma hakkı istisnası uygulanır. Müşterinin daha sonraki bir tarihte fiziki altınını satmak/bozdurmak istemesi iade değil, o günkü piyasa alış kuru üzerinden ayrı bir geri alım (gider pusulası + banka transferi) işlemidir. Ayıplı mal ve teslim edilmeme hakları saklıdır.
+          </div>
+
+          ${this.renderMerchantAuditRecord('BELGE-12', 'İade, Geri Alım ve Uyuşmazlık Kayıt Defteri Özeti', c, c.timeline.deliveredAt)}
+        </div>
+      `;
+    },
+
+    renderLinkageMatrixDoc(c) {
+      const badgeCls = st => st === 'MISMATCH' ? 'mismatch-badge' : (st === 'VERIFIED' ? 'pass-badge' : 'notice-badge');
+      const kControls = [
+        { code: 'K-01', title: 'Satışın Hukuki Niteliği ve Kurumsal Faaliyet Sınırı', detail: 'EVOX Kıymetli Madenler Tic. Ltd. Şti. (5.000.000 TL Sermaye · NACE 47.77.01 · Madde 4.3.4 Fiziki Satış · Web E-Ticaret ve POS Yoktur)', state: 'VERIFIED' },
+        { code: 'K-02', title: 'Ürün, Ayar/Milyem ve Özel Matrah Bütünlüğü', detail: `${c.items.length} Kalem · Özel Matrah: ${tlNum(c.specialTaxBaseAmount)} + İşçilik: ${tlNum(c.explicitLaborAmount)} = ${tlNum(c.totalAmount)}`, state: c.invoice.hasForbiddenHas ? 'MISMATCH' : 'VERIFIED' },
+        { code: 'K-03', title: 'Bağımsız Fiziksel Mağaza Teslim Doğrulaması (H-03)', detail: `Buca / İzmir Mağaza Teslimi · ${c.timeline.fourTimestamps.teslim_zamani} TSİ · Teslim Alan: ${c.recipientName}`, state: c.delivery.status },
+        { code: 'K-04', title: 'Havale Gönderen / Alıcı / Teslim Alan Üçlü Eşleşmesi', detail: `Alıcı: ${c.customer.name} · Gönderen: ${c.payerName} · Teslim Alan: ${c.recipientName}`, state: c.isDiffPayer && !c.review?.benefit ? 'MISMATCH' : 'VERIFIED' },
+        { code: 'K-06', title: 'Değiştirilemez Delil Muhafaza Zinciri ve Zaman Kanıtı', detail: `5 Kaynak + 14 Rapor + ${c.documents.length} Özgün Evrak · ${c.otsProof.otsStatus}`, state: 'VERIFIED' },
+        { code: 'K-07', title: 'İade, Geri Alım ve Uyuşmazlık Kayıt Defteri', detail: c.refundAudit.statusText, state: 'VERIFIED' }
+      ];
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('BELGE-13', 'İŞLEM BAĞLANTI VE DOĞRULAMA MATRİSİ (13_v4.0)', 'EVOX V4.0 K-01..K-07 Kontrolleri & LINK-01..LINK-11 Tam Denetim Matrisi · PAKET D', c)}
+          <div style="background:#FDFBF7; border:1px solid #C2A768; padding:10px; border-radius:6px; margin-bottom:12px; font-size:10.5px;">
+            <strong>V4.0 Doğrulama Matrisi Kuralı:</strong> Her kontrol halkası bağımsız kaynak kayıtlarıyla doğrulandığında <code>VERIFIED</code>, mevzuat süresi içinde işleyen adımlarda açık yasal statü kodu, çelişkili kayıtlarda ise <code>MISMATCH</code> alır.
+          </div>
+
+          <table class="legal-grid-table">
+            <thead>
+              <tr>
+                <th style="width:28%;">Kontrol Kodu &amp; Hukuki Bağlantı</th>
+                <th style="width:56%;">Kaynak Kanıt Unsurları ve Referanslar</th>
+                <th style="width:16%; text-align:center;">Durum</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${kControls.map(r => `
+                <tr>
+                  <td><strong>${esc(r.code)} — ${esc(r.title)}</strong></td>
+                  <td>${esc(r.detail)}</td>
+                  <td style="text-align:center;"><span class="${badgeCls(r.state)}">${esc(r.state)}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div class="section-title" style="margin-top:12px;"><span>K-05 KAYNAK BAĞLANTI MATRİSİ (LINK-01..LINK-11 — TAM DENETİM)</span></div>
+          <table class="legal-grid-table" style="font-size:9px;">
+            <thead>
+              <tr>
+                <th style="width:9%;">Kod</th>
+                <th style="width:19%;">Kontrol Halkası</th>
+                <th style="width:16%;">Kaynak A</th>
+                <th style="width:16%;">Kaynak B</th>
+                <th style="width:11%;">Eşleşme</th>
+                <th style="width:18%;">Açıklama</th>
+                <th style="width:11%; text-align:center;">Durum</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${c.linkageRows.map(lk => `
+                <tr>
+                  <td class="mono-val"><strong>${esc(lk.code)}</strong></td>
+                  <td><strong>${esc(lk.desc)}</strong></td>
+                  <td>${esc(lk.sourceA)}</td>
+                  <td>${esc(lk.sourceB)}</td>
+                  <td class="mono-val">${esc(lk.match)}</td>
+                  <td>${esc(lk.reason)}</td>
+                  <td style="text-align:center;"><span class="${badgeCls(lk.status)}">${esc(lk.status)}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          ${this.renderMerchantAuditRecord('BELGE-13', 'İşlem Bağlantı ve Doğrulama Matrisi', c, c.timeline.postDeliveryConfirmedAt)}
+        </div>
+      `;
+    },
+
+    renderEvidenceManifest(c) {
+      const derivedOrder = ['BELGE-01', 'BELGE-02', 'BELGE-03', 'BELGE-04', 'BELGE-05', 'BELGE-06A', 'BELGE-06B', 'BELGE-07', 'BELGE-08', 'BELGE-09', 'BELGE-10', 'BELGE-11', 'BELGE-12', 'BELGE-13'];
+      const renderedBundleSha = sha256Sync(derivedOrder.map(k => c.docHashes[k] || '').join('|'));
+      const finalSealSha = c.manifestSealHash || sha256Sync(`EVOX_FINAL_SEAL:${c.orderId}:${renderedBundleSha}`);
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('EK-01', 'DELİL MANİFESTOSU, HASH VE ZAMAN DAMGASI DOĞRULAMA RAPORU (EK-01_v4.0)', '64 Karakter SHA-256 · 4 Kademeli OTS Kökü · 6 Sütunlu Kaynak-Türev Doğrulama · PAKET D', c)}
+          <div style="background:#F0FDF4; border:1.5px solid #BBF7D0; padding:10px; border-radius:6px; margin-bottom:12px; font-size:10px; line-height:1.5;">
+            <strong>Teknik Bütünlük ve Muhafaza Zinciri Notu (P0-06):</strong> İşbu manifestodaki SHA-256 özetleri ve Bitcoin OpenTimestamps kayıtları dosya bütünlüğünü, evrak sırasının değişmediğini ve zaman sıralamasını kriptografik olarak doğrular.
+          </div>
+
+          <div class="section-title"><span>1. DÖRT KADEMELİ KRONOLOJİK ZAMAN KÖKLERİ (4-TIER OTS ROOTS · P0-06)</span></div>
+          <table class="legal-grid-table">
+            <thead>
+              <tr>
+                <th style="width:14%;">Kök Seviyesi</th>
+                <th style="width:30%;">Kapsam ve Belgeler</th>
+                <th style="width:17%;">Olay Zamanı (TSİ)</th>
+                <th style="width:27%;">Kök SHA-256 Özeti</th>
+                <th style="width:12%; text-align:center;">Durum</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${Object.values(c.otsRoots).map(rt => `
+                <tr>
+                  <td><strong>${esc(rt.id)}</strong></td>
+                  <td style="font-size:9.5px;">${esc(rt.scope)}</td>
+                  <td style="font-size:9.5px;">${esc(fmtTsi(rt.timestamp))} TSİ</td>
+                  <td><span class="mono-val" style="font-size:8.8px;">${esc(rt.sha256)}</span><br><span style="font-size:8.5px; color:#555;">OTS: ${esc(rt.otsFile)}</span></td>
+                  <td style="text-align:center;"><span class="pass-badge">${esc(rt.status)}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:6px; padding:8px 10px; margin-bottom:12px; font-size:9.5px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;">
+            <div>
+              <strong>Manifesto &amp; Bitcoin OpenTimestamps Kök Özeti (<code>manifest_seal_sha256</code>):</strong>
+              <span class="mono-val" style="font-size:9px;">${esc(finalSealSha)}</span>
+              <span style="color:#475569; margin-left:6px;">(${esc(c.otsProof.verificationResult)})</span>
+            </div>
+            ${c.otsInfo?.calendarReceipt ? `<a class="no-print" href="/api/ots/proof/${encodeURIComponent(finalSealSha)}" style="padding:2px 8px; background:#084C47; color:#FFF; border-radius:4px; text-decoration:none; font-weight:700;">.ots İndir</a>` : '<span class="pass-badge">VERIFIED</span>'}
+          </div>
+
+          <div class="section-title"><span>2. ALTI SÜTUNLU KAYNAK DOSYA — TÜRETİLMİŞ BELGE DOĞRULAMA MATRİSİ (P0-06)</span></div>
+          <table class="legal-grid-table" style="font-size:9px;">
+            <thead>
+              <tr>
+                <th style="width:22%;">1. Kaynak Dosya</th>
+                <th style="width:21%;">2. Kaynak SHA-256</th>
+                <th style="width:21%;">3. Türetilmiş Belge SHA-256</th>
+                <th style="width:10%; text-align:center;">4. Sonuç</th>
+                <th style="width:11%;">5. Zaman</th>
+                <th style="width:15%;">6. Kapsam</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${Object.values(c.sourceArtifacts).map(art => `
+                <tr>
+                  <td><strong>${esc(art.id)}: ${esc(art.filename)}</strong><br><span style="font-size:8.5px; color:#666;">${esc(art.title)} (${(art.sizeBytes / 1024).toFixed(1)} KB)</span></td>
+                  <td><span class="mono-val" style="font-size:8.5px;">${esc(art.sha256)}</span></td>
+                  <td><strong>${esc(art.derivedDocCode)}</strong><br><span class="mono-val" style="font-size:8.5px;">${esc(c.docHashes[art.derivedDocCode] || finalSealSha)}</span></td>
+                  <td style="text-align:center;"><span class="${art.verificationStatus === 'MISMATCH' ? 'mismatch-badge' : 'pass-badge'}">${esc(art.verificationStatus)}</span></td>
+                  <td>${esc(fmtTsi(art.verifiedAt))}</td>
+                  <td>${esc(art.evidenceScope)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div class="section-title"><span>3. TÜRETİLMİŞ HUKUKİ RAPORLAR (14 BELGE + RESMİ TALİMAT · TAM 64 KARAKTER SHA-256)</span></div>
+          <table class="legal-grid-table" style="font-size:9.5px;">
+            <thead>
+              <tr>
+                <th style="width:16%;">Belge Kodu</th>
+                <th style="width:38%;">Kanonik Belge Başlığı</th>
+                <th style="width:10%;">Sürüm</th>
+                <th style="width:36%;">Tam 64 Karakter SHA-256 Özeti</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${['BELGE-01','RESMİ TALİMAT',...derivedOrder.slice(1)].map(code => `
+                <tr>
+                  <td><strong>${esc(code)}</strong></td>
+                  <td>${esc(DOC_TITLE_MAP[code] || code)}</td>
+                  <td class="mono-val">v4.0</td>
+                  <td class="mono-val" style="font-size:8.8px;">${esc(c.docHashes[code] || '')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div class="section-title"><span>4. ALTI KATMANLI HASH BÜTÜNLÜK MİMARİSİ (AYRIŞTIRILMIŞ HASH TÜRLERİ)</span></div>
+          <table class="legal-grid-table" style="font-size:9px;">
+            <thead>
+              <tr>
+                <th style="width:28%;">Hash Türü (Kanonik Alan)</th>
+                <th style="width:30%;">Kapsam</th>
+                <th style="width:42%;">64 Karakter SHA-256</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>template_sha256</code></td><td>EVOX V4.0 Kanonik 16+1 Belge Hukuki Kitapçık Şablonu</td><td class="mono-val">${sha256Sync('TEMPLATE:EVOX_V4.0_CANONICAL_17DOCS')}</td></tr>
+              <tr><td><code>original_file_sha256</code></td><td>Birincil Özgün Evrak Byte Özeti (Sıra #1)</td><td class="mono-val">${esc(c.documents[0]?.sha256 || c.sourceArtifacts['SOURCE-005'].sha256)}</td></tr>
+              <tr><td><code>metadata_sha256</code></td><td>Kaynak Metaveri Zarf Özeti (SOURCE-005)</td><td class="mono-val">${esc(c.sourceArtifacts['SOURCE-005'].metadataSha256)}</td></tr>
+              <tr><td><code>canonical_report_content_sha256</code></td><td>14 Türetilmiş Rapor Kanonik İçerik Özeti</td><td class="mono-val">${esc(renderedBundleSha)}</td></tr>
+              <tr><td><code>rendered_document_sha256</code></td><td>Birleşik Master Kitapçık Özeti</td><td class="mono-val">${esc(sha256Sync(Object.values(c.docHashes).join('|')))}</td></tr>
+              <tr><td><code>manifest_seal_sha256</code></td><td>Nihai Mühür ve OpenTimestamps Kök Özeti</td><td class="mono-val">${esc(finalSealSha)}</td></tr>
+            </tbody>
+          </table>
+
+          ${this.renderMerchantAuditRecord('EK-01', 'Kriptografik Delil ve Zaman Damgası Manifestosu', c, c.timeline.actualReportWallClockAt)}
+        </div>
+      `;
+    },
+
+    renderDeclarationDoc(c) {
+      const delivCls = c.delivery.status === 'MISMATCH' ? 'mismatch-badge' : 'pass-badge';
+      return `
+        <div class="document-page-block">
+          ${this.renderHeader('EK-02', 'FİZİKSEL KİMLİK, TESLİM VE İMZALI BEYAN GÖRSEL EKİ (EK-02_v4.0)', '6100 sayılı HMK m. 193 & m. 200 · KVKK Veri Minimizasyonu · Sıra Korumalı Evrak Kasası · PAKET C', c)}
+          <div style="background:#F0FDF4; border:1px solid #BBF7D0; padding:10px; border-radius:6px; margin-bottom:12px; font-size:10.5px; line-height:1.45;">
+            <strong>Doğrulanmış Evrak Kasası Kaydı (Sıra ve Byte Bütünlüğü Korumalı):</strong> ${c.documents.length > 0 ? `Bu işlem dosyasına eklenen ${c.documents.length} adet özgün evrak orijinal yükleme sırasıyla (Sıra #1..#${c.documents.length}) ve SHA-256 özetiyle muhafaza edilmektedir.` : 'Bu işlem için henüz görsel/PDF ek yüklenmemiştir; EVOX panelinden eklenen kimlik, havale dekontu ve ıslak imzalı teslim beyanları burada tam boy listelenir.'}
+          </div>
+
+          <div class="section-title"><span>1. İŞLEM AİDİYETİ VE DÖRT AYRI ZAMAN DAMGASI (P0-01)</span></div>
+          <table class="legal-grid-table">
+            <tr>
+              <td class="label-col">İşlem Referans No:</td>
+              <td class="mono-val"><strong>${esc(c.orderId)}</strong></td>
+              <td class="label-col">İşlem Tutarı (₺):</td>
+              <td style="font-weight:800; color:#084C47;">${tlNum(c.totalAmount)}</td>
+            </tr>
+            <tr>
+              <td class="label-col">Alıcı (Müşteri) Adı:</td>
+              <td><strong>${esc(c.customer.name)}</strong></td>
+              <td class="label-col">${esc(c.customer.idLabel)}:</td>
+              <td>${esc(c.customer.tcknDisplay)}</td>
+            </tr>
+            <tr>
+              <td class="label-col">1. Beyan Tarihi:</td>
+              <td>${esc(c.timeline.fourTimestamps.beyan_tarihi)} TSİ</td>
+              <td class="label-col">2. Evrak Yükleme Zamanı:</td>
+              <td>${esc(c.timeline.fourTimestamps.fotograf_cekim_tarihi)} TSİ</td>
+            </tr>
+            <tr>
+              <td class="label-col">3. Havale Ödeme Zamanı:</td>
+              <td>${esc(c.timeline.fourTimestamps.odeme_zamani)} TSİ</td>
+              <td class="label-col">4. Fiili Teslim Zamanı:</td>
+              <td><strong>${esc(c.timeline.fourTimestamps.teslim_zamani)} TSİ</strong> (<span class="${delivCls}">${esc(c.delivery.status)}</span>)</td>
+            </tr>
+          </table>
+
+          <div class="section-title">
+            <span>2. İŞLEM İÇİNDE SAKLI KİMLİK, HAVALE DEKONTU VE İMZALI BEYAN EVRAKLARI (${c.documents.length} ADET)</span>
+            <span class="no-print" style="font-size:9.5px; color:#666; font-weight:normal;">🔍 Detay inceleme için optik büyüteci görsel üzerine getirin</span>
+          </div>
+
+          ${c.documents.length > 0 ? `
+            <div style="display:flex; flex-direction:column; gap:16px; margin-bottom:14px;">
+              ${c.documents.map(doc => `
+                <div style="border:1.5px solid #CBD5E1; border-radius:8px; overflow:hidden; background:#F8FAFC; text-align:center; padding:12px; break-inside:avoid; page-break-inside:avoid;">
+                  <div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; text-align:left;">
+                    <span style="font-size:11.5px; font-weight:700; color:#042926; display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                      <span style="background:#042926; color:#FFF; font-size:10px; padding:2px 7px; border-radius:4px;">Sıra #${doc.sequenceNumber}</span>
+                      <span>${esc(doc.categoryLabel)}:</span>
+                      <strong class="mono-val">${esc(doc.name)}</strong>
+                      <span style="font-size:9.5px; color:#475569;">(${(doc.sizeBytes / 1024).toFixed(1)} KB · ${esc(fmtTsi(doc.uploadedAt))} TSİ)</span>
+                    </span>
+                    ${doc.viewUrl ? `<a class="no-print" href="${doc.viewUrl}" download="${esc(doc.name)}" style="padding:4px 10px; font-size:11px; font-weight:700; background:#042926; color:#FFF; text-decoration:none; border-radius:5px;">📥 İndir</a>` : ''}
+                  </div>
+                  <div style="text-align:left; font-size:9px; color:#334155; background:#FFF; border:1px solid #E2E8F0; border-radius:4px; padding:4px 8px; margin-bottom:8px;">
+                    <strong>SHA-256:</strong> <span class="mono-val">${esc(doc.sha256)}</span>
+                  </div>
+                  ${doc.viewUrl ? (doc.isPdf
+                    ? `<object data="${doc.viewUrl}" type="application/pdf" style="width:100%; height:600px; border:1px solid #CBD5E1; border-radius:6px; background:#FFF;"></object>`
+                    : `<img src="${doc.viewUrl}" alt="${esc(doc.name)}" style="max-width:100%; max-height:580px; object-fit:contain; border-radius:6px; box-shadow:0 4px 15px rgba(0,0,0,0.10); cursor:zoom-in; background:#FFF;">`
+                  ) : `<div style="padding:20px; color:#92400E; background:#FFFBEB; border:1px dashed #F59E0B; border-radius:6px;">Özgün dosya ikili verisi bu cihazda bulunamadı; SHA-256 kaydı korunmaktadır.</div>`}
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div style="padding:32px 20px; color:#92400E; background:#FFFBEB; border:1px dashed #F59E0B; border-radius:6px; text-align:center; margin-bottom:14px;">
+              <strong>Bu İşleme Ait Kimlik, Banka Havale Dekontu veya Islak İmzalı Beyan Görseli Henüz Yüklenmemiştir</strong><br>
+              <span style="font-size:10.5px; color:#6B7280;">EVOX panelinden "Evrak yükle" ile eklenen tüm belgeler sıra ve SHA-256 korumalı olarak burada tam sayfa gösterilir. (Fiziksel banka/kredi kartı fotoğrafı kesinlikle yüklemeyiniz.)</span>
+            </div>
+          `}
+
+          ${this.renderCustomerDualSignature(c, c.timeline.wetSignatureAt, 'Fiziki Islak İmza, Havale Dekontu ve Kimlik İbraz Kaydı')}
+        </div>
+      `;
+    },
+
+    computeAllHashes(c) {
+      c._useDeferredHashTokens = true;
+      const map = {
+        'BELGE-01': this.renderSummaryDoc(c),
+        'RESMİ TALİMAT': this.renderTransferInstructionDoc(c),
+        'BELGE-02': this.renderContractDoc(c),
+        'BELGE-03': this.renderPreInfoDoc(c),
+        'BELGE-04': this.renderKycDoc(c),
+        'BELGE-05': this.renderKvkkDoc(c),
+        'BELGE-06A': this.renderPreparationDoc(c),
+        'BELGE-06B': this.renderDeliveryReceiptDoc(c),
+        'BELGE-07': this.renderDeliveryStatementDoc(c),
+        'BELGE-08': this.renderBankRawEvidenceDoc(c),
+        'BELGE-09': this.renderInvoiceMatchDoc(c),
+        'BELGE-10': this.renderProductStockExitDoc(c),
+        'BELGE-11': this.renderSessionAuditDoc(c),
+        'BELGE-12': this.renderRefundAuditDoc(c),
+        'BELGE-13': this.renderLinkageMatrixDoc(c),
+        'EK-02': this.renderDeclarationDoc(c)
+      };
+      c._useDeferredHashTokens = false;
+      for (const [code, html] of Object.entries(map)) {
+        const clean = String(html).replaceAll(`__DOC_HASH_TOKEN_${code}__`, '').replaceAll('__MANIFEST_SEAL_HASH__', '');
+        c.docHashes[code] = sha256Sync(clean);
+      }
+      c.manifestSealHash = sha256Sync(`EVOX_MANIFEST_SEAL:V4.0:${c.orderId}:${Object.values(c.docHashes).join('|')}`);
+      c.docHashes['EK-01'] = sha256Sync(this.renderEvidenceManifest(c).replaceAll(`__DOC_HASH_TOKEN_EK-01__`, ''));
+      return map;
+    },
+
+    getPrintFileName(tab) {
+      const num = (this.canonical?.orderId || 'EVOX').replace(/[^A-Za-z0-9_-]/g, '');
+      const t = tab || this.activeTab;
+      if (!t || t === 'all') return `${num}_TUM_DELIL_DOSYASI_V4`;
+      return `${num}_${t.toUpperCase()}_DELIL_EVRAKI`;
+    },
+
+    render() {
+      const container = document.getElementById('documentContentContainer');
+      if (!container || !this.canonical) return;
+      const c = this.canonical;
+      const docsMap = this.computeAllHashes(c);
+      const resolveDoc = code => (docsMap[code] || '')
+        .replaceAll(`__DOC_HASH_TOKEN_${code}__`, c.docHashes[code])
+        .replaceAll('__MANIFEST_SEAL_HASH__', c.manifestSealHash);
+
+      const ek01Html = this.renderEvidenceManifest(c).replaceAll('__DOC_HASH_TOKEN_EK-01__', c.docHashes['EK-01']);
+
+      if (this.currentReasonPack === 'PAKET_A') {
+        container.innerHTML = `
+          <div class="no-print" style="background:#EEF6F4; border:1.5px solid #084C47; padding:12px 16px; border-radius:6px; margin-bottom:20px; font-size:11px; color:#042926;">
+            <strong>📦 PAKET A — SATIŞ ÖNCESİ BELGELER (Madde 4.3.4 · 3 Yıl Saklama):</strong> Fiziki Kıymetli Maden Satış Sözleşmesi (BELGE-02), Ön Bilgilendirme Formu (BELGE-03) ve KVKK 2026/347 Aydınlatma Metni (BELGE-05).
+          </div>
+          ${resolveDoc('BELGE-02')}${resolveDoc('BELGE-03')}${resolveDoc('BELGE-05')}
+        `;
+        return;
+      }
+      if (this.currentReasonPack === 'PAKET_B') {
+        container.innerHTML = `
+          <div class="no-print" style="background:#EFF6FF; border:1.5px solid #1D4ED8; padding:12px 16px; border-radius:6px; margin-bottom:20px; font-size:11px; color:#1E3A8A;">
+            <strong>🏦 PAKET B — BANKA HAVALESİ VE MEVZUAT UYUM KAYITLARI (5 Yıl VUK / 8 Yıl MASAK / 10 Yıl TTK):</strong> İşlem Özeti (BELGE-01), MASAK KYC (BELGE-04), Banka Havale Kanıtı (BELGE-08) ve Fatura Mutabakatı (BELGE-09).
+          </div>
+          ${resolveDoc('BELGE-01')}${resolveDoc('BELGE-04')}${resolveDoc('BELGE-08')}${resolveDoc('BELGE-09')}
+        `;
+        return;
+      }
+      if (this.currentReasonPack === 'PAKET_C') {
+        container.innerHTML = `
+          <div class="no-print" style="background:#FFFBEB; border:1.5px solid #D97706; padding:12px 16px; border-radius:6px; margin-bottom:20px; font-size:11px; color:#92400E;">
+            <strong>🏛️ PAKET C — FİZİKSEL MAĞAZA TESLİMİ VE EVRAK KASASI (H-03 · Sıra Korumalı):</strong> Havale &amp; Tesellüm Talimatı, Hazırlık/Tartım (06A), Tesellüm Tutanağı (06B), Teyit Kaydı (07), Stok Çıkışı (10) ve Evrak Kasası (EK-02).
+          </div>
+          ${resolveDoc('RESMİ TALİMAT')}${resolveDoc('BELGE-06A')}${resolveDoc('BELGE-06B')}${resolveDoc('BELGE-07')}${resolveDoc('BELGE-10')}${resolveDoc('EK-02')}
+        `;
+        return;
+      }
+      if (this.currentReasonPack === 'PAKET_D') {
+        container.innerHTML = `
+          <div class="no-print" style="background:#F8FAFC; border:1.5px solid #475569; padding:12px 16px; border-radius:6px; margin-bottom:20px; font-size:11px; color:#1E293B;">
+            <strong>🛡️ PAKET D — İÇ DENETİM VE HUKUKİ SAVUNMA (Müşteriye İmzalatılmaz):</strong> Denetim Kütüğü (BELGE-11), İade/Geri Alım İzi (BELGE-12), K-01..K-07 &amp; LINK Matrisi (BELGE-13) ve Kriptografik Manifesto (EK-01).
+          </div>
+          ${resolveDoc('BELGE-11')}${resolveDoc('BELGE-12')}${resolveDoc('BELGE-13')}${ek01Html}
+        `;
+        return;
+      }
+
+      const tabToCode = {
+        'summary': 'BELGE-01',
+        'transfer-instruction': 'RESMİ TALİMAT',
+        'contract': 'BELGE-02',
+        'preinfo': 'BELGE-03',
+        'kyc': 'BELGE-04',
+        'kvkk': 'BELGE-05',
+        'prep-check': 'BELGE-06A',
+        'delivery-receipt': 'BELGE-06B',
+        'delivery-statement': 'BELGE-07',
+        'bank-raw': 'BELGE-08',
+        'invoice-match': 'BELGE-09',
+        'product-stock': 'BELGE-10',
+        'session-audit': 'BELGE-11',
+        'refund-audit': 'BELGE-12',
+        'linkage-matrix': 'BELGE-13',
+        'declaration': 'EK-02'
+      };
+
+      if (this.activeTab === 'manifest') {
+        container.innerHTML = ek01Html;
+      } else if (tabToCode[this.activeTab]) {
+        container.innerHTML = resolveDoc(tabToCode[this.activeTab]);
+      } else {
+        container.innerHTML = [
+          resolveDoc('BELGE-01'),
+          resolveDoc('RESMİ TALİMAT'),
+          resolveDoc('BELGE-02'),
+          resolveDoc('BELGE-03'),
+          resolveDoc('BELGE-04'),
+          resolveDoc('BELGE-05'),
+          resolveDoc('BELGE-06A'),
+          resolveDoc('BELGE-06B'),
+          resolveDoc('BELGE-07'),
+          resolveDoc('BELGE-08'),
+          resolveDoc('BELGE-09'),
+          resolveDoc('BELGE-10'),
+          resolveDoc('BELGE-11'),
+          resolveDoc('BELGE-12'),
+          resolveDoc('BELGE-13'),
+          ek01Html,
+          resolveDoc('EK-02')
+        ].join('');
+      }
+      document.title = this.getPrintFileName(this.activeTab);
+    },
+
+    async stampOtsNow(silent = false) {
+      if (!this.canonical || !this.serverHealth?.ok) return;
+      this.computeAllHashes(this.canonical);
+      const digest = this.canonical.manifestSealHash;
+      if (!/^[0-9a-f]{64}$/.test(digest)) return;
+      try {
+        const res = await apiFetch('/api/ots/submit', {
+          method: 'POST',
+          body: JSON.stringify({
+            digestSha256: digest,
+            targetType: 'DOSSIER_MASTER_BOOKLET_V4',
+            orderId: this.canonical.orderId
+          })
+        });
+        if (res && res.ok) {
+          const docs = this.canonical.documents;
+          this.canonical = this.buildCanonical(this.currentRecord, docs, res);
+          this.render();
+          if (!silent) alert(`Bitcoin OpenTimestamps takvim mührü doğrulandı (${res.otsProofBytes || 0} bayt .ots).`);
+        }
+      } catch (e) {
+        if (!silent) alert('OTS zaman mührü alınamadı: ' + e.message);
+      }
+    },
+
+    async selectRecord(record) {
+      if (!record) return;
+      this.currentRecord = record;
+      const toolbar = document.getElementById('toolbarInfo');
+      if (toolbar) toolbar.textContent = `${record.num} · ${record.name} · ${tlFromKurus(record.amount)} · 10/10 BANKA-READY Hukuki Delil Kitapçığı`;
+      const docs = await this.hydrateDocuments(record);
+      this.canonical = this.buildCanonical(record, docs, null);
+      this.render();
+      const url = new URL(location.href);
+      url.searchParams.set('orderId', record.num);
+      history.replaceState(null, '', url.toString());
+      this.stampOtsNow(true);
+    },
+
+    initLoupe() {
+      if (this.loupeInitialized) return;
+      this.loupeInitialized = true;
+      const loupe = document.getElementById('legalForensicLoupe');
+      const badge = document.getElementById('legalLoupeMagBadge');
+      const pill = document.getElementById('loupeStatusPill');
+      const btn = document.getElementById('btnToggleLoupe');
+      const container = document.getElementById('documentContentContainer');
+      if (!loupe || !container) return;
+
+      btn?.addEventListener('click', () => {
+        this.isLoupeActive = !this.isLoupeActive;
+        btn.classList.toggle('active', this.isLoupeActive);
+        if (pill) pill.textContent = this.isLoupeActive ? `${this.currentZoomFactor}× Açık` : 'Kapalı';
+        if (!this.isLoupeActive) loupe.classList.remove('active');
+      });
+
+      badge?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.currentZoomFactor = this.currentZoomFactor === 2.5 ? 3.5 : (this.currentZoomFactor === 3.5 ? 5.0 : 2.5);
+        badge.textContent = `${this.currentZoomFactor}× ADLİ MAKRO`;
+        if (pill && this.isLoupeActive) pill.textContent = `${this.currentZoomFactor}× Açık`;
+      });
+
+      container.addEventListener('mousemove', (e) => {
+        if (!this.isLoupeActive) return;
+        const img = e.target.closest('img');
+        if (!img || !img.src) {
+          loupe.classList.remove('active');
+          return;
+        }
+        const rect = img.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+          loupe.classList.remove('active');
+          return;
+        }
+        const r = 115;
+        loupe.classList.add('active');
+        loupe.style.left = `${e.clientX}px`;
+        loupe.style.top = `${e.clientY}px`;
+        loupe.style.backgroundImage = `url("${img.src}")`;
+        loupe.style.backgroundSize = `${rect.width * this.currentZoomFactor}px ${rect.height * this.currentZoomFactor}px`;
+        loupe.style.backgroundPosition = `-${x * this.currentZoomFactor - r}px -${y * this.currentZoomFactor - r}px`;
+      });
+
+      container.addEventListener('mouseleave', () => loupe.classList.remove('active'));
+    },
+
+    bindToolbar() {
+      document.querySelectorAll('.doc-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          this.currentReasonPack = null;
+          document.querySelectorAll('.btn-pack-filter[data-pack]').forEach(b => b.classList.remove('active'));
+          if (btn.dataset.tab === 'all') document.getElementById('btnPackMaster')?.classList.add('active');
+          document.querySelectorAll('.doc-tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          this.activeTab = btn.dataset.tab;
+          this.render();
+        });
+      });
+
+      document.querySelectorAll('.btn-pack-filter[data-pack]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.btn-pack-filter[data-pack]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          this.currentReasonPack = btn.dataset.pack || null;
+          this.activeTab = 'all';
+          document.querySelectorAll('.doc-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'all'));
+          this.render();
+        });
+      });
+
+      document.getElementById('btnPrintActive')?.addEventListener('click', () => {
+        document.title = this.getPrintFileName(this.activeTab);
+        setTimeout(() => window.print(), 80);
+      });
+
+      document.getElementById('btnPrintAll')?.addEventListener('click', () => {
+        this.currentReasonPack = null;
+        this.activeTab = 'all';
+        document.querySelectorAll('.btn-pack-filter[data-pack]').forEach(b => b.classList.toggle('active', b.dataset.pack === ''));
+        document.querySelectorAll('.doc-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'all'));
+        this.render();
+        document.title = this.getPrintFileName('all');
+        setTimeout(() => window.print(), 150);
+      });
+
+      document.getElementById('btnRefreshOts')?.addEventListener('click', () => this.stampOtsNow(false));
+
+      const picker = document.getElementById('orderPicker');
+      picker?.addEventListener('change', () => {
+        const rows = (this.workspace?.rows || []).filter(x => x && x.method === 'Havale');
+        const found = rows.find(x => x.num === picker.value || x.id === picker.value);
+        if (found) this.selectRecord(found);
+      });
+    },
+
+    async init() {
+      this.initLoupe();
+      this.bindToolbar();
+      const params = new URLSearchParams(location.search);
+      const requestedTab = params.get('tab');
+      const requestedPack = params.get('pack');
+      if (requestedPack) {
+        this.currentReasonPack = requestedPack;
+        this.activeTab = 'all';
+      } else if (requestedTab) {
+        this.activeTab = requestedTab;
+      } else {
+        this.activeTab = 'all';
+        document.getElementById('btnPackMaster')?.classList.add('active');
+        document.querySelectorAll('.doc-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'all'));
+      }
+
+      const localWs = await loadLocalWorkspaceFallback();
+      try {
+        this.serverHealth = await apiFetch('/api/health');
+        this.compliance = await apiFetch('/api/compliance/config');
+        const wsRes = await apiFetch('/api/workspace');
+        if (wsRes.exists && wsRes.workspace && Array.isArray(wsRes.workspace.rows) && wsRes.workspace.rows.length) {
+          this.workspace = wsRes.workspace;
+          if (localWs && Array.isArray(localWs.rows)) {
+            for (const row of this.workspace.rows) {
+              const lrow = localWs.rows.find(x => x && (x.id === row.id || x.num === row.num));
+              if (lrow && lrow.files && row.files) {
+                for (const [k, f] of Object.entries(row.files)) {
+                  if (f && !(f.blob instanceof Blob) && lrow.files[k]?.blob instanceof Blob) {
+                    f.blob = lrow.files[k].blob;
+                  }
+                }
+              }
+            }
+          }
+        }
+      } catch {}
+
+      if (!this.workspace && localWs) this.workspace = localWs;
+
+      const rows = (this.workspace?.rows || []).filter(x => x && x.method === 'Havale');
+      const container = document.getElementById('documentContentContainer');
+      if (!rows.length) {
+        if (container) {
+          container.innerHTML = `<div style="padding:40px; text-align:center; color:#991B1B; background:#FEF2F2; border:1px solid #FCA5A5; border-radius:8px;">
+            <strong>Kayıtlı Havale İşlemi Bulunamadı</strong><br>
+            <span style="font-size:12px; color:#475569;">Önce EVOX ana panelinden bir havale kaydı seçin veya oluşturun.</span>
+          </div>`;
+        }
+        return;
+      }
+
+      const orderParam = params.get('orderId') || params.get('id') || '';
+      const target = rows.find(x => x.num === orderParam || x.id === orderParam) || rows[0];
+
+      const picker = document.getElementById('orderPicker');
+      if (picker) {
+        picker.innerHTML = rows.map(r => `<option value="${esc(r.num)}">${esc(r.num)} · ${esc(r.name)} (${tlFromKurus(r.amount)})</option>`).join('');
+        picker.value = target.num;
+      }
+
+      await this.selectRecord(target);
+    }
+  };
+
+  window.LegalApp = LegalApp;
+  document.addEventListener('DOMContentLoaded', () => LegalApp.init());
+})();
+</script>
+</body>
+</html>

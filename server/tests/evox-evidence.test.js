@@ -289,4 +289,14 @@ test('Canonical EVOX dossier and client panel contain zero Belgin / card-POS / 3
   assert.equal(indexHtml.includes("connect-src 'self' https://alice.btc.calendar.opentimestamps.org/digest"), true, 'CSP must allow same-origin evox-api requests');
   assert.equal(indexHtml.includes('6563 s. ETK'), false, 'index.html must not contain e-commerce 6563 s. ETK label');
   assert.equal(/Halka \d+ \([^)]*\u2192/.test(indexHtml), false, 'Linkage matrix must not use U+2192 missing from embedded PDF font');
+  assert.equal(indexHtml.includes('BELGE-10'), true, 'index.html PDF dossier must include BELGE-10 in Belgin format');
+
+  const bookletHtml = fs.readFileSync(path.join(__dirname, '..', '..', 'hukuki-evrak-yazdir.html'), 'utf8');
+  assert.equal(/belginkuyumculuk|BELGİN KUYUMCULUK/i.test(bookletHtml), false, 'hukuki-evrak-yazdir.html must contain zero Belgin branding');
+  assert.equal(/PENDING/.test(bookletHtml), false, 'hukuki-evrak-yazdir.html must contain zero uppercase PENDING');
+  assert.equal(bookletHtml.includes('EVOX KIYMETLİ MADENLER TİCARET LİMİTED ŞİRKETİ'), true);
+  assert.equal(bookletHtml.includes('5.000.000,00 TL'), true);
+  assert.equal(bookletHtml.includes('Madde 4.3.4'), true);
+  assert.equal(bookletHtml.includes('BELGE-10'), true);
+  assert.equal(bookletHtml.includes('legal-forensic-loupe'), true);
 });

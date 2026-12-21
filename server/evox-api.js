@@ -509,14 +509,15 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Serve static index.html only (no traversal, never expose server/ or vps-data/ or .env)
-    if (req.method === 'GET' && (urlObj.pathname === '/' || urlObj.pathname === '/index.html')) {
-      const indexPath = path.join(STATIC_DIR, 'index.html');
-      if (fs.existsSync(indexPath)) {
+    // Serve static index.html and hukuki-evrak-yazdir.html only (no traversal, never expose server/ or vps-data/ or .env)
+    if (req.method === 'GET' && (urlObj.pathname === '/' || urlObj.pathname === '/index.html' || urlObj.pathname === '/hukuki-evrak-yazdir.html')) {
+      const targetFile = urlObj.pathname === '/hukuki-evrak-yazdir.html' ? 'hukuki-evrak-yazdir.html' : 'index.html';
+      const htmlPath = path.join(STATIC_DIR, targetFile);
+      if (fs.existsSync(htmlPath)) {
         setSecurityHeaders(res, origin);
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.writeHead(200);
-        fs.createReadStream(indexPath).pipe(res);
+        fs.createReadStream(htmlPath).pipe(res);
         return;
       }
     }
