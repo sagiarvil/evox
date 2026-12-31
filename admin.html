@@ -287,6 +287,136 @@ td.amt{overflow:hidden;text-overflow:ellipsis}
 .files{white-space:nowrap;display:inline-flex;align-items:center}
 .evcount{display:inline-grid;place-items:center;min-width:17px;height:17px;font-size:10px;font-weight:700;border-radius:6px;padding-inline:2px;background:#dcefe9;color:#006451}
 @media(min-width:1051px) and (max-width:1299px){.files{gap:3px;font-size:11px;padding-inline:1px}}
+
+/* === EVOX KOKPİT & DASHBOARD (BELGİN 1:1 UYARLAMASI) === */
+.kp-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 18px;margin-bottom:18px;background:#fff;border:1px solid var(--line);border-radius:13px}
+.kp-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kp-chip{min-height:34px;padding:0 12px;border-radius:8px;border:1px solid #d6dfe6;background:#fff;color:#42515f;font-size:12.5px;font-weight:600}
+.kp-chip:hover{background:#f2f7f5;border-color:#9bc4b6;color:var(--gd)}
+.kp-chip.on{background:var(--g);border-color:var(--g);color:#fff}
+.kp-select{height:34px;padding:0 10px;border:1px solid #d6dfe6;border-radius:8px;background:#fff;font-size:12.5px;font-weight:500;color:var(--ink)}
+.kp-dates{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kp-dates input[type=date]{height:34px;padding:0 8px;border:1px solid #d6dfe6;border-radius:8px;font-size:12px;background:#fff}
+.kp-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.kp-kpi{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;position:relative;overflow:hidden;border-top:3px solid var(--kc,var(--g))}
+.kp-kpi .kp-lbl{font-size:12px;font-weight:600;color:#526172;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kp-kpi .kp-val{font-size:clamp(19px,1.65vw,26px);font-weight:750;letter-spacing:-.04em;margin:10px 0 6px;color:var(--ink);overflow-wrap:anywhere}
+.kp-kpi .kp-sub{font-size:12px;color:var(--mut);line-height:1.45}
+.kp-panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:20px;margin-bottom:18px}
+.kp-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.kp-head h3{font-size:15px;color:#122b2e;margin:0}
+.kp-head small{display:block;margin-top:3px;color:var(--mut);font-size:12px}
+.kp-chart-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kp-cstat{background:#f8fafc;border:1px solid #e5ecf0;border-radius:10px;padding:11px 13px}
+.kp-cstat small{display:block;font-size:11px;color:#627484;font-weight:600;margin-bottom:4px}
+.kp-cstat b{font-size:15px;color:var(--ink);display:block;overflow-wrap:anywhere}
+.kp-svg-wrap{background:#ffffff;border:1px solid #e6edf0;border-radius:11px;padding:14px;overflow-x:auto}
+.kp-svg-wrap svg{display:block;width:100%;min-width:540px;height:auto}
+.kp-ribbon{margin-top:10px;padding:10px 14px;background:#f4faf7;border:1px solid #cbe4da;border-radius:9px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px;color:#13473c}
+.kp-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;color:#4f606e;margin-top:10px}
+.kp-legend span{display:inline-flex;align-items:center;gap:6px}
+.kp-legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.kp-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.kp-scale-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.kp-scale-box{background:#f8fafc;border:1px solid #e6edf1;border-radius:10px;padding:10px;text-align:center}
+.kp-scale-box svg{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
+.kp-scale-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kp-scale-pill{background:#f8fafc;border:1px solid #e5ecf0;border-radius:9px;padding:10px 12px}
+.kp-scale-pill small{display:block;font-size:11px;color:#5f707f;font-weight:600}
+.kp-scale-pill b{display:block;font-size:14.5px;margin-top:3px;color:var(--ink)}
+.kp-guide{font-size:12px;line-height:1.5;background:#f0f8f5;border:1px solid #cbe4da;color:#145345;border-radius:9px;padding:10px 12px}
+.kp-radar-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.kp-radar-item{background:#f8fafc;border:1px solid #e4ecef;border-radius:10px;padding:12px}
+.kp-radar-item b{display:block;font-size:12.5px;color:#123331;margin-bottom:4px}
+.kp-radar-item strong{display:block;font-size:15px;color:var(--gd);margin-bottom:2px}
+.kp-radar-item small{display:block;font-size:11px;color:#5f707f}
+.kp-bar-track{height:6px;background:#e4eceb;border-radius:99px;margin-top:8px;overflow:hidden}
+.kp-bar-fill{height:100%;border-radius:99px;background:var(--g)}
+.kp-dir-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kp-dir{border:1px solid var(--line);border-left:4px solid var(--g);background:#f8fafc;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.kp-dir.warn{border-left-color:#d97706;background:#fffbf2}
+.kp-dir.err{border-left-color:#dc2626;background:#fff5f5}
+.kp-dir b{display:block;font-size:13px;color:var(--ink);margin-bottom:4px}
+.kp-dir small{display:block;font-size:12px;color:#4f606e;line-height:1.45}
+.kp-gib-card{background:linear-gradient(135deg,#042926,#084c47);color:#fff;border-radius:14px;padding:22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:center}
+.kp-gib-card small{display:block;color:#b7d8d0;font-size:11.5px;font-weight:600;margin-bottom:4px}
+.kp-gib-card strong{display:block;font-size:clamp(17px,1.5vw,22px);color:#fff;letter-spacing:-.03em}
+.kp-gib-card .btn{background:#c2a768;border-color:#c2a768;color:#042926;font-weight:750;width:100%}
+.kp-gib-card .btn:hover{background:#d7bc7c;border-color:#d7bc7c}
+.kp-tbl{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:auto}
+.kp-tbl th,.kp-tbl td{padding:9px 10px;height:auto;border-bottom:1px solid #e7ebef}
+.kp-tbl th{background:#f8fafc;font-size:11.5px;color:#556677}
+
+/* === EVOX ÖNGÖRÜ & FİZİBİLİTE (BELGİN 4-BLOK MİMARİSİ) === */
+.fe-hero{background:linear-gradient(135deg,#042926,#0a574f);color:#fff;border-radius:14px;padding:20px 22px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.fe-hero h2{color:#fff;font-size:19px;margin:0 0 4px}
+.fe-hero p{color:#cbe4dd;font-size:12.5px;margin:0}
+.fe-margin-box{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:8px 12px}
+.fe-margin-box label{font-size:12px;font-weight:650;color:#e6f4f0;white-space:nowrap}
+.fe-margin-box input{width:76px;height:34px;border-radius:7px;border:1px solid #c2a768;background:#fff;color:#042926;font-weight:750;text-align:center;padding:0 6px}
+.fe-mchip{height:30px;padding:0 9px;border-radius:6px;background:rgba(255,255,255,.14);color:#fff;font-size:12px;font-weight:650;border:1px solid rgba(255,255,255,.2)}
+.fe-mchip.on,.fe-mchip:hover{background:#c2a768;color:#042926;border-color:#c2a768}
+.fe-block{background:#fff;border:1px solid var(--line);border-top:4px solid var(--fb,var(--g));border-radius:13px;padding:20px;margin-bottom:18px}
+.fe-grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.fe-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.fe-kpi{background:#f8fafc;border:1px solid #e4ecef;border-radius:10px;padding:13px 14px}
+.fe-kpi small{display:block;font-size:11.5px;color:#5a6b7a;font-weight:600;margin-bottom:5px}
+.fe-kpi b{display:block;font-size:clamp(16px,1.4vw,20px);color:var(--ink);letter-spacing:-.03em;overflow-wrap:anywhere}
+.fe-kpi span{display:block;font-size:11.5px;color:var(--mut);margin-top:4px}
+.fe-kpi.hi{background:#edf7f3;border-color:#b8ddd0}
+.fe-kpi.hi b{color:var(--gd)}
+.fe-kpi.dark{background:linear-gradient(135deg,#072e2b,#0f554d);border-color:#0f554d;color:#fff}
+.fe-kpi.dark small,.fe-kpi.dark span{color:#bfe0d7}
+.fe-kpi.dark b{color:#f3d284}
+.fe-matrix{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.fe-matrix th,.fe-matrix td{padding:8px 7px;height:auto;border:1px solid #e3eaef;text-align:right}
+.fe-matrix th:first-child,.fe-matrix td:first-child{text-align:left;font-weight:700;background:#f8fafc;width:24%}
+.fe-matrix input{width:100%;height:34px;border:1px solid #cfdbe4;border-radius:6px;padding:0 7px;text-align:right;font-size:12px;font-weight:650;background:#fff}
+.fe-matrix input:focus{border-color:#4f46e5;box-shadow:0 0 0 2px #4f46e522}
+.fe-progress{height:10px;background:#e6edf1;border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.fe-progress>i{display:block;height:100%;background:linear-gradient(90deg,#006c57,#c2a768);border-radius:99px}
+.fe-bank-bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.fe-bank-item{background:#f8fafc;border:1px solid #e5ecf0;border-radius:9px;padding:10px 12px;font-size:12px}
+.fe-scen-row.mine{background:#eef8f4;font-weight:700}
+
+/* === EVOX TOPLU FATURA & VUK m.231/5 TAKİP ŞERİDİ === */
+.vuk-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.vuk-pill{background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 12px;text-align:left;display:block;white-space:normal}
+.vuk-pill:hover,.vuk-pill.on{border-color:var(--g);background:#f2faf7}
+.vuk-pill small{display:block;font-size:11px;color:#5b6b7a;font-weight:600}
+.vuk-pill b{display:block;font-size:17px;color:var(--ink);margin-top:3px}
+.vuk-pill.warn b{color:#b45309}.vuk-pill.err b{color:#b91c1c}.vuk-pill.ok b{color:#006c57}.vuk-pill.blue b{color:#2563eb}
+.bi-toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px;background:#f7faf9;border:1px solid #dbe8e4;border-radius:10px;margin-bottom:14px;align-items:end}
+.bi-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.bi-stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:10px 12px}
+.bi-stat small{display:block;font-size:11px;color:#5f707f;font-weight:600}
+.bi-stat b{display:block;font-size:15px;color:var(--ink);margin-top:2px}
+.bi-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.bi-tab{min-height:38px;border:1px solid #d4dfe6;border-radius:8px;background:#fff;font-size:12.5px;font-weight:650;color:#42515f;padding:0 10px}
+.bi-tab.on{background:var(--g);border-color:var(--g);color:#fff}
+.bi-row{display:grid;grid-template-columns:20px minmax(0,1.5fr) minmax(110px,.9fr) minmax(120px,1fr) minmax(95px,.8fr) auto;gap:10px;align-items:center;padding:11px 8px;border-bottom:1px solid var(--line);font-size:12.5px}
+.bi-row:hover{background:#fafcfd}
+.bi-ettn{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:#475569;word-break:break-all}
+.bi-sms-box{background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:14px;margin-bottom:14px}
+.bi-sms-input{width:100%;height:48px;font-size:22px;font-weight:800;letter-spacing:.35em;text-align:center;border:2px solid var(--g);border-radius:9px;background:#fff;color:#042926;margin-top:8px}
+.bi-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;background:#e6f6ee;color:#006c57}
+.bi-badge.corp{background:#ebf1ff;color:#1d4ed8}
+
+@media(max-width:1100px){
+ .kp-kpi-grid,.kp-chart-stats,.kp-gib-card,.fe-grid-4,.bi-toolbar,.bi-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kp-radar-list,.vuk-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .fe-bank-bars{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:820px){
+ .kp-grid-2,.kp-dir-grid,.fe-grid-2,.bi-tabs{grid-template-columns:1fr}
+ .kp-radar-list,.vuk-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bi-row{grid-template-columns:20px minmax(0,1fr) auto;gap:8px}
+ .bi-row .bi-hide-sm{display:none}
+}
+@media(max-width:640px){
+ .kp-kpi-grid,.kp-chart-stats,.kp-gib-card,.fe-grid-4,.bi-toolbar,.bi-summary,.fe-bank-bars,.kp-scale-split{grid-template-columns:1fr}
+ .fe-matrix{display:block;overflow-x:auto}
+}
 </style></head>
 <body><div id="root"></div><div id="layer"></div><div id="pop"></div><div id="note" role="status" aria-live="polite"></div><noscript>Bu panel için JavaScript'i etkinleştirin.</noscript>
 <!-- Inter | Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
@@ -421,14 +551,19 @@ const icons={
   eye:'M2 12q10-15 20 0-10 15-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
   trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7',
   upload:'M4 16v4h16v-4M12 15V3m-5 5 5-5 5 5',
-  bank:'M2 9h20L12 3 2 9ZM4 20h16M6 12v5m6-5v5m6-5v5'
+  bank:'M2 9h20L12 3 2 9ZM4 20h16M6 12v5m6-5v5m6-5v5',
+  dashboard:'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',
+  chart:'M3 20h18M6 16l4-5 4 3 5-7',
+  excel:'M4 4h16v16H4zM4 10h16M10 4v16',
+  whatsapp:'M21 11.5a8.4 8.4 0 0 1-12.5 7.3L3 20l1.3-5.2A8.4 8.4 0 1 1 21 11.5z',
+  ban:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-7 7 14 14'
 };
 function I(n,c=''){return n?'<svg class="ic '+c+'" viewBox="0 0 24 24" aria-hidden="true"><path '+(n==='more'?'style="stroke-width:3.5"':'')+' d="'+icons[n]+'"/></svg>':''}
 const B=(a,t,i='',c='',id='',extra='')=>'<button type="button" data-act="'+a+'" data-id="'+esc(id)+'" class="btn '+c+'" '+extra+'>'+I(i,c.includes('mini')?'sm':'')+t+'</button>';
 const icon=(a,i,t,id='',c='')=>'<button type="button" class="icon '+c+'" data-act="'+a+'" data-id="'+esc(id)+'" aria-label="'+esc(t)+'" title="'+esc(t)+'">'+I(i)+'</button>';
 const pill=(text,cls='')=>'<span class="pill '+cls+'"><i class="dot"></i>'+esc(text)+'</span>';
 const logo='<svg viewBox="0 0 46 46" class="symbol" aria-hidden="true"><path fill="#b38c49" d="M1 11 22 1l22 10-9 5-13-6-13 6z"/><path fill="#d0ad68" d="m1 14 20 10v9L1 23zm0 12 20 10v9L1 35z"/><path fill="#8d6b31" d="m24 24 20-10v9L24 33zm0 12 20-10v9L24 45z"/><path fill="#d6b46f" d="m12 17 10-5 11 5-11 5z"/></svg>';
-const menu=[['pay','Gelen Ödemeler','tray'],['shop','Mağaza Havaleleri','shop'],['inv','Faturalar','file'],['legal','Yasal Dosyalar','shield'],['client','Müşteriler','users'],['settings','Ayarlar','gear']];
+const menu=[['kokpit','Kokpit & Dashboard','dashboard'],['pay','Gelen Ödemeler','tray'],['shop','Mağaza Havaleleri','shop'],['inv','Faturalar','file'],['legal','Yasal Dosyalar','shield'],['ongoru','Öngörü & Fizibilite','chart'],['client','Müşteriler','users'],['settings','Ayarlar','gear']];
 const options=(o,v)=>o.map(z=>{let [x,t]=Array.isArray(z)?z:[z,z];return '<option value="'+esc(x)+'" '+(String(x)===String(v)?'selected':'')+'>'+esc(t)+'</option>'}).join('');
 const field=(k,n,v='',a='',type='text',c='')=>'<label class="field '+c+'">'+n+'<input name="'+k+'" type="'+type+'" value="'+esc(v)+'" '+a+'></label>';
 const sel=(k,n,o,v,c='',attr='')=>'<label class="field '+c+'">'+n+'<select name="'+k+'" '+attr+'>'+options(o,v)+'</select></label>';
@@ -451,7 +586,7 @@ function confirmBox(title,msg,ok,action,id,red=false){modal(title,'', '<p>'+esc(
 function saveAs(s,name,type='application/pdf'){let a=document.createElement('a'),u=URL.createObjectURL(s instanceof Blob?s:new Blob([s],{type}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),25000)}
 
 const company='EVOX KIYMETLİ MADENLER TİCARET LİMİTED ŞİRKETİ';
-const defaultSettings={address:'Efeler Mahallesi, Menderes Caddesi No. 231/B, Buca / İzmir',tax:'',office:'',auto:false,rate:'',bank:'Kuveyt Türk'};
+const defaultSettings={address:'Efeler Mahallesi, Menderes Caddesi No: 231/B, Buca / İZMİR',tax:'',office:'',mersis:'',sicil:'',ktbs:'',phone:'',email:'',accountingEmail:'',iban:'',auto:false,rate:'5',bank:'Kuveyt Türk'};
 const banks=['Kuveyt Türk','Ziraat Bankası','İş Bankası','Garanti BBVA','Akbank','Yapı Kredi','VakıfBank','Ziraat Katılım','Enpara','QNB','Halkbank','DenizBank','Türkiye Finans','TEB','Diğer'];
 const kinds=[['unknown','Kayıt durumu bilinmiyor'],['yes','Kayıtlı · e-Fatura'],['no','Kayıtlı değil · e-Arşiv']];
 const docType=r=>({yes:'e-Fatura',no:'e-Arşiv',unknown:'Tür bekliyor'})[r.kind]||'Tür bekliyor';
@@ -461,8 +596,9 @@ const storeSale=r=>r.channel==='shop'||r.remote===false;
 const guardTransfer=r=>{if(!transfer(r))throw Error('Yalnızca havale işlemleri desteklenir.')};
 const channel=r=>r.channel==='shop'?'Mağaza satışı':r.remote===false?'Mağazadan sipariş':'Uzaktan sipariş';
 const roles={receipt:'Banka dekontu',account:'Banka hareketi',id:'Kimlik belgesi',id2:'Kimlik eki',order:'Satın alma beyanı',delivery:'Teslim belgesi',invoice:'Fatura PDF',xml:'Fatura XML',supplier:'Tedarikçi faturası',stock:'Stok çıkış kaydı',photo:'Ürün görseli',weight:'Tartım kaydı',auth:'Yetki belgesi',other:'Diğer evrak'};
-const status=r=>r.inv?'ready':'wait';
-const statuses={wait:['Bekliyor','warn'],ready:['Taslak hazır','ok']};
+const isSignedInv=r=>!!(r?.inv&&!r.inv.cancelledAt&&(r.inv.gibNo||r.inv.gibStatus==='SIGNED_GIB_PORTAL'||r.inv.gibStatus==='SIGNED_LOCAL_SEALED'));
+const status=r=>!r.inv?'wait':r.inv.cancelledAt?'cancelled':isSignedInv(r)?'signed':'ready';
+const statuses={wait:['Bekliyor','warn'],ready:['Taslak hazır','blue'],signed:['Resmî / İmzalı','ok'],cancelled:['İptal edildi','err']};
 const uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),v=>v.toString(16).padStart(8,'0')).join('');
 const tl=n=>'₺'+(n/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const val=n=>(n/100).toFixed(2).replace('.',',');
@@ -693,8 +829,14 @@ async function commit(fn){
 }
 const find=(id,s=state)=>s.rows.find(x=>transfer(x)&&x.id===id);
 const byDate=(a,b)=>b.date.localeCompare(a.date)||b.num.localeCompare(a.num);
-const eligible=r=>!!(transfer(r)&&!r.inv&&r.name?.trim()&&r.amount>0&&r.items?.length&&total(r.items)===r.amount);
-function makeInvoice(s,r){if(!eligible(r))throw Error('Ürün tutarlarını ve mevcut taslağı kontrol edin.');r.inv={no:'TSL-'+String(++s.seqInv).padStart(5,'0'),date:now()};audit(r,'Fatura taslağı hazırlandı · '+r.inv.no)}
+const eligible=r=>!!(transfer(r)&&(!r.inv||r.inv.cancelledAt)&&r.name?.trim()&&r.amount>0&&r.items?.length&&total(r.items)===r.amount);
+function makeInvoice(s,r,opts={}){
+ if(!transfer(r)||!r.name?.trim()||!(r.amount>0)||!r.items?.length||total(r.items)!==r.amount)throw Error('Ürün tutarlarını kontrol edin.');
+ const ettn=opts.ettn||r.inv?.ettn||(crypto.randomUUID?crypto.randomUUID():uid().replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-4$3-8$4-$5'));
+ const no=opts.no||r.inv?.no||('TSL-'+String(++s.seqInv).padStart(5,'0'));
+ r.inv={...(r.inv||{}),no,ettn,date:opts.date||now(),invoiceDate:opts.invoiceDate||today(),configType:opts.configType||'GOLD',laborRate:opts.laborRate??0,gibStatus:opts.gibStatus||'DRAFT_CREATED',cancelledAt:null,cancelReason:null};
+ audit(r,'Fatura taslağı hazırlandı · '+r.inv.no+' · ETTN '+r.inv.ettn)
+}
 async function hash(x){if(!crypto.subtle)return 'Özet alınamadı · güvenli bağlam gerekli';let data=x instanceof Blob?await x.arrayBuffer():new TextEncoder().encode(x);return [...new Uint8Array(await crypto.subtle.digest('SHA-256',data))].map(v=>v.toString(16).padStart(2,'0')).join('')}
 
 // Gram fiyatları kuruş, miktar hesapları on binde bir gram üzerinden yürütülür.
@@ -726,7 +868,7 @@ function pricesFor(record){
  return rates
 }
 
-let tab='pay',page=1,limit=8,q='',sortDesc=true,filters={},selected=new Set(),context=null,batchSet=new Set();
+let tab='kokpit',page=1,limit=8,q='',sortDesc=true,filters={},selected=new Set(),context=null,batchSet=new Set();
 const many=()=>['pay','shop'].includes(tab);
 const title=()=>menu.find(m=>m[0]===tab)[1];
 const reset=()=>{q='';page=1;sortDesc=true;filters={};selected.clear()};
