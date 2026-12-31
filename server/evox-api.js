@@ -31,6 +31,7 @@ const { getComplianceConfig, EVOX_ENTITY } = require('./compliance-config');
 const { BankTransferEngine } = require('./bank-transfer-engine');
 const { EvidenceStore } = require('./evidence-store');
 const { serverNow, sha256, toKurus, fromKurus, isValidEttn, hasForbiddenHasAltin } = require('./shared-core');
+const { stampDigestNow } = require('./ots-cron');
 const {
   parseBankStatementRows,
   matchBankTransaction,
@@ -40,7 +41,7 @@ const {
 
 const HOST = process.env.EVOX_HOST || '127.0.0.1';
 const PORT = Number(process.env.EVOX_PORT || 8785);
-const MAX_BODY_BYTES = Number(process.env.EVOX_MAX_BODY_BYTES || 15 * 1024 * 1024);
+const MAX_BODY_BYTES = Number(process.env.EVOX_MAX_BODY_BYTES || 32 * 1024 * 1024);
 const API_TOKEN = process.env.EVOX_API_TOKEN || '';
 const ALLOWED_ORIGINS = (process.env.EVOX_ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
 const STATIC_DIR = path.resolve(process.env.EVOX_STATIC_DIR || path.join(__dirname, '..'));
@@ -139,7 +140,10 @@ async function handleApi(req, res, urlObj) {
       entity: EVOX_ENTITY.legalName,
       complianceVersion: cfg.version,
       paymentChannels: EVOX_ENTITY.paymentChannels,
+      salesChannels: EVOX_ENTITY.salesChannels,
       cardPosEnabled: false,
+      isWebsiteEcommerce: false,
+      affiliatedWithBelgin: false,
       serverUtc: now.utc,
       serverTsi: now.tsi,
       auditChainValid: chain.valid,
@@ -172,15 +176,22 @@ async function handleApi(req, res, urlObj) {
           shortName: EVOX_ENTITY.shortName,
           companyType: EVOX_ENTITY.companyType,
           paymentChannels: EVOX_ENTITY.paymentChannels,
+          salesChannels: EVOX_ENTITY.salesChannels,
           cardPosEnabled: false,
+          isWebsiteEcommerce: false,
+          affiliatedWithBelgin: false,
+          orderBasedSaleArticle: EVOX_ENTITY.orderBasedSaleArticle,
           naceCode: EVOX_ENTITY.naceCode,
           naceLabel: EVOX_ENTITY.naceLabel,
           secondaryNaceCodes: EVOX_ENTITY.secondaryNaceCodes,
+          excludedNaceCodes: EVOX_ENTITY.excludedNaceCodes,
           chamber: EVOX_ENTITY.chamber,
           licensingAuthority: EVOX_ENTITY.licensingAuthority,
           ktbsPortal: EVOX_ENTITY.ktbsPortal,
           capitalTry: EVOX_ENTITY.capitalTry,
           capitalLabel: EVOX_ENTITY.capitalLabel,
+          shareCount: EVOX_ENTITY.shareCount,
+          shareNominalTry: EVOX_ENTITY.shareNominalTry,
           soleShareholderDirector: EVOX_ENTITY.soleShareholderDirector,
           representation: EVOX_ENTITY.representation,
           deliveryPolicy: EVOX_ENTITY.deliveryPolicy,
@@ -327,7 +338,7 @@ async function handleApi(req, res, urlObj) {
         amount,
         senderName: body.senderName || order.customerName || '',
         senderIban: body.senderIban || '',
-        settlementStatus: 'PENDING',
+        settlementStatus: 'RECORDED',
         sourceOrigin: 'MERCHANT_ENTERED',
       } : null);
 
@@ -604,16 +615,33 @@ async function handleApi(req, res, urlObj) {
     return;
   }
 
-  // POST /api/ots/submit
+  // POST /api/ots/submit (anında Bitcoin OpenTimestamps takvim kaydı alır + .ots saklar)
   if (method === 'POST' && pathname === '/api/ots/submit') {
     const body = await readJsonBody(req);
-    const digest = body.digestSha256 || sha256(body.content || '');
-    if (!/^[0-9a-f]{64}$/i.test(digest)) {
+    const digest = String(body.digestSha256 || sha256(body.content || '') || '').toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(digest)) {
       sendJson(res, 400, { ok: false, error: 'Geçersiz SHA-256 özeti.' }, origin);
       return;
     }
-    const item = store.enqueueOts(digest, body.targetType || 'MANUAL', { orderId: body.orderId || null });
-    sendJson(res, 202, { ok: true, item }, origin);
+    const stampResult = await stampDigestNow(store, digest, body.targetType || 'DOSSIER_MANIFEST', { orderId: body.orderId || null });
+    sendJson(res, stampResult.calendarReceipt ? 200 : 202, { ok: true, ...stampResult }, origin);
+    return;
+  }
+
+  // GET /api/ots/proof/:sha256
+  const otsProofMatch = pathname.match(/^\/api\/ots\/proof\/([0-9a-f]{64})$/i);
+  if (method === 'GET' && otsProofMatch) {
+    const hex = otsProofMatch[1].toLowerCase();
+    const otsPath = path.join(store.dataDir, 'ots-proofs', `${hex}.ots`);
+    if (!fs.existsSync(otsPath)) {
+      sendJson(res, 404, { ok: false, error: 'OTS_PROOF_NOT_FOUND' }, origin);
+      return;
+    }
+    setSecurityHeaders(res, origin);
+    res.setHeader('Content-Type', 'application/vnd.opentimestamps.v1');
+    res.setHeader('Content-Disposition', `attachment; filename="${hex}.ots"`);
+    res.writeHead(200);
+    fs.createReadStream(otsPath).pipe(res);
     return;
   }
 
@@ -653,8 +681,9 @@ const server = http.createServer(async (req, res) => {
 
     // Serve whitelisted HTML pages only (no traversal, never expose server/ or vps-data/ or .env)
     const staticWhitelist = {
-      '/': ['admin.html', 'index.html'],
-      '/index.html': ['admin.html', 'index.html'],
+      '/': ['index.html', 'admin.html'],
+      '/index.html': ['index.html', 'admin.html'],
+      '/admin': ['admin.html'],
       '/admin.html': ['admin.html'],
       '/hukuki-evrak-yazdir.html': ['hukuki-evrak-yazdir.html'],
     };

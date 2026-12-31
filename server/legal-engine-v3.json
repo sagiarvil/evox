@@ -3,13 +3,17 @@
     "version": "3.0",
     "effective_date": "2026-11-12",
     "entity": "EVOX KIYMETLİ MADENLER TİCARET LİMİTED ŞİRKETİ",
+    "corporate_capital_try": 5000000,
     "payment_channels_allowed": ["BANK_TRANSFER", "EFT", "FAST"],
     "card_pos_enabled": false,
+    "is_website_ecommerce": false,
+    "affiliated_with_belgin": false,
+    "excluded_nace_codes": ["47.12.01"],
+    "article_4_3_4_price_lock_and_matching": true,
     "sales_channels": [
-      "ONLINE_DISTANCE",
       "PHYSICAL_STORE",
-      "REMOTE_ORDER_STORE_PICKUP",
-      "MARKETPLACE"
+      "ORDER_BASED_PHYSICAL_SALE",
+      "REMOTE_ORDER_STORE_PICKUP"
     ],
     "legal_documents": {
       "require_version": true,
@@ -38,9 +42,8 @@
     },
     "verification_states": [
       "VERIFIED",
-      "PENDING",
+      "IN_PROGRESS",
       "MISMATCH",
-      "NOT_CHECKED",
       "REVIEW",
       "FAIL",
       "N/A",

@@ -1,0 +1,30 @@
+================================================================================
+EVOX ÇALIŞTIRMA, TEST VE DOĞRULAMA KOMUTLARI (KOMUTLAR.txt)
+================================================================================
+
+# Çalışma Dizini:
+cd /Users/macair1/projects/EVOX
+
+# 1. KALİTE KAPISI 1 — Sunucu JS Sözdizimi Kontrolü:
+node --check server/compliance-config.js server/shared-core.js server/canonical-documents.js server/bank-transfer-engine.js server/evidence-store.js server/integrations.js server/ots-cron.js server/evox-api.js server/tests/evox-evidence.test.js
+
+# 2. KALİTE KAPISI 1B — index.html Inline Script Sözdizimi Kontrolü:
+node -e 'const fs=require("fs"),vm=require("vm");const h=fs.readFileSync("index.html","utf8");const re=/<script\b([^>]*)>([\s\S]*?)<\/script>/gi;let m,i=0;while((m=re.exec(h))){const t=(m[1].match(/\btype=["\x27]?([^"\x27\s>]+)/i)||[])[1]||"";if(t&&!/^(text\/javascript|application\/javascript|module)$/i.test(t))continue;new vm.Script(m[2],{filename:"index.html#script"+(++i)});}console.log("INLINE_SCRIPTS_OK:",i);'
+
+# 3. KALİTE KAPISI 2 — BOM-suz Saf UTF-8 Kontrolü (0 BOM Zorunlu):
+node -e 'const fs=require("fs"),path=require("path");function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){if(e.name===".git")continue;const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(/\.(html|js|json|md|txt|sh)$/.test(e.name)){const b=fs.readFileSync(p);if(b[0]===0xEF&&b[1]===0xBB&&b[2]===0xBF)throw new Error("BOM_DETECTED: "+p);}}}walk(".");console.log("UTF8_NOBOM_OK");'
+
+# 4. KALİTE KAPISI 4 — Hukuki Delil, Mevzuat ve İzolasyon Test Paketi:
+node --test server/tests/evox-evidence.test.js
+
+# 5. EVOX API Sunucusunu Başlatma (Varsayılan: http://127.0.0.1:8785):
+node server/evox-api.js
+
+# 6. API Sağlık ve Denetim Zinciri Kontrolü (Sunucu çalışırken):
+curl -s http://127.0.0.1:8785/api/health
+
+# 7. Bitcoin OpenTimestamps Kuyruk İşçisi:
+node server/ots-cron.js
+
+# 8. Üretim Yedekleme Betiği (VPS üzerinde):
+bash server/backup.sh

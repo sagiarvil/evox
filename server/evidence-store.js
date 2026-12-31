@@ -300,7 +300,7 @@ class EvidenceStore {
       digestSha256,
       targetType,
       meta,
-      status: 'PENDING',
+      status: 'QUEUED',
       isVerified: false,
       queuedAtUtc: now.utc,
       queuedAtTsi: now.tsi,

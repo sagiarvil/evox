@@ -12,3 +12,4 @@ vps-data/
 backups/
 node_modules/
 .DS_Store
+index (*).html
