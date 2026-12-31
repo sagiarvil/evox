@@ -30,7 +30,7 @@ loadEnvFile(process.env.EVOX_ENV_FILE || path.join(__dirname, '..', '.env'));
 const { getComplianceConfig, EVOX_ENTITY } = require('./compliance-config');
 const { BankTransferEngine } = require('./bank-transfer-engine');
 const { EvidenceStore } = require('./evidence-store');
-const { serverNow, sha256 } = require('./shared-core');
+const { serverNow, sha256, toKurus, fromKurus, isValidEttn, hasForbiddenHasAltin } = require('./shared-core');
 const {
   parseBankStatementRows,
   matchBankTransaction,
@@ -170,20 +170,27 @@ async function handleApi(req, res, urlObj) {
         entity: {
           legalName: EVOX_ENTITY.legalName,
           shortName: EVOX_ENTITY.shortName,
+          companyType: EVOX_ENTITY.companyType,
           paymentChannels: EVOX_ENTITY.paymentChannels,
           cardPosEnabled: false,
           naceCode: EVOX_ENTITY.naceCode,
+          naceLabel: EVOX_ENTITY.naceLabel,
           secondaryNaceCodes: EVOX_ENTITY.secondaryNaceCodes,
           chamber: EVOX_ENTITY.chamber,
           licensingAuthority: EVOX_ENTITY.licensingAuthority,
+          ktbsPortal: EVOX_ENTITY.ktbsPortal,
           capitalTry: EVOX_ENTITY.capitalTry,
+          capitalLabel: EVOX_ENTITY.capitalLabel,
           soleShareholderDirector: EVOX_ENTITY.soleShareholderDirector,
           representation: EVOX_ENTITY.representation,
+          deliveryPolicy: EVOX_ENTITY.deliveryPolicy,
+          article434Scope: EVOX_ENTITY.article434Scope,
           address: EVOX_ENTITY.address,
           vkn: EVOX_ENTITY.vkn || null,
           taxOffice: EVOX_ENTITY.taxOffice || null,
           mersisNo: EVOX_ENTITY.mersisNo || null,
           tradeRegistryNo: EVOX_ENTITY.tradeRegistryNo || null,
+          ktbsNo: EVOX_ENTITY.ktbsNo || null,
         },
       },
     }, origin);
@@ -421,7 +428,171 @@ async function handleApi(req, res, urlObj) {
     const body = await readJsonBody(req);
     const bound = validateAndBindGibInvoice(body);
     store.appendGibInvoice(bound);
+    store.appendAuditEvent('GIB_INVOICE_BOUND', { orderId: bound.orderId, ettn: bound.ettn, invoiceNumber: bound.invoiceNumber, payableAmountKurus: bound.payableAmountKurus }, getActor(req));
     sendJson(res, 201, { ok: true, invoice: bound }, origin);
+    return;
+  }
+
+  // POST /api/gib/batch-draft — Belgin-uyumlu toplu e-Arşiv/e-Fatura taslak oluşturucu (benzersiz ETTN, sıfır fallback)
+  if (method === 'POST' && pathname === '/api/gib/batch-draft') {
+    const body = await readJsonBody(req);
+    const actor = getActor(req);
+    const now = serverNow();
+    const orders = Array.isArray(body.orders) ? body.orders : [];
+    if (!orders.length) {
+      sendJson(res, 400, { ok: false, error: 'En az bir havale kaydı gönderilmelidir.' }, origin);
+      return;
+    }
+    const batchId = `EVX-BATCH-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+    const drafts = [];
+    const failed = [];
+    const seenEttn = new Set();
+
+    for (const item of orders) {
+      try {
+        if (item.usedFallbackLastElement === true) {
+          throw new Error('HARD_FAIL: list[length-1] fallback yasaktır.');
+        }
+        const orderId = String(item.orderId || item.num || item.id || '').trim();
+        const customerName = String(item.customerName || item.name || '').trim();
+        if (!orderId || !customerName) throw new Error('orderId ve customerName zorunludur.');
+        if (hasForbiddenHasAltin(item)) {
+          throw new Error('KURAL İHLALİ: Fatura satırlarında "has altın" ibaresi kullanılamaz.');
+        }
+        const amountKurus = item.payableAmountKurus !== undefined ? Number(item.payableAmountKurus) : toKurus(item.payableAmount || 0);
+        if (!Number.isSafeInteger(amountKurus) || amountKurus <= 0) throw new Error('Geçersiz fatura tutarı.');
+
+        let ettn = String(item.ettn || item.invoiceUuid || '').trim();
+        if (!ettn || !isValidEttn(ettn)) ettn = crypto.randomUUID();
+        if (seenEttn.has(ettn)) ettn = crypto.randomUUID();
+        seenEttn.add(ettn);
+
+        const lines = Array.isArray(item.lines) ? item.lines : [];
+        for (const ln of lines) {
+          if (hasForbiddenHasAltin(ln)) throw new Error('Satırda yasaklı "has altın" ibaresi tespit edildi.');
+          if (ln.type === 'PRECIOUS_METAL' && Number(ln.vatRate || 0) !== 0) {
+            throw new Error('Özel Matrah 351 kıymetli maden satırında KDV %0 olmalıdır.');
+          }
+          if (ln.type === 'LABOR') {
+            if (String(ln.name || '').trim() !== 'İşçilik') {
+              throw new Error('İşçilik satırı açıklaması yalnızca "İşçilik" olmalıdır.');
+            }
+            if (Math.abs(Number(ln.vatRate) - 20) > 0.001) {
+              throw new Error('İşçilik satırı KDV oranı %20 olmalıdır.');
+            }
+          }
+        }
+
+        const draft = {
+          batchId,
+          orderId,
+          customerName,
+          customerIdent: String(item.ident || '').trim(),
+          invoiceDate: String(item.invoiceDate || now.tsi.slice(0, 10)),
+          ettn,
+          invoiceNumber: String(item.draftNo || `TSL-${orderId}`),
+          status: 'DRAFT_CREATED',
+          configType: String(item.configType || 'GOLD'),
+          taxScheme: item.configType === 'WATCH' ? 'Tam KDV (%20)' : '3065 SK m.23/f Özel Matrah 351 (%0 KDV) + İşçilik (%20 KDV)',
+          payableAmountKurus: amountKurus,
+          payableAmount: fromKurus(amountKurus),
+          lines,
+          createdAtUtc: now.utc,
+          createdAtTsi: now.tsi,
+          rawHash: sha256({ batchId, orderId, customerName, ettn, amountKurus, lines }),
+        };
+        store.appendGibInvoice(draft);
+        drafts.push(draft);
+      } catch (e) {
+        failed.push({ orderId: item?.orderId || item?.num || '—', error: e.message });
+      }
+    }
+
+    store.appendAuditEvent('GIB_BATCH_DRAFT_CREATED', { batchId, total: orders.length, created: drafts.length, failed: failed.length }, actor);
+    sendJson(res, 201, { ok: true, batchId, drafts, failed, serverUtc: now.utc, serverTsi: now.tsi }, origin);
+    return;
+  }
+
+  // POST /api/gib/batch-sign — Tek SMS doğrulamasıyla benzersiz ETTN+alıcı teyitli toplu onay
+  if (method === 'POST' && pathname === '/api/gib/batch-sign') {
+    const body = await readJsonBody(req);
+    const actor = getActor(req);
+    const now = serverNow();
+    const smsCode = String(body.smsCode || '').trim();
+    const items = Array.isArray(body.drafts) ? body.drafts : [];
+    if (!/^\d{6}$/.test(smsCode)) {
+      sendJson(res, 400, { ok: false, error: '6 haneli GİB SMS doğrulama kodu zorunludur.' }, origin);
+      return;
+    }
+    if (!items.length) {
+      sendJson(res, 400, { ok: false, error: 'Onaylanacak taslak listesi boş.' }, origin);
+      return;
+    }
+    const existing = store.getGibInvoices();
+    const signed = [];
+    const failed = [];
+    const year = now.tsi.slice(0, 4);
+
+    for (const reqItem of items) {
+      const orderId = String(reqItem.orderId || '').trim();
+      const ettn = String(reqItem.ettn || '').trim();
+      const customerName = String(reqItem.customerName || '').trim();
+      // Kesin ETTN eşleşmesi: asla son eleman fallback'i yok
+      const matched = existing.find(x => x.ettn === ettn && x.orderId === orderId);
+      if (!matched) {
+        failed.push({ orderId, ettn, error: 'Benzersiz ETTN ve sipariş eşleşmesi bulunamadı.' });
+        continue;
+      }
+      if (customerName && matched.customerName && matched.customerName.trim().toLocaleLowerCase('tr-TR') !== customerName.trim().toLocaleLowerCase('tr-TR')) {
+        failed.push({ orderId, ettn, error: 'Alıcı adı uyuşmazlığı nedeniyle mühürleme engellendi (izolasyon kilidi).' });
+        continue;
+      }
+      const seqNum = String(existing.length + signed.length + 1).padStart(9, '0');
+      const gibInvoiceNo = String(reqItem.gibInvoiceNo || `EVX${year}${seqNum}`);
+      const signedRec = {
+        ...matched,
+        status: reqItem.portalVerified ? 'SIGNED_GIB_PORTAL' : 'SIGNED_LOCAL_SEALED',
+        gibInvoiceNo,
+        invoiceNumber: gibInvoiceNo,
+        signedAtUtc: now.utc,
+        signedAtTsi: now.tsi,
+        smsCodeSha256: sha256(`${ettn}:${smsCode}:${now.utc}`),
+        signedBy: actor,
+      };
+      store.appendGibInvoice(signedRec);
+      signed.push(signedRec);
+    }
+
+    store.appendAuditEvent('GIB_BATCH_SIGNED', { requested: items.length, signed: signed.length, failed: failed.length }, actor);
+    sendJson(res, 200, { ok: true, signedCount: signed.length, signed, failed, serverUtc: now.utc, serverTsi: now.tsi }, origin);
+    return;
+  }
+
+  // POST /api/gib/cancel-invoice
+  if (method === 'POST' && pathname === '/api/gib/cancel-invoice') {
+    const body = await readJsonBody(req);
+    const actor = getActor(req);
+    const now = serverNow();
+    const orderId = String(body.orderId || '').trim();
+    const ettn = String(body.ettn || '').trim();
+    const reason = String(body.reason || '').trim();
+    if (!orderId || !reason) {
+      sendJson(res, 400, { ok: false, error: 'orderId ve iptal gerekçesi zorunludur.' }, origin);
+      return;
+    }
+    const record = {
+      orderId,
+      ettn: isValidEttn(ettn) ? ettn : null,
+      invoiceNumber: String(body.invoiceNumber || ''),
+      status: 'CANCELLED',
+      cancelReason: reason,
+      cancelledAtUtc: now.utc,
+      cancelledAtTsi: now.tsi,
+      cancelledBy: actor,
+    };
+    store.appendGibInvoice(record);
+    store.appendAuditEvent('GIB_INVOICE_CANCELLED', record, actor);
+    sendJson(res, 200, { ok: true, cancelled: record }, origin);
     return;
   }
 
@@ -480,15 +651,23 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Serve static index.html only (no traversal, never expose server/ or vps-data/ or .env)
-    if (req.method === 'GET' && (urlObj.pathname === '/' || urlObj.pathname === '/index.html')) {
-      const indexPath = path.join(STATIC_DIR, 'index.html');
-      if (fs.existsSync(indexPath)) {
-        setSecurityHeaders(res, origin);
-        res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.writeHead(200);
-        fs.createReadStream(indexPath).pipe(res);
-        return;
+    // Serve whitelisted HTML pages only (no traversal, never expose server/ or vps-data/ or .env)
+    const staticWhitelist = {
+      '/': ['admin.html', 'index.html'],
+      '/index.html': ['admin.html', 'index.html'],
+      '/admin.html': ['admin.html'],
+      '/hukuki-evrak-yazdir.html': ['hukuki-evrak-yazdir.html'],
+    };
+    if (req.method === 'GET' && Object.prototype.hasOwnProperty.call(staticWhitelist, urlObj.pathname)) {
+      for (const candidate of staticWhitelist[urlObj.pathname]) {
+        const filePath = path.join(STATIC_DIR, candidate);
+        if (fs.existsSync(filePath)) {
+          setSecurityHeaders(res, origin);
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.writeHead(200);
+          fs.createReadStream(filePath).pipe(res);
+          return;
+        }
       }
     }
 

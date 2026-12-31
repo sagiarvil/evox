@@ -87,6 +87,10 @@ function renderBankTransferDossier(data = {}) {
 ================================================================================
 ${EVOX_ENTITY.legalName} — İŞLEM VE DELİL KAYIT TUTANAĞI (BELGE-E01)
 ================================================================================
+Tüzel Kişilik / Tür    : ${EVOX_ENTITY.legalName} · ${EVOX_ENTITY.companyType}
+Merkez Adresi          : ${EVOX_ENTITY.address}
+Oda / Ana NACE / KTBS  : ${EVOX_ENTITY.chamber} · NACE ${EVOX_ENTITY.naceCode} (${EVOX_ENTITY.naceLabel}) · ${EVOX_ENTITY.licensingAuthority}
+Esas Sermaye / Temsil  : ${EVOX_ENTITY.capitalLabel} · Müdür: ${EVOX_ENTITY.soleShareholderDirector} (${EVOX_ENTITY.representation})
 Sipariş Referansı      : ${orderId}
 Mevzuat Sürümü         : ${config.version} (Yürürlük: ${config.effectiveFrom.slice(0, 10)})
 Olay Zamanı (Kaynak)   : ${rawOrder.createdAt || 'PENDING'}
