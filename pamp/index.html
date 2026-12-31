@@ -216,6 +216,31 @@ html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abb
 .evx-modal__legal-links{display:flex;flex-wrap:wrap;gap:1.2rem;margin-top:.7rem}
 .evx-modal__legal-links a{font-size:1.1rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8c6825;text-decoration:underline;text-underline-offset:.2em}
 .evx-modal__legal-links a:hover{color:#1b1d1f}
+.evx-modal__wa{margin-top:2rem;display:inline-flex;align-items:center;justify-content:center;gap:1.1rem;width:100%;padding:1.35rem 2rem;background:linear-gradient(135deg,#242629 0%,#17191b 100%);border:1px solid rgba(207,160,79,.6);color:#f6f5f2;font-family:aktiv-grotesk,San Francisco,Verdana,sans-serif;font-size:1.2rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;transition:all .28s cubic-bezier(.22,1,.36,1)}
+.evx-modal__wa svg{width:1.8rem;height:1.8rem;fill:#cfa04f;flex-shrink:0;transition:fill .25s ease}
+.evx-modal__wa:hover,.evx-modal__wa:focus-visible{background:#cfa04f;border-color:#cfa04f;color:#1b1d1f;transform:translateY(-2px);outline:none}
+.evx-modal__wa:hover svg,.evx-modal__wa:focus-visible svg{fill:#1b1d1f}
+
+/* === EVOXGOLD Kurumsal WhatsApp Concierge Butonu (Obsidyen + Altın · Sıfır Standart Yeşil) === */
+.evx-wa-concierge{position:fixed;right:2.8rem;bottom:2.8rem;z-index:940;display:inline-flex;align-items:center;gap:1.3rem;padding:.95rem 2.1rem .95rem 1.05rem;background:linear-gradient(135deg,rgba(34,36,38,.96) 0%,rgba(22,24,26,.98) 100%);border:1px solid rgba(207,160,79,.58);border-radius:999px;color:#f6f5f2;text-decoration:none;box-shadow:0 16px 40px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .32s cubic-bezier(.22,1,.36,1),border-color .28s ease,box-shadow .32s ease}
+.evx-wa-concierge:hover,.evx-wa-concierge:focus-visible{transform:translateY(-3px);border-color:#cfa04f;box-shadow:0 22px 48px rgba(0,0,0,.44),0 0 0 1px rgba(207,160,79,.32);outline:none}
+.evx-wa-concierge__icon{position:relative;width:4rem;height:4rem;border-radius:50%;background:rgba(207,160,79,.13);border:1px solid rgba(207,160,79,.55);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .28s ease,border-color .28s ease}
+.evx-wa-concierge__icon svg{width:2rem;height:2rem;fill:#cfa04f;transition:fill .28s ease}
+.evx-wa-concierge:hover .evx-wa-concierge__icon,.evx-wa-concierge:focus-visible .evx-wa-concierge__icon{background:#cfa04f;border-color:#cfa04f}
+.evx-wa-concierge:hover .evx-wa-concierge__icon svg,.evx-wa-concierge:focus-visible .evx-wa-concierge__icon svg{fill:#1b1d1f}
+.evx-wa-concierge__dot{position:absolute;top:1px;right:1px;width:.8rem;height:.8rem;border-radius:50%;background:#cfa04f;border:1.5px solid #1b1d1f;box-shadow:0 0 0 0 rgba(207,160,79,.65);animation:evxWaPulse 2.8s infinite}
+@keyframes evxWaPulse{0%{box-shadow:0 0 0 0 rgba(207,160,79,.62)}70%{box-shadow:0 0 0 7px rgba(207,160,79,0)}100%{box-shadow:0 0 0 0 rgba(207,160,79,0)}}
+.evx-wa-concierge__meta{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.evx-wa-concierge__label{font-family:aktiv-grotesk,San Francisco,Verdana,sans-serif;font-size:.95rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#cfa04f;white-space:nowrap}
+.evx-wa-concierge__num{font-family:aktiv-grotesk,San Francisco,Verdana,sans-serif;font-size:1.3rem;font-weight:500;letter-spacing:.04em;color:#f6f5f2;margin-top:.2rem;white-space:nowrap}
+body.noscroll .evx-wa-concierge{opacity:0;pointer-events:none}
+@media screen and (max-width:599px){
+  .evx-wa-concierge{right:1.6rem;bottom:1.8rem;padding:.75rem 1.45rem .75rem .8rem;gap:.95rem;min-height:4.8rem}
+  .evx-wa-concierge__icon{width:3.4rem;height:3.4rem}
+  .evx-wa-concierge__icon svg{width:1.75rem;height:1.75rem}
+  .evx-wa-concierge__label{font-size:.82rem;letter-spacing:.13em}
+  .evx-wa-concierge__num{font-size:1.15rem}
+}
 
 .evx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3rem}
 .evx-card{display:flex;flex-direction:column;background:#fff;border:1px solid rgba(34,36,38,.09);cursor:pointer;text-align:left;padding:0;overflow:hidden;transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s cubic-bezier(.22,1,.36,1),border-color .35s ease;opacity:0;transform:translateY(24px);animation:evxCardReveal .65s cubic-bezier(.22,1,.36,1) forwards}
@@ -990,6 +1015,10 @@ html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abb
                 <span class="evx-spec__v">EVOXGOLD Sertifikalı</span>
               </div>
             </div>
+            <a class="evx-modal__wa" id="evxModalWaBtn" href="https://wa.me/905419305372?text=Merhaba%2C%20EVOXGOLD%20koleksiyonu%20hakk%C4%B1nda%20kurumsal%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.76 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.38 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.34.07.12.07.72-.17 1.4z"/></svg>
+              <span>Kurumsal WhatsApp Bilgi Hattı · +90 541 930 53 72</span>
+            </a>
             <div class="evx-modal__legal">
               <strong>EVOX Kıymetli Madenler Tic. Ltd. Şti.</strong> · Efeler Mah. Menderes Cad. No: 231/B, Buca / İZMİR · Yalnızca mağazada müşteriyle birlikte kontrolden sonra elden teslim (kargo ve kurye kapalıdır).
               <div class="evx-modal__legal-links">
@@ -1002,6 +1031,18 @@ html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abb
           </div>
         </div>
       </div>
+
+      <!-- ==================== KURUMSAL WHATSAPP CONCIERGE BUTONU ==================== -->
+      <a class="evx-wa-concierge" id="evxWaConcierge" href="https://wa.me/905419305372?text=Merhaba%2C%20EVOXGOLD%20koleksiyonu%20ve%20ma%C4%9Faza%20i%C5%9Flemleri%20hakk%C4%B1nda%20kurumsal%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" aria-label="EVOXGOLD Kurumsal WhatsApp Hattı: +90 541 930 53 72">
+        <span class="evx-wa-concierge__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.76 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.38 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.34.07.12.07.72-.17 1.4z"/></svg>
+          <span class="evx-wa-concierge__dot"></span>
+        </span>
+        <span class="evx-wa-concierge__meta">
+          <span class="evx-wa-concierge__label">Kurumsal WhatsApp</span>
+          <span class="evx-wa-concierge__num">+90 541 930 53 72</span>
+        </span>
+      </a>
 
       <!-- ==================== ÇEREZ BİLDİRİM BANDI ==================== -->
       <div class="cookie cookie--hidden" id="cookieBanner" role="region" aria-label="Çerez bildirimi">
@@ -1585,6 +1626,11 @@ html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abb
       document.getElementById("evxSpecAyar").textContent = item.ayar;
       document.getElementById("evxSpecGram").textContent = item.gram;
       document.getElementById("evxSpecForm").textContent = item.form;
+      const waBtn = document.getElementById("evxModalWaBtn");
+      if (waBtn) {
+        const msg = "Merhaba, " + item.code + " (" + item.title + ") hakkında kurumsal bilgi almak istiyorum.";
+        waBtn.href = "https://wa.me/905419305372?text=" + encodeURIComponent(msg);
+      }
     }
 
     function openProductModalById(pid) {
