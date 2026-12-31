@@ -31,6 +31,9 @@ html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abb
 .blog-grid__block{position:relative}
 .blog-grid__image:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,20,22,.28) 0%,rgba(18,20,22,.42) 48%,rgba(18,20,22,.82) 100%);pointer-events:none}
 .footer__navigation{align-items:flex-start}
+.footer__info--clean{margin-top:4.8rem;padding-top:2.8rem;border-top:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.6rem}
+.footer__entity{font-size:1.25rem;line-height:1.95rem;color:rgba(255,255,255,.68);margin:0}
+.footer__entity strong{color:#fff;font-weight:500}
 
 .navigation__overlay{opacity:0;pointer-events:none;transition:opacity 300ms ease}
 .navigation__overlay.navigation__overlay--visible{opacity:1;pointer-events:auto;transition:opacity 300ms ease 120ms}
@@ -853,7 +856,7 @@ html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abb
       </main>
 
       <!-- ==================== YUKARI ÇIK BUTONU VE ALT BİLGİ (FOOTER) ==================== -->
-      <div class="footer__arrow" id="surdurulebilirlik">
+      <div class="footer__arrow">
         <button class="arrow-up" id="scrollTopBtn" type="button" aria-label="Yukarı çık">
           <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="67px" height="67px" viewBox="0 0 67 67" preserveAspectRatio="xMaxYMax"><defs><filter x="-24.5%" y="-24.5%" width="149.0%" height="149.0%" filterUnits="objectBoundingBox" id="filter-1"><feoffset dx="0" dy="2" in="SourceAlpha" result="shadowOffsetOuter1"></feoffset><fegaussianblur stdDeviation="2" in="shadowOffsetOuter1" result="shadowBlurOuter1"></fegaussianblur><fecolormatrix values="0 0 0 0 0   0 0 0 0 0   0 0 0 0 0  0 0 0 0.2 0" type="matrix" in="shadowBlurOuter1" result="shadowMatrixOuter1"></fecolormatrix><femerge><femergenode in="shadowMatrixOuter1"></femergenode><femergenode in="SourceGraphic"></femergenode></femerge></filter></defs>
     <g id="Desktop" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g id="EVOXGOLD_Homepage" transform="translate(-1502.000000, -7040.000000)"><g id="Arrow_Carousel_UP" transform="translate(1511.000000, 7049.000000)" filter="url(#filter-1)"><circle id="Oval" fill="#333E48" cx="24.5" cy="24.5" r="24.5"></circle><path d="M24.102044,15.1687508 L20.1809875,18.9687728 C19.9570967,19.1926008 19.9310904,19.5558755 20.1583723,19.8172067 C20.3607783,20.0504097 20.7565412,20.0562718 20.9770335,19.8406443 L23.9211156,16.9874266 L23.9211156,33.3999972 C23.9211156,33.7316488 24.1800587,34 24.5000634,34 C24.8200682,34 25.0790113,33.7316398 25.0790113,33.3999972 L25.0790113,16.9874266 L28.0230934,19.8406443 C28.2435914,20.0562703 28.6291938,20.0410362 28.8417545,19.8172067 C29.0656452,19.5804876 29.0464213,19.1890638 28.8191394,18.9687728 L24.8980828,15.1687508 C24.7646527,15.0281251 24.6357471,15.002343 24.5000562,15 C24.3666406,15 24.1879888,15.0843754 24.102044,15.1687508 Z" id="Path" fill="#cfa04f" fill-rule="nonzero"></path></g></g></g></svg>
@@ -861,7 +864,7 @@ html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abb
       </div>
 
       <footer class="footer" id="iletisim">
-        <div class="footer__container" id="satis-noktalari">
+        <div class="footer__container">
           <div class="footer__logo-container">
             <a class="footer__logo" href="#top" id="footerLogoLink" aria-label="EVOXGOLD Ana Sayfa">
               <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="232px" height="38px" viewBox="0 0 232 38" aria-hidden="true"><text x="116" y="26.6" text-anchor="middle" fill="#CFA04F" font-family="Marcellus, Georgia, 'Times New Roman', serif" font-size="36.7" font-weight="400" letter-spacing="2.8">EVOXGOLD<tspan font-family="aktiv-grotesk, sans-serif" font-size="7.1" letter-spacing="0" dx="-1.2" dy="0.2">&#174;</tspan></text><text x="116" y="35.6" text-anchor="middle" fill="#FEFEFE" font-family="aktiv-grotesk, San Francisco, Verdana, sans-serif" font-size="8.6" font-weight="400" letter-spacing="0.3">K&#305;ymetli Madenler &amp; Sanat K&#252;l&#231;eleri</text></svg>
@@ -940,33 +943,8 @@ html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abb
             <button class="footer__toggle" id="footerToggleBtn" type="button" aria-label="Alt menüyü aç veya kapat" aria-expanded="false"></button>
           </div>
 
-          <div class="footer__companies">
-            <strong>GRUP ŞİRKETLERİ:</strong>
-            <div class="footer__companies-set--inner">
-              <a href="#markamiz" class="footer__companies-set-item">EVOXGOLD Rafineri</a> <span>-</span>
-              <a href="#koleksiyonlar" class="footer__companies-set-item">EVOX Maden</a> <span>-</span>
-              <a href="#mucevherat-koleksiyonu" data-open-cat="kulce-gram" class="footer__companies-set-item">EVOX Darphane</a> <span>-</span>
-              <a href="#dunyamiz" class="footer__companies-set-item">EVOX Yatırım</a> <span>-</span>
-              <a href="#satis-noktalari" class="footer__companies-set-item">EVOX Saklama</a> <span>-</span>
-              <a href="#iletisim" class="footer__companies-set-item">EVOX Kurumsal</a> <span>-</span>
-              <a href="#mucevherat-koleksiyonu" data-open-cat="all" class="footer__companies-set-item">EVOX Koleksiyon</a> <span>-</span>
-              <a href="#mucevherat-koleksiyonu" data-open-cat="ziynet-ata" class="footer__companies-set-item">EVOX Dijital</a>
-            </div>
-            <span class="footer__companies-brand">Bir EVOXGOLD GRUP Markasıdır</span>
-          </div>
-
-          <div class="footer__info" id="yasal">
-            <div class="footer__partners">
-              <a href="#koleksiyonlar" class="footer__partner" aria-label="999.9 Saf Altın Sertifikası">
-                <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="104px" height="51px" viewBox="0 0 104 51" aria-hidden="true"><g transform="translate(22,25.5)"><polygon fill="#CFA04F" points="0,-22 2.4,-14.2 8.2,-20.2 6.8,-12.2 14.8,-15.8 10.2,-8.8 19.6,-9.2 12.2,-4.4 21.8,-1.6 12.8,0.8 21.2,6.4 11.8,5.8 17.8,13.6 9.4,9.8 12.2,18.8 5.6,12.6 4.8,22 1.2,13.8 -2.8,22 -3.4,13.6 -10.4,19.4 -7.4,11.6 -16.4,14.8 -10.6,8 -20,8.2 -12.4,3.4 -21.8,0.2 -12.8,-1.8 -20.8,-7.6 -11.4,-6.4 -17.2,-14.4 -8.8,-10.2 -11.2,-19.4 -4.8,-12.8 -3.6,-22"/><circle cx="0" cy="0" r="13.5" fill="#333333"/><path d="M0,-13.5 A13.5,13.5 0 0,1 0,13.5 A9.5,13.5 0 0,0 0,-13.5 Z" fill="#979496"/></g><text x="48" y="25" fill="#FFFFFF" font-family="aktiv-grotesk, sans-serif" font-size="13.5" font-weight="700" letter-spacing="0.4">999.9</text><text x="48" y="36" fill="#CCCCCC" font-family="aktiv-grotesk, sans-serif" font-size="6.8" font-weight="500" letter-spacing="0.7">SAF ALTIN</text></svg>
-              </a>
-              <a href="#markamiz" class="footer__partner" aria-label="EVOX Kıymetli Maden Rafineri ve Standart Kurulu">
-                <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="134px" height="27px" viewBox="0 0 134 27" aria-hidden="true"><rect x="0" y="1" width="52" height="25" fill="#D52B1E"/><text x="26" y="18.2" text-anchor="middle" fill="#FFFFFF" font-family="Marcellus, Georgia, serif" font-size="13.2" font-weight="400" letter-spacing="1.2">EVOX</text><text x="58" y="10" fill="#CCCCCC" font-family="aktiv-grotesk, sans-serif" font-size="5.8" font-weight="500" letter-spacing="0.45">KIYMETL&#304; MADEN</text><text x="58" y="17.5" fill="#FFFFFF" font-family="aktiv-grotesk, sans-serif" font-size="6.6" font-weight="700" letter-spacing="0.45">RAF&#304;NER&#304; &amp;</text><text x="58" y="25" fill="#CCCCCC" font-family="aktiv-grotesk, sans-serif" font-size="5.8" font-weight="500" letter-spacing="0.45">STANDART KURULU</text></svg>
-              </a>
-              <a href="#top" class="footer__partner footer__partner--special" aria-label="Türkiye Üretimi">
-                <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="96px" height="28px" viewBox="0 0 96 28" aria-hidden="true"><rect x="0" y="1" width="26" height="26" fill="#E30A17"/><circle cx="11.5" cy="14" r="6.2" fill="#FFFFFF"/><circle cx="13.2" cy="14" r="5" fill="#E30A17"/><polygon fill="#FFFFFF" points="17.4,14 19.3,13.4 18.1,15 18.1,13 19.3,14.6" transform="scale(1.25) translate(-3.4,-2.8)"/><text x="33" y="12.5" fill="#FFFFFF" font-family="aktiv-grotesk, sans-serif" font-size="10.2" font-weight="700" letter-spacing="0.5">T&#220;RK&#304;YE</text><text x="33" y="24" fill="#FFFFFF" font-family="aktiv-grotesk, sans-serif" font-size="9.2" font-weight="500" letter-spacing="0.6">&#220;RET&#304;M&#304;</text></svg>
-              </a>
-            </div>
+          <div class="footer__info footer__info--clean" id="yasal">
+            <p class="footer__entity"><strong>EVOX KIYMETLİ MADENLER TİCARET LİMİTED ŞİRKETİ</strong> · Efeler Mahallesi, Menderes Caddesi No: 231/B, Buca / İZMİR</p>
             <div class="footer__copyright">
               <p class="footer__copyright-text">© EVOXGOLD 2027</p>
               <p class="footer__copyright-text">Tüm Hakları Saklıdır</p>
