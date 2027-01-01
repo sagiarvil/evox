@@ -288,7 +288,7 @@ td.amt{overflow:hidden;text-overflow:ellipsis}
 .evcount{display:inline-grid;place-items:center;min-width:17px;height:17px;font-size:10px;font-weight:700;border-radius:6px;padding-inline:2px;background:#dcefe9;color:#006451}
 @media(min-width:1051px) and (max-width:1299px){.files{gap:3px;font-size:11px;padding-inline:1px}}
 
-/* === EVOX KOKPİT & DASHBOARD (BELGİN 1:1 UYARLAMASI) === */
+/* === EVOX KOKPİT & DASHBOARD === */
 .kp-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 18px;margin-bottom:18px;background:#fff;border:1px solid var(--line);border-radius:13px}
 .kp-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .kp-chip{min-height:34px;padding:0 12px;border-radius:8px;border:1px solid #d6dfe6;background:#fff;color:#42515f;font-size:12.5px;font-weight:600}
@@ -347,7 +347,7 @@ td.amt{overflow:hidden;text-overflow:ellipsis}
 .kp-tbl th,.kp-tbl td{padding:9px 10px;height:auto;border-bottom:1px solid #e7ebef}
 .kp-tbl th{background:#f8fafc;font-size:11.5px;color:#556677}
 
-/* === EVOX ÖNGÖRÜ & FİZİBİLİTE (BELGİN 4-BLOK MİMARİSİ) === */
+/* === EVOX ÖNGÖRÜ & FİZİBİLİTE (4-BLOK MİMARİSİ) === */
 .fe-hero{background:linear-gradient(135deg,#042926,#0a574f);color:#fff;border-radius:14px;padding:20px 22px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
 .fe-hero h2{color:#fff;font-size:19px;margin:0 0 4px}
 .fe-hero p{color:#cbe4dd;font-size:12.5px;margin:0}
@@ -1422,6 +1422,7 @@ function collectItems(f){
  for(const node of $$('.item',f)){
   const {item,split,issue}=readLine(node,f);
   if(issue)return warn(getField(node,issue[0]),issue[1]);
+  if(/has\s*alt[ıi]n/i.test(String(item.name||'')))return warn(getField(node,'product'),'Fatura ve ürün satırlarında "has altın" ibaresi kullanılamaz; "24 Ayar Kıymetli Maden" kullanın.');
   items.push(item);
   if(split.net)items.push(laborItem(split,item.name))
  }
@@ -1499,6 +1500,8 @@ async function saveRecord(auto=false){
  let f=$('#record'),v=k=>read(f,k),e=k=>f.elements[k];e('date').max=now();if(!f.reportValidity())return;
  if(!v('customer'))return warn(e('customer'),'Alıcı adı gerekli.');
  if(v('ident')&&!/^\d{10,11}$/.test(v('ident')))return warn(e('ident'),'TCKN 11, VKN 10 rakam olmalı.');
+ if(v('repTckn')&&!/^\d{11}$/.test(v('repTckn')))return warn(e('repTckn'),'Yetkili temsilci TCKN 11 rakam olmalı.');
+ if(v('uboTckn')&&!/^\d{11}$/.test(v('uboTckn')))return warn(e('uboTckn'),'Gerçek faydalanıcı (UBO) TCKN 11 rakam olmalı.');
  if(v('date')>now())return warn(e('date'),'İşlem saati gelecekte olamaz.');
  if(v('margin')&&(money(v('margin'))===null||money(v('margin'))>10000))return warn(e('margin'),'Kâr payı 0 ile 100 arasında olmalı.');
  let items=collectItems(f);if(!items)return;
@@ -1776,7 +1779,7 @@ const ownerRows=()=>[['Satıcı',company],['Merkez',state.settings.address],['Sa
 function makeBill(r){
  guardTransfer(r);
  let missing=completeness(r),tax=r.items.map(vat),v=tax.includes(null)?null:tax.reduce((a,b)=>a+b,0);
- return [pageObj(r.inv.no,docType(r)==='Tür bekliyor'?'Satış faturası taslağı':docType(r)+' taslağı','FATURA', 'Deneme belgesidir. GİB’e iletilmemiştir. Mali imza, resmî belge numarası ve ETTN içermez.',[
+ return [pageObj(r.inv.no,docType(r)==='Tür bekliyor'?'Satış faturası taslağı':docType(r)+' taslağı','FATURA', 'Yerel fatura taslağıdır. GİB e-Arşiv / e-Fatura portalına henüz iletilmemiştir. Mali imza, resmî belge numarası ve ETTN içermez.',[
  ['Satıcı',ownerRows()],['Alıcı',[['Ad soyad / Unvan',r.name],['TCKN / VKN',mask(r.ident)],['Adres',r.address],['Vergi dairesi',r.office]]],
  ['Satış kalemleri',r.items.map((i,j)=>[(j+1)+'. '+i.name,qtyWithRate(i)+'   ·   '+tl(i.gross)+' toplam'+'   /   '+(tax[j]===null?'KDV bekliyor':'KDV %'+laborText(i.rate)+' = '+tl(tax[j]))+(i.tax==='partial'?' · KDV dahil kısım '+tl(i.base):'')])],
  ['Ödeme ve toplam',[['Taslak tarihi',dateTime(r.inv.date)],['Yöntem',r.method+' · '+(r.bank||'Mağaza')],['KDV hariç toplam',v===null?'Hesaplanmadı':tl(r.amount-v)],['Hesaplanan KDV',v===null?'Hesaplanmadı':tl(v)],['Ödenecek toplam',tl(r.amount)],['Kontrol',missing.length?missing.join(' · '):'Mali onay bekliyor'],...(fiscalCheck(r)?[['Özel matrah','Ziynet altınında ayar ve Borsa İstanbul kapanışıyla ayrıca kontrol edin.']]:[])]]])]
@@ -1797,6 +1800,11 @@ const onFile=r=>r.address&&fold(r.address).trim()!=='izmir · ornek adres'?r.add
 const maskTCKN=s=>{const d=String(s||'').trim();return d?(d.length<=4?'••••':'••••••'+d.slice(-4)):'—';};
 const maskIBAN=s=>{const d=String(s||'').replace(/\s+/g,'').toUpperCase();return d.length>=8?d.slice(0,4)+' •••• •••• '+d.slice(-4):(d||'—');};
 const EVOX_COMPLIANCE_CONFIG={version:'2026.11-v3.0',effectiveFrom:'2026-10-07',internalStoreDeliveryThreshold:1200000,vukBankTevsikThreshold:3000000,masakKycThreshold:37000000,masakEddThreshold:50000000,retention:{distanceSalesYears:3,vukYears:5,ttkYears:10,masakYears:8,cctvMaxDays:90}};
+function complianceForDate(isoDate){
+ const d=String(isoDate||'').slice(0,10);
+ if(d&&d<'2026-10-07')return {...EVOX_COMPLIANCE_CONFIG,version:'2023.01-v1',effectiveFrom:'2023-01-01',masakKycThreshold:18500000};
+ return EVOX_COMPLIANCE_CONFIG
+}
 const invParty=r=>[[personId(r),r.ident?maskTCKN(r.ident):''],['Vergi dairesi',r.office],['Fatura adresi',onFile(r)],['Telefon',r.phone]].filter(a=>a[1]);
 const recordName=r=>r.person||payer(r);
 const timeState=t=>t?localT(t):'';
@@ -1827,7 +1835,8 @@ function connectedStats(r){
 }
 async function makeDossier(r,context={}){
  guardTransfer(r);
- const cfg=EVOX_COMPLIANCE_CONFIG;
+ const cfg=complianceForDate(r.date);
+ const kycLimitLabel=cfg.masakKycThreshold===18500000?'185.000 TL':'370.000 TL';
  const stg={...defaultSettings,...(state.settings||{})};
  const generated=context.at||stampTime(),docs=[],review=confirmed(r),sender=payer(r),remote=!storeSale(r);
  const records=context.records||await recordFiles(r),stock=stockItems(r.items),sum=tl(r.amount);
@@ -1882,7 +1891,7 @@ async function makeDossier(r,context={}){
    ['Tekil İşlem Kimliği (order_id)',r.num+' · Kanal: '+(remote?'Siparişe Dayalı Fiziki Satış (Madde 4.3.4)':'Mağaza Perakende Fiziki Satış')],
    ['4 Ayrı Zaman Damgası (P0-01)',fourTs],
    ['Rapor Üretim & Arşiv Kayıt Zamanı','Üretim: '+localT(generated)+' · Panel Kayıt: '+timeState(r.created||r.date)],
-   ['Alıcı & Teslim Lokasyonu',r.name+' ('+(r.ident?maskTCKN(r.ident):'370.000 TL altı')+') · '+addrText],
+   ['Alıcı & Teslim Lokasyonu',r.name+' ('+(r.ident?maskTCKN(r.ident):kycLimitLabel+' altı')+') · '+addrText],
    ['Ödeme Kaynağı','Banka Havalesi / EFT / FAST · '+r.bank+' · Ref: '+(r.ref||r.num)+' · Gönderen: '+sender],
    ['Doğrulanmış Tutar & Vergi Kırılımı',sum+' (Özel Matrah %0 KDV: '+tl(specialBase)+' + İşçilik %20 KDV Dahil: '+tl(laborGross)+')'],
    ['Tahsilat & Fatura Durumu',(r.paid?'[VERIFIED] Tahsil edildi · '+sum:'[KAYITLI] Havale kaydı · '+sum)+'  |  '+invSummary]
@@ -1914,7 +1923,7 @@ async function makeDossier(r,context={}){
    ['Faaliyet Sınırı & TKHK m.15/1-a','Ödenen bedel fiziki ürün satış bedelidir; yatırım hesabı veya emanet altın değildir. Fiyatı finansal piyasa dalgalanmasına bağlı kıymetli madenlerde m.15/1-a cayma istisnası uygulanır; ayıplı mal ve teslim edilmeme hakları saklıdır.'],
    ['Dayanak Evrak & İmza Kontrolü',source+(review?.signed?' · Islak imza personel tarafından kontrol edildi ('+review.by+')':'')]
   ]]
- ],true,{cite:'6098 s. TBK · 6100 s. HMK m. 193 & m. 200 · 5549 s. MASAK m.15 · 6502 s. TKHK m.15/1-a',footerType:'wet',status:diffPayer(r)&&!review?.benefit?'MISMATCH':'VERIFIED'});
+ ],true,{cite:'6098 s. TBK · 6100 s. HMK m. 193 & m. 200 · 5549 s. MASAK m.15 · 6502 s. TKHK m.15/1-a',footerType:'wet',status:diffPayer(r)&&!review?.benefit&&!r.repName?'MISMATCH':'VERIFIED'});
 
  add('BELGE-02',remote?'SİPARİŞE DAYALI FİZİKİ KIYMETLİ MADEN SATIŞ SÖZLEŞMESİ (02_v4.0)':'MAĞAZA PERAKENDE FİZİKİ KIYMETLİ MADEN SATIŞ SÖZLEŞMESİ (02_v4.0)','A','İş Modeli Ayrımı (PAKET A · Madde 4.3.4): Sipariş anında sabitlenen bedelin yalnızca şirket ticari banka hesabına havale/EFT/FAST yoluyla tahsili ve Efeler Mah. Menderes Cad. No: 231/B Buca / İzmir mağazasında elden teslimi sözleşmesidir.',[
   ['Madde 1 — Taraflar ve Kurumsal Kimlik',[
@@ -1982,7 +1991,7 @@ async function makeDossier(r,context={}){
    ['Bağlantılı / Parçalı İşlem (7 Gün / 30 Gün)','7 Gün: '+conn.c7Count+' işlem ('+tl(conn.c7Total)+') · 30 Gün: '+conn.c30Count+' işlem ('+tl(conn.c30Total)+')'+(conn.isSplit?' · İşlemler: '+conn.c30Nums.join(', '):' · Tekil işlem')],
    ['Parçalı İşlem Koruma İlkesi','[VERIFIED] Tutar gözetmeksizin tüm parçalı işlemlerde de gönderen T.C. Kimlik Belgesi + "Fiziki Altın Alım Bedeli" açıklaması ve belge kontrolü tam uygulanmaktadır.'],
    ['VUK Banka Tevsik Sınırı (30.000 TL)',isVukTevsik?'[VERIFIED] AŞILDI · Banka havalesi/EFT/FAST tevsiki sağlandı':'[VERIFIED] Eşik altı · İhtiyati banka havalesi ile tahsil edildi'],
-   ['MASAK Kanuni KYC Eşiği (370.000 TL · Tekil/Bağlantılı)',isMasakKyc?'[VERIFIED] 370.000 TL+ Eşik Aşıldı (Etkin Tutar: '+tl(effectiveMasakAmount)+') · m.6/m.7 Zorunlu kimlik tespiti ve 8 yıl muhafaza uygulandı':'[VERIFIED] 370.000 TL altı ('+tl(effectiveMasakAmount)+') · Yine de EVOX politikası gereği T.C. Kimlik ve belge kontrolü yapılmıştır'],
+   ['MASAK Kanuni KYC Eşiği ('+kycLimitLabel+' · Tekil/Bağlantılı)',isMasakKyc?'[VERIFIED] '+kycLimitLabel+'+ Eşik Aşıldı (Etkin Tutar: '+tl(effectiveMasakAmount)+') · m.6/m.7 Zorunlu kimlik tespiti ve 8 yıl muhafaza uygulandı':'[VERIFIED] '+kycLimitLabel+' altı ('+tl(effectiveMasakAmount)+') · Yine de EVOX politikası gereği T.C. Kimlik ve belge kontrolü yapılmıştır'],
    ['MASAK EDD Eşiği (500.000 TL · m.26/A)',isMasakEdd?'[VERIFIED] 500.000 TL+ Güçlendirilmiş Tedbir (EDD) Uygulandı · Fon Kaynağı: '+(r.sourceOfFunds||'Kişisel Birikim / Maaş')+' · Amaç: '+(r.txPurpose||'Fiziki Kıymetli Maden Alımı')+' · Üst Yönetici Onayı: '+(r.eddApproval||'Semih Sonbahar — Münferit Yetkili Müdür'):'[VERIFIED] Eşik altı · Kayıtlı Fon Kaynağı: '+(r.sourceOfFunds||'Kişisel Birikim / Maaş')+' · Amaç: '+(r.txPurpose||'Kişisel Tasarruf / Fiziki Kıymetli Maden Alımı')],
    ['Kanuni Muhafaza Süresi','8 Yıl (5549 s. MASAK m.8) · 5 Yıl (213 s. VUK) · 10 Yıl (6102 s. TTK)']
   ]],
@@ -2101,7 +2110,7 @@ async function makeDossier(r,context={}){
  ],false,{cite:'K-07 Uyuşmazlık Kayıt Defteri · 5549 s. MASAK · 6502 s. TKHK m.15/1-a · PAKET D',footerType:'audit',status:'VERIFIED'});
 
  const linkMatrix=[
-  ['LINK-01 (Kişi › MASAK KYC m.6/m.7)','[VERIFIED]',isMasakKyc?'370.000 TL+ zorunlu m.6/m.7 kimlik tespiti ve 8 yıl muhafaza uygulandı (Etkin Tutar: '+tl(effectiveMasakAmount)+')':'370.000 TL altı işlemde de EVOX kuralı gereği T.C. Kimlik ve belge kontrolü yapıldı'],
+  ['LINK-01 (Kişi › MASAK KYC m.6/m.7)','[VERIFIED]',isMasakKyc?kycLimitLabel+'+ zorunlu m.6/m.7 kimlik tespiti ve 8 yıl muhafaza uygulandı (Etkin Tutar: '+tl(effectiveMasakAmount)+')':kycLimitLabel+' altı işlemde de EVOX kuralı gereği T.C. Kimlik ve belge kontrolü yapıldı'],
   ['LINK-02 (Kişi › Temsil / UBO m.15·17/A)',(isCorp&&!r.uboName&&!r.repName&&!review?.benefit)?'[KAYITLI]':'[VERIFIED]',isCorp?'Tüzel kişi temsil ve %25+ gerçek faydalanıcı (UBO) kontrolü':'5549 s. Kanun m.15 kendi nam ve hesabına işlem beyanı'],
   ['LINK-03 (Alıcı › Havale Gönderen)',diffPayer(r)?((review?.benefit||r.repName)?'[KAYITLI]':'[MISMATCH]'):'[VERIFIED]',diffPayer(r)?'Farklı gönderen (m.15 yetki kontrolü)':'Sipariş sahibi ile havale göndereni aynı kişi (EXACT)'],
   ['LINK-04 (Gönderen › Banka Kaydı & Açıklama)','[VERIFIED]',(hasUploadedEvidence?'Yüklenme & Kontrol Başarılı (Onaylandı) · ':'')+'Açıklama: '+bankMemoText],
@@ -2203,10 +2212,10 @@ function layoutDocs(r,docs){
   const isBill=cur.pack==='FATURA';
   if(isInternal)rectBorder(36,24,523,66,'#f8fafc','#cbd5e1',0.7);
   txt(40,38,'EVOX KIYMETLİ MADENLER',13.5,1,teal);
-  txt(40,49,company,7.3,1,slate);
-  txt(40,59,'Sermaye: 5.000.000,00 TL · Yetkili Müdür: Semih Sonbahar · İZTO NACE: 47.77.01',7,0,mutedInk);
-  txt(40,69,addrShort+(state.settings.tax?' · VKN: '+state.settings.tax:''),6.9,0,mutedInk);
-  txt(40,80,(storeSale(r)?'Mağaza Perakende':'Siparişe Dayalı Satış (m.4.3.4)')+' · v4.0 · '+(isBill?'FATURA TASLAĞI':(isInternal?'GİZLİ İÇ DENETİM (m.14)':'İŞLEM BELGESİ')),6.6,1,teal);
+  txt(40,49,splitText(company,236,7.1,1)[0],7.1,1,slate);
+  txt(40,59,splitText('Sermaye: 5.000.000 TL · Müdür: Semih Sonbahar · İZTO 47.77.01',236,6.8,0)[0],6.8,0,mutedInk);
+  txt(40,69,splitText(addrShort+(state.settings.tax?' · VKN: '+state.settings.tax:''),236,6.7,0)[0],6.7,0,mutedInk);
+  txt(40,80,splitText((storeSale(r)?'Mağaza Perakende':'Siparişe Dayalı Satış (m.4.3.4)')+' · v4.0 · '+(isBill?'FATURA TASLAĞI':(isInternal?'GİZLİ İÇ DENETİM (m.14)':'İŞLEM BELGESİ')),236,6.5,1)[0],6.5,1,teal);
 
   const stText=isBill?'TASLAK':(cur.status==='MISMATCH'?'MISMATCH':'✓ VERIFIED');
   const stBg=cur.status==='MISMATCH'?'#fef2f2':(isBill?'#fef3c7':'#dcfce7');
@@ -2219,10 +2228,10 @@ function layoutDocs(r,docs){
   bx-=wPk+4;drawPill(bx,27,pkgTxt,'#eff6ff','#1e40af','#bfdbfe');
   bx-=wCd+4;drawPill(bx,27,cur.code,teal,'#ffffff',teal);
 
-  const tLines=splitText(cur.title+(part>1?' (DEVAM)':''),235,8.8,1).slice(0,2);
-  let ry=50;for(const tlLine of tLines){txtR(555,ry,tlLine,8.8,1,ink);ry+=10.5}
-  txtR(555,ry+1,cur.cite||(isBill?'Yerel Fatura Taslağı — GİB Resmi Belgesi Değildir':'EVOX Hukuki Altyapı V4.0 · 6100 s. HMK m.193'),6.7,0,mutedInk);
-  txtR(555,ry+10,'İşlem Ref: '+r.num+' · Olay: '+localT(r.date)+' · '+tl(r.amount),6.8,1,slate);
+  const tLines=splitText(cur.title+(part>1?' (DEVAM)':''),248,8.5,1).slice(0,2);
+  let ry=49;for(const tlLine of tLines){txtR(555,ry,tlLine,8.5,1,ink);ry+=10.2}
+  txtR(555,ry+1,splitText(cur.cite||(isBill?'Yerel Fatura Taslağı — GİB Resmi Belgesi Değildir':'EVOX Hukuki Altyapı V4.0 · 6100 s. HMK m.193'),258,6.5,0)[0],6.5,0,mutedInk);
+  txtR(555,ry+10.5,splitText('İşlem Ref: '+r.num+' · '+localT(r.date)+' · '+tl(r.amount),258,6.7,1)[0],6.7,1,slate);
   box(40,90,515,isInternal?1.8:2,isInternal?slate:teal);
   y=99;
   if(part===1&&cur.desc){
@@ -2373,9 +2382,9 @@ function photoPage(r,record,picture,part,n){
  const rText=(rx,y,s,size=8,b=0,c=slate)=>{const cs=clean(s);return {x:Math.max(40,+(rx-widthOf(cs,size,b)).toFixed(2)),y,s:cs,size,b,c}};
  const ops=[
   text(40,38,'EVOX KIYMETLİ MADENLER',13.5,1,teal),
-  text(40,49,company,7.3,1,slate),
-  text(40,59,'Sermaye: 5.000.000,00 TL · Yetkili Müdür: Semih Sonbahar · İZTO NACE: 47.77.01',7,0,mutedInk),
-  text(40,70,'EK-02 SIRA KORUMALI EVRAK KASASI · SIRA #'+record.seq+' ('+evRef(record.seq)+')',7.2,1,teal),
+  text(40,49,splitText(company,236,7.1,1)[0],7.1,1,slate),
+  text(40,59,splitText('Sermaye: 5.000.000 TL · Müdür: Semih Sonbahar · İZTO 47.77.01',236,6.8,0)[0],6.8,0,mutedInk),
+  text(40,70,splitText('EK-02 SIRA KORUMALI EVRAK KASASI · SIRA #'+record.seq+' ('+evRef(record.seq)+')',236,7.0,1)[0],7.0,1,teal),
   {x:555-76,y:27,w:76,h:12,c:teal},text(555-70,35.6,'EK-02 · #'+record.seq,6.8,1,'#ffffff'),
   rText(555,50,'ÖZGÜN EVRAK GÖRSEL EKİ ('+part+' / '+n+')',8.8,1,ink),
   rText(555,61,'6100 s. HMK m.193 & m.200 · Byte Bütünlüğü Korumalı',6.8,0,mutedInk),
@@ -2479,8 +2488,8 @@ const sealBytes=s=>new Blob([s.chain+'\n'],{type:'text/plain'});
 const sealBase=(r,s)=>r.num+'_V'+s.no+'_SHA256.txt';
 function archive(r){
  const list=r.seals||[];
- const str='<div class="billhelp">Kilitlenen PDF ve özgün evraklar eski sürümde saklanır. Değişiklikler ayrı sürüme yazılır. Yerel kayıt tarayıcı silinmesine karşı koruma sağlamaz.</div>'+
- (list.length?list.map((s,i)=>'<section class="sealblock"><div class="spread"><h3>V'+s.no+' · '+localT(s.at)+'</h3>'+pill('Yerel kilit','ok')+'</div><small>PDF · SHA-256</small><code>'+esc(s.pdfSha)+'</code><small>Sürüm zinciri · SHA-256</small><code>'+esc(s.chain)+'</code><div class="evtools">'+
+ const str='<div class="billhelp">'+(serverMode?'Kilitlenen PDF ve özgün evraklar EVOX VPS değiştirilemez (append-only) sunucu kasasında SHA-256 sürüm zinciriyle saklanır. Yeni işlemler eski sürümü ezmeden yeni sürüm açar.':'Kilitlenen PDF ve özgün evraklar eski sürümde saklanır. Değişiklikler ayrı sürüme yazılır. Yerel kayıt tarayıcı silinmesine karşı koruma sağlamaz.')+'</div>'+
+ (list.length?list.map((s,i)=>'<section class="sealblock"><div class="spread"><h3>V'+s.no+' · '+localT(s.at)+'</h3>'+pill(serverMode?'Sunucu + Kasa Kilidi':'Yerel kilit','ok')+'</div><small>PDF · SHA-256</small><code>'+esc(s.pdfSha)+'</code><small>Sürüm zinciri · SHA-256</small><code>'+esc(s.chain)+'</code><div class="evtools">'+
   B('seal-pdf','PDF indir','tray','mini',i)+B('check-seal','Bütünlüğü kontrol et','shield','mini out',i)+B('seal-hash','Özeti indir','tray','mini',i)+'</div>'+
   '<div class="sub" role="status"></div><div class="evtools">'+(s.ots?B('get-ots','.ots indir','tray','mini',i):B('request-ots','Zaman kanıtı iste','clock','mini out',i))+
   (s.ots?'<small>Takvim yanıtı · '+localT(s.ots.at)+'</small>':'')+'</div></section>').reverse().join(''):'<p class="sub">İlk sürümü oluşturmak için yasal dosyayı açıp Sürümü kilitle düğmesine basın.</p>')+
@@ -2543,12 +2552,15 @@ function csv(){
  let records=tab==='settings'?currentRows():filtered();
  if(!records.length)return toast('Dışa aktarılacak kayıt yok.',true);
  let rows=[['İşlem','Tarih','Saat','Satış kanalı','Müşteri','TCKN / VKN (maskeli)','Ödeme','Banka','Referans','Tutar (TL)','Tahsilat','İç pay (%)','İç pay (TL)','Net işçilik (TL)','İşçilik KDV (TL)','Ürünler','Fatura durumu','Taslak','Tür (manuel)','Evrak','Veri']];
- for(let r of records){let m=money(r.margin);rows.push([r.num,fmt(r.date),r.date.slice(11),channel(r),r.name,mask(r.ident),r.method,r.bank,r.ref,val(r.amount),r.paid?'Tahsil edildi':'Eski kayıt · Belirtilmedi',r.margin,m==null?'':val(pct(r.amount,m)),val(serviceSum(r,'net')),val(serviceSum(r,'vat')),r.items.map(i=>i.name+' '+qtyWithRate(i)).join(' / '),statuses[status(r)][0],r.inv?.no||'',docType(r),complete(r)+' evrak',r.sample?'Örnek':'Deneme'])}
+ for(let r of records){let m=money(r.margin);rows.push([r.num,fmt(r.date),r.date.slice(11),channel(r),r.name,mask(r.ident),r.method,r.bank,r.ref,val(r.amount),r.paid?'Tahsil edildi':'Eski kayıt · Belirtilmedi',r.margin,m==null?'':val(pct(r.amount,m)),val(serviceSum(r,'net')),val(serviceSum(r,'vat')),r.items.map(i=>i.name+' '+qtyWithRate(i)).join(' / '),statuses[status(r)][0],r.inv?.no||'',docType(r),complete(r)+' evrak',r.sample?'Örnek':'Canlı'])}
  let safe=v=>{let x=String(v??'').replace(/[\r\n]/g,' ');if(/^\s*[=+@-]/.test(x))x="'"+x;return '"'+x.replaceAll('"','""')+'"'};
  saveAs('\uFEFF'+rows.map(row=>row.map(safe).join(';')).join('\r\n'),'EVOX_'+(tab==='settings'?'tum':tab)+'_'+today()+'.csv','text/csv;charset=utf-8');toast(records.length+' işlem dışa aktarıldı.')
 }
 function help(){
- modal('EVOX deneme paneli','Tek dosya · Yerel çalışma',note('Örnek verilerle kullanın. Bu sürüm banka, GİB veya e-Fatura entegratörüne bağlı değildir. Gerçek kimlik belgesi yüklemeyin.',true)+'<h3>Ödemeden faturaya</h3><p class="sub">Havale ekle ile bilgileri ve ürün tutarlarını girin. Yeni havale tahsil edilmiş olarak kaydedilir. Kaydet ve taslak oluştur ile doğrudan taslağı açın. Kayıtlı havalede Fatura → Taslak oluştur yolunu izleyin. Ürün ekle ile ikinci satırı girin. Fatura toplamı havale tutarına eşit olmalıdır. Taslaktan resmî fatura adımına geçip GİB portalını açabilirsiniz. Bilgiler portala otomatik aktarılmaz.</p><h3>Gram hesabı</h3><p class="sub">24 Ayar Kıymetli Maden, 22 Ayar Altın veya 14 Ayar Altın seçin. 24 Ayar Kıymetli Maden (Özel Matrah) işçiliksizdir. 22 ayarda %1, 14 ayarda %3 net işçilik ayrılır. İşçiliğe %20 KDV eklenir. İki tutar da havaleden düşülür. Kalan altın bedeli gram fiyatına bölünür ve sonuç dört ondalık basamağa yuvarlanır. İşçilik satırını × ile silmek, işçilik ve KDV’yi ürün bedeline geri ekler. Ürünü silmek bağlı işçiliği de siler. Oranlar demo ayarlarıdır. Ziynet altını için özel matrahı kontrol edin. Kol Saati adetle kaydedilir. Birden fazla ürün için tutarı kalemlere paylaştırın. Havale toplamı kalemlerin toplamıdır.</p><p class="sub">Gelen Ödemeler ekranındaki Gram fiyatları bölümünden tutarları düzenleyin. İZKO ile güncelle, resmi bilgi ekranını açar. Kopyaladığınız listeyi yapıştırıp üç satış fiyatını kontrol edin. Fiyatları kaydet ile yeni havalelerde ve mağaza kayıtlarında aynı fiyatlar kullanılır. Önceki işlemler korunur.</p><h3>Mağaza satışları</h3><p class="sub">Mağaza Havaleleri, Gelen Ödemeler listesindeki mağaza siparişlerini gösterir. Aynı havale yalnızca bir kez sayılır. Her satış için en fazla bir aktif taslak bulunur.</p><h3>Kimlik ve belgeler</h3><p class="sub">Evrak yükle ile birden fazla görsel ve PDF seçin. Yüklenen içerik ve kimlik numarası yasal dosyada açık görünür. Kimlik, banka, imza ve gerçek faydalanıcı için kontrol kaydı oluşturun. Ödeme anındaki mağaza teslimi kaydı personel beyanına dayanır. Eski sürümleri korumak için Sürümü kilitle düğmesini kullanın.</p><h3>Veri saklama</h3><p class="sub">Kayıtlar bu tarayıcı ve dosya yoluna bağlıdır. Dosyayı başka bilgisayara taşımak kayıtları taşımaz. Gizli pencere veya tarayıcı temizliği veri kaybına neden olabilir. Demo paneli güvenli arşiv olarak kullanmayın.</p>',B('nav','Ayarlar','gear','','settings')+B('close','Tamam','','primary'))
+ const modeNote=serverMode
+  ? note('EVOX Sunucu Aktif (EVOX_SERVER_APPEND_ONLY): Tüm havale kayıtları, yüklenen özgün evraklar ve kilitlenen 19 belgelik MASAK/VDK yasal dosyaları sunucuda değiştirilemez (append-only) SHA-256 denetim zinciriyle arşivlenir. Oturum HttpOnly güvenli çerezle korunur.')
+  : note('Yerel çalışma modu: Sunucu bağlantısı yoksa kayıtlar bu tarayıcıda tutulur; canlı arşiv için sunucu oturumu gereklidir.',true);
+ modal('EVOX Kıymetli Madenler · Yönetim ve Delil Paneli',serverMode?'Canlı Sunucu · EVOX V4.0 (19 Belge · MASAK Zırhlı)':'Yerel Mod · EVOX V4.0',modeNote+'<h3>Ödemeden resmî faturaya (3065 SK m.23/f)</h3><p class="sub">Havale ekle ile banka havalesi / EFT / FAST bilgilerini ve ürün tutarlarını girin. Yalnızca şirket ticari banka hesaplarına gelen havaleler kaydedilir; kart veya POS kullanılmaz. 24 Ayar Kıymetli Maden (Özel Matrah 351 · %0 KDV) işçiliksizdir; 22 ayarda %1, 14 ayarda %3 net işçilik ayrılır ve işçiliğe %20 KDV uygulanır. Fatura satırlarında hiçbir zaman "has altın" ibaresi kullanılmaz. Taslak oluşturduktan sonra Toplu Fatura veya GİB Fatura No Eşle ekranıyla benzersiz ETTN (UUID) üzerinden resmî fatura numarasını bağlayın; VUK m.231/5 7 günlük fatura süresi otomatik takip edilir.</p><h3>İZKO referans gram fiyatları</h3><p class="sub">Gelen Ödemeler ekranındaki Gram fiyatları bölümünden 24 Ayar, 22 Ayar ve 14 Ayar satış kurlarını güncelleyebilirsiniz. İZKO ile güncelle ekranından kopyalanan satış kurları yeni işlemlerde geçerli olur; geçmiş kayıtların fiyatları korunur.</p><h3>MASAK (m.5/1-b, m.6, m.7, m.14, m.17/A, m.26/A) ve 19 belgelik yasal dosya</h3><p class="sub">Tutar gözetmeksizin tüm tekil ve parçalı havalelerde gönderen T.C. Kimlik Belgesi ve "Fiziki Altın Alım Bedeli" açıklaması esas alınır. Evrak yükle alanına yüklenen kimlik, dekont ve ıslak imzalı teslim belgeleri otomatik olarak "Yüklenme Başarılı · Kimlik Tespiti ve Fiziki Teslim Kontrolü Başarılı (Onaylandı)" statüsüyle PDF içine hem tam sayfa hem de özgün byte ek olarak gömülür. Sistem 7 ve 30 günlük bağlantılı/parçalı işlemleri otomatik toplayarak 370.000 TL KYC ve 500.000 TL EDD eşiklerini tetikler. BELGE-14 (6415/7262 SK yaptırım taraması ve 5549 SK m.4/m.14 ŞİB değerlendirmesi) gizli iç uyum belgesidir; müşteriye verilmez.</p><h3>Kriptografik mühür ve yedekleme</h3><p class="sub">Yasal dosyayı açıp Sürümü kilitle dediğinizde PDF ve kaynak evraklar SHA-256 sürüm zinciriyle sunucu kasasında kilitlenir ve kilitli kayıt silinemez. İstenirse Sürüm ve zaman kaydı penceresinden Bitcoin OpenTimestamps (.ots) zaman kanıtı alınabilir.</p>',B('nav','Ayarlar','gear','','settings')+B('close','Tamam','','primary'))
 }
 function filterMenu(btn){
  let f=filters,any=[['','Tümü']];
@@ -2668,8 +2680,8 @@ async function act(btn){
  case 'acc-whatsapp':openAccountingWhatsappModal();break;
  case 'acc-wa-copy':{const txt=$('#accWaText')?.value||'';if(navigator.clipboard)await navigator.clipboard.writeText(txt).catch(()=>{});toast('Muhasebe özeti panoya kopyalandı.');break}
  case 'more':showPop(btn,choice('detail','İşlem ayrıntısı','eye',id)+choice('edit','Düzenle','edit',id)+choice('files','Evrak yükle','id',id)+choice('legal','Yasal dosya (19 Belge · PDF)','shield',id)+choice('inv-config',r.inv?'Fatura Yapılandır / ETTN':'Fatura Hazırla','doc',id)+(r.inv&&!r.inv.cancelledAt?choice('gib-bind','GİB Fatura No Eşle','check',id)+choice('inv-pdf','Taslak PDF İndir','tray',id)+choice('inv-cancel-open','Faturayı İptal Et','ban',id,'red'):'')+'<div class="sep"></div>'+choice('delete-record','Kaydı kaldır','trash',id,'red'));break;
- case 'delete-record':guardTransfer(r);if(r.seals?.length)return toast('Kilitli sürümü olan işlem silinemez.',true);confirmBox('Deneme kaydını kaldır',r.num+' numaralı işlem, bağlı taslağı ve ekleri kalıcı olarak silinecek.','Kaydı kaldır','delete-confirm',id,true);break;
- case 'delete-confirm':if(await commit(s=>{s.rows=s.rows.filter(x=>!transfer(x)||x.id!==id||x.seals?.length)})){closeModal();selected.delete(id);paint();toast('Deneme kaydı kaldırıldı.')}break;
+ case 'delete-record':guardTransfer(r);if(r.seals?.length)return toast('Kilitli sürümü olan işlem silinemez.',true);confirmBox('İşlem kaydını kaldır',r.num+' numaralı işlem, bağlı taslağı ve ekleri kalıcı olarak silinecek.','Kaydı kaldır','delete-confirm',id,true);break;
+ case 'delete-confirm':if(await commit(s=>{s.rows=s.rows.filter(x=>!transfer(x)||x.id!==id||x.seals?.length)})){closeModal();selected.delete(id);paint();toast('İşlem kaydı kaldırıldı.')}break;
  case 'kpi':{let on=btn.classList.contains('active');delete filters.paid;delete filters.status;delete filters.files;if(!on){if(id==='paid')filters.paid='on';else if(id==='files')filters.files='no';else filters.status=id}page=1;selected.clear();paint();break}
  case 'sort':sortDesc=!sortDesc;page=1;paint();break;
  case 'page':page=+id;paint();$('.panel').scrollIntoView({block:'nearest'});break;
@@ -2705,7 +2717,7 @@ window.addEventListener('scroll',()=>{if(popup)hidePop()});
 document.addEventListener('submit',e=>e.preventDefault());
 
 // =========================================================================
-// 1. VUK m.231/5 TAKİP & TOPLU FATURA DÜZENLEME SİSTEMİ (BELGİN 1:1)
+// 1. VUK m.231/5 TAKİP & TOPLU FATURA DÜZENLEME SİSTEMİ
 // =========================================================================
 function vukHoursLeft(r){
  const d=String(r?.date||'').slice(0,10);
@@ -3007,7 +3019,7 @@ async function saveManualGibBind(r){
  const gibNo=read(f,'gibNo'),ettn=read(f,'gibEttn'),invDate=read(f,'gibDate')||today();
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(ettn))return warn(f.elements.gibEttn,'Geçerli bir RFC-4122 ETTN (UUID) girin.');
  if(serverMode){
-  try{await evoxApiFetch('/api/gib/bind-invoice',{method:'POST',body:JSON.stringify({orderId:r.num,invoiceNumber:gibNo,ettn,payableAmountKurus:r.amount,issueDate:invDate,lines:r.items.map(i=>({name:i.name,type:i.kind==='labor'?'LABOR':'PRECIOUS_METAL',vatRate:i.kind==='labor'?20:(i.rate||0)/100}))})})}
+  try{await evoxApiFetch('/api/gib/bind-invoice',{method:'POST',body:JSON.stringify({orderId:r.num,invoiceNumber:gibNo,ettn,payableAmountKurus:r.amount,issueDate:invDate,lines:r.items.map(i=>({name:i.name,type:i.kind==='labor'?'LABOR':((i.rate||0)>0?'GOODS_VAT20':'PRECIOUS_METAL'),vatRate:i.kind==='labor'?20:(i.rate||0)/100}))})})}
   catch(e){return toast('Sunucu GİB bağlama hatası: '+e.message,true)}
  }
  if(await commit(s=>{
@@ -3036,12 +3048,12 @@ async function confirmInvoiceCancel(r){
 function exportExcelXls(){
  const rs=(selected.size?[...selected].map(id=>find(id)).filter(Boolean):currentRows()).sort(byDate);
  if(!rs.length)return toast('Dışa aktarılacak kayıt yok.',true);
- const cell=v=>'<td>'+esc(v??'')+'</td>';
- const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt}th{background:#084C47;color:#fff;font-weight:700;padding:6px 8px;border:1px solid #cbd5e1}td{padding:5px 8px;border:1px solid #e2e8f0}</style></head><body><table><thead><tr><th>İşlem No</th><th>Tarih</th><th>Alıcı</th><th>TCKN/VKN</th><th>Banka</th><th>Kanal</th><th>Fatura No</th><th>ETTN</th><th>Durum / VUK</th><th>Özel Matrah (%0)</th><th>İşçilik Net</th><th>KDV (%20)</th><th>Genel Toplam (TL)</th></tr></thead><tbody>'+
+ const cell=v=>{let x=String(v??'');if(/^\s*[=+@-]/.test(x))x="'"+x;return '<td>'+esc(x)+'</td>'};
+ const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt}th{background:#084C47;color:#fff;font-weight:700;padding:6px 8px;border:1px solid #cbd5e1}td{padding:5px 8px;border:1px solid #e2e8f0}</style></head><body><table><thead><tr><th>İşlem No</th><th>Tarih</th><th>Alıcı</th><th>TCKN/VKN (Maskeli)</th><th>Banka</th><th>Kanal</th><th>Fatura No</th><th>ETTN</th><th>Durum / VUK</th><th>Özel Matrah (%0)</th><th>İşçilik Net</th><th>KDV (%20)</th><th>Genel Toplam (TL)</th></tr></thead><tbody>'+
   rs.map(r=>{
    const sp=r.items.reduce((a,i)=>i.kind==='labor'?a:a+(i.gross-(vat(i)||0)),0);
    const ln=serviceSum(r,'net'),lv=r.items.reduce((a,i)=>a+(vat(i)||0),0);
-   return '<tr>'+[r.num,fmt(r.date),r.name,r.ident||'—',r.bank,channel(r),r.inv?.gibNo||r.inv?.no||'—',r.inv?.ettn||'—',vukLabel(r),val(sp),val(ln),val(lv),val(r.amount)].map(cell).join('')+'</tr>'
+   return '<tr>'+[r.num,fmt(r.date),r.name,mask(r.ident)||'—',r.bank,channel(r),r.inv?.gibNo||r.inv?.no||'—',r.inv?.ettn||'—',vukLabel(r),val(sp),val(ln),val(lv),val(r.amount)].map(cell).join('')+'</tr>'
   }).join('')+'</tbody></table></body></html>';
  saveAs('\uFEFF'+html,'EVOX_Faturalar_'+today()+'.xls','application/vnd.ms-excel;charset=utf-8');
  toast(rs.length+' havale kaydı formatlı Excel (.xls) olarak indirildi.')
@@ -3067,7 +3079,7 @@ function openAccountingWhatsappModal(){
 }
 
 // =========================================================================
-// 2. KOKPİT & DASHBOARD ENGINE (BELGİN 1:1 — CANLI HAVALE VERİSİ)
+// 2. KOKPİT & DASHBOARD ENGINE (CANLI HAVALE VERİSİ)
 // =========================================================================
 const kpState={period:'all',month:'',from:'',to:'',chartMode:'calendar',showTable:false};
 const trMonths=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
@@ -3212,16 +3224,17 @@ function renderKokpit(){
  const remoteShare=totalKurus>0?(remoteKurus/totalKurus)*100:50;
  const goldShare=(specialTaxKurus+vat20Kurus)>0?(specialTaxKurus/(specialTaxKurus+vat20Kurus))*100:100;
 
+ const masakEff=r=>Math.max(r.amount,connectedStats(r).c30Total);
  const overdueList=paidRows.filter(r=>vukState(r)==='overdue');
  const waitInvList=paidRows.filter(r=>!r.inv||r.inv.cancelledAt);
- const masak370List=paidRows.filter(r=>r.amount>=37000000);
- const vuk30List=paidRows.filter(r=>r.amount>=3000000);
+ const masak370List=paidRows.filter(r=>masakEff(r)>=complianceForDate(r.date).masakKycThreshold);
+ const vuk30List=paidRows.filter(r=>masakEff(r)>=3000000);
  const thirdPartyList=paidRows.filter(diffPayer);
  const noDocList=paidRows.filter(r=>!hasDoc(r));
  let score=100;
  if(overdueList.length)score-=Math.min(35,overdueList.length*10);
- if(thirdPartyList.filter(r=>!confirmed(r)?.benefit).length)score-=15;
- if(masak370List.filter(r=>!confirmed(r)?.identity).length)score-=20;
+ if(thirdPartyList.filter(r=>!confirmed(r)?.benefit&&!r.repName).length)score-=15;
+ if(masak370List.filter(r=>!hasDoc(r)&&!confirmed(r)?.identity).length)score-=20;
  if(noDocList.length>0&&paidRows.length>0)score-=Math.min(20,Math.trunc((noDocList.length/paidRows.length)*20));
  score=Math.max(15,score);
  const directives=[
@@ -3279,7 +3292,7 @@ function renderKokpit(){
 
   '<section class="kp-panel"><div class="kp-head"><div><h3>🛡️ '+(masak370List.length?'MASAK 370.000 TL+ Zorunlu KYC Radar Tablosu':'VUK 30.000 TL+ Yüksek Tutarlı Havale Radarı')+'</h3><small>5549 s. Kanun (370.000 TL KYC / 500.000 TL EDD) ve VUK GT 459/575 (30.000 TL Banka Tevsik) kapsamındaki kayıtlar</small></div>'+pill(radarRows.length+' işlem izleniyor',masak370List.length?'warn':'ok')+'</div>'+
    (radarRows.length?'<div class="xscroll"><table class="kp-tbl"><thead><tr><th>İşlem / Tarih</th><th>Alıcı</th><th>Banka</th><th class="right">Tutar</th><th>Eşik &amp; KYC</th><th class="right">İşlem</th></tr></thead><tbody>'+
-    radarRows.map(r=>'<tr><td><b>'+esc(r.num)+'</b><small class="block">'+fmt(r.date)+'</small></td><td><b>'+esc(r.name)+'</b><small class="block">'+mask(r.ident)+'</small></td><td>'+esc(r.bank)+'</td><td class="right"><b>'+tl(r.amount)+'</b></td><td>'+pill(r.amount>=50000000?'MASAK EDD 500K+':r.amount>=37000000?'MASAK KYC 370K+':'VUK Tevsik 30K+',r.amount>=37000000?'err':'blue')+'</td><td class="right">'+B('legal','Yasal PDF','shield','mini',r.id)+'</td></tr>').join('')+
+    radarRows.map(r=>{const eff=masakEff(r),kycLim=complianceForDate(r.date).masakKycThreshold,splitNote=eff>r.amount?' (30g: '+tl(eff)+')':'';return '<tr><td><b>'+esc(r.num)+'</b><small class="block">'+fmt(r.date)+'</small></td><td><b>'+esc(r.name)+'</b><small class="block">'+mask(r.ident)+'</small></td><td>'+esc(r.bank)+'</td><td class="right"><b>'+tl(r.amount)+'</b>'+(splitNote?'<small class="block">'+splitNote+'</small>':'')+'</td><td>'+pill(eff>=50000000?'MASAK EDD 500K+':eff>=kycLim?'MASAK KYC '+(kycLim===18500000?'185K+':'370K+'):'VUK Tevsik 30K+',eff>=kycLim?'err':'blue')+'</td><td class="right">'+B('legal','Yasal PDF','shield','mini',r.id)+'</td></tr>'}).join('')+
    '</tbody></table></div>':'<div class="blank">Seçili dönemde eşik üstü havale kaydı bulunmuyor.</div>')+
   '</section>'+
 
@@ -3299,7 +3312,7 @@ function renderKokpit(){
 }
 
 // =========================================================================
-// 3. ÖNGÖRÜ & FİZİBİLİTE SAYFASI (BELGİN 4-BLOK — HAVALE VERİLERİYLE)
+// 3. ÖNGÖRÜ & FİZİBİLİTE SAYFASI (4-BLOK — HAVALE VERİLERİYLE)
 // =========================================================================
 const feState={
  margin:Number(localStorage.getItem('evox_feasibility_margin')||state?.settings?.rate||'5')||5,

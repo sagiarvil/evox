@@ -674,7 +674,7 @@ async function handleApi(req, res, urlObj) {
     return;
   }
 
-  // POST /api/gib/batch-draft — Belgin-uyumlu toplu e-Arşiv/e-Fatura taslak oluşturucu (benzersiz ETTN, sıfır fallback)
+  // POST /api/gib/batch-draft — EVOX toplu e-Arşiv/e-Fatura taslak oluşturucu (benzersiz ETTN, sıfır fallback)
   if (method === 'POST' && pathname === '/api/gib/batch-draft') {
     const body = await readJsonBody(req);
     const actor = getActor(req);
