@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Allow: /iletisim/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /admin.html
+Disallow: /hukuki-evrak-yazdir.html
+Disallow: /admin/hukuki-evrak-yazdir.html
+Disallow: /api/
+Disallow: /server/
+Disallow: /vps-data/
+
+Sitemap: https://evoxgold.com/sitemap.xml
