@@ -126,7 +126,7 @@
       heroInner.setAttribute('data-evx-shade', 'hero');
       ensureVeil(heroInner);
 
-      var riseIds = ['koleksiyonlar', 'mucevherat-koleksiyonu', 'hakkimizda', 'misyonumuz', 'markamiz', 'dunyamiz', 'miras-atolye'];
+      var riseIds = ['koleksiyonlar', 'mucevherat-koleksiyonu', 'dunyamiz'];
       riseIds.forEach(function (id, idx) {
         var sec = document.getElementById(id);
         if (!sec) return;
@@ -136,7 +136,7 @@
       });
 
       // Zoom-in scale targets on homepage
-      ['#markamiz .video', '#miras-atolye .announcement', '#dunyamiz .blog-grid'].forEach(function (sel) {
+      ['#dunyamiz .blog-grid'].forEach(function (sel) {
         var el = document.querySelector(sel);
         if (el) el.setAttribute('data-evx-scale', '0.92');
       });
