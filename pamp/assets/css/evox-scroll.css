@@ -161,6 +161,13 @@ body:has(dialog[open]) .evx-scrollbar {
   pointer-events: none;
 }
 
+/* Hide floating WhatsApp pill gracefully while luxury footer (which has its own WhatsApp desk) is in view */
+body.evx-footer-in-view .evx-wa-concierge {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(14px) !important;
+}
+
 /* 7. Reduced Motion & Coarse Pointer Accessibility Guard */
 @media (prefers-reduced-motion: reduce) {
   .evx-shade-veil {

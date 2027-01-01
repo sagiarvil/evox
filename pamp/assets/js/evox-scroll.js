@@ -540,6 +540,18 @@
     }, { passive: true });
     window.addEventListener('resize', scheduleRecache, { passive: true });
 
+    if (typeof IntersectionObserver !== 'undefined') {
+      var luxFt = document.querySelector('footer.evx-lux-footer');
+      if (luxFt) {
+        var ftObs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            document.body.classList.toggle('evx-footer-in-view', entry.isIntersecting);
+          });
+        }, { threshold: 0.25 });
+        ftObs.observe(luxFt);
+      }
+    }
+
     if (typeof ResizeObserver !== 'undefined' && document.body) {
       resizeObs = new ResizeObserver(scheduleRecache);
       resizeObs.observe(document.body);
