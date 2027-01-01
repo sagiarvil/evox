@@ -299,5 +299,160 @@ test('Canonical EVOX dossier and client panel contain zero Belgin / card-POS / 3
   assert.equal(bookletHtml.includes('5.000.000,00 TL'), true);
   assert.equal(bookletHtml.includes('Madde 4.3.4'), true);
   assert.equal(bookletHtml.includes('BELGE-10'), true);
+  assert.equal(bookletHtml.includes('BELGE-03B'), true);
+  assert.equal(bookletHtml.includes('RESMİ TALİMAT'), true);
+  assert.equal(bookletHtml.includes('EK-01'), true);
+  assert.equal(bookletHtml.includes('EK-02'), true);
   assert.equal(bookletHtml.includes('legal-forensic-loupe'), true);
+
+  assert.equal(indexHtml.includes('renderKokpit'), true, 'admin.html must contain Belgin-style Kokpit dashboard engine');
+  assert.equal(indexHtml.includes('renderFeasibility'), true, 'admin.html must contain Belgin-style Öngörü & Fizibilite engine');
+  assert.equal(indexHtml.includes('openBulkInvoiceStudio'), true, 'admin.html must contain Toplu Fatura Sistemi');
+  assert.equal(indexHtml.includes('BELGE-03B'), true, 'admin.html PDF dossier must include BELGE-03B');
+});
+
+test('EVOX API serves admin.html & hukuki-evrak-yazdir.html and enforces GİB bulk draft/sign/cancel isolation', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'evox-api-test-'));
+  const prevDataDir = process.env.EVOX_DATA_DIR;
+  const prevToken = process.env.EVOX_API_TOKEN;
+  process.env.EVOX_DATA_DIR = tmpDir;
+  process.env.EVOX_API_TOKEN = '';
+  const apiPath = require.resolve('../evox-api');
+  delete require.cache[apiPath];
+  const { server, store } = require('../evox-api');
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const addr = server.address();
+  const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+  try {
+    // 1. Static HTML endpoints
+    const adminRes = await fetch(`${baseUrl}/admin.html`);
+    assert.equal(adminRes.status, 200);
+    assert.match(adminRes.headers.get('content-type') || '', /text\/html/);
+    const bookletRes = await fetch(`${baseUrl}/hukuki-evrak-yazdir.html`);
+    assert.equal(bookletRes.status, 200);
+    const bookletBody = await bookletRes.text();
+    assert.equal(bookletBody.includes('EVOX KIYMETLİ MADENLER TİCARET LİMİTED ŞİRKETİ'), true);
+
+    // 2. Compliance config endpoint exposes 5.000.000 TL entity
+    const cfgRes = await fetch(`${baseUrl}/api/compliance/config`);
+    assert.equal(cfgRes.status, 200);
+    const cfgJson = await cfgRes.json();
+    assert.equal(cfgJson.config.entity.capitalTry, 5000000);
+    assert.equal(cfgJson.config.entity.naceCode, '47.77.01');
+    assert.equal(cfgJson.config.entity.cardPosEnabled, false);
+
+    // 3. Bulk draft: unique RFC-4122 ETTN, forbids "has altın", forbids fallback, enforces "İşçilik"
+    const draftRes = await fetch(`${baseUrl}/api/gib/batch-draft`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orders: [
+          {
+            orderId: 'EVX-9001',
+            customerName: 'Mehmet Kaya',
+            payableAmount: 85000,
+            configType: 'GOLD',
+            lines: [
+              { type: 'PRECIOUS_METAL', name: '22 Ayar Bilezik (Özel Matrah 351)', vatRate: 0, amount: 80000 },
+              { type: 'LABOR', name: 'İşçilik', vatRate: 20, amount: 5000 },
+            ],
+          },
+          {
+            orderId: 'EVX-9002',
+            customerName: 'Ayşe Demir',
+            payableAmount: 120000,
+            configType: 'GOLD',
+            lines: [
+              { type: 'PRECIOUS_METAL', name: 'Has Altın Bedeli', vatRate: 0, amount: 115000 },
+              { type: 'LABOR', name: 'İşçilik', vatRate: 20, amount: 5000 },
+            ],
+          },
+          {
+            orderId: 'EVX-9003',
+            customerName: 'Ali Veli',
+            payableAmount: 50000,
+            usedFallbackLastElement: true,
+            lines: [],
+          },
+          {
+            orderId: 'EVX-9004',
+            customerName: 'Zeynep Ak',
+            payableAmount: 50000,
+            lines: [
+              { type: 'LABOR', name: 'Bilezik İşçilik Ücreti', vatRate: 20, amount: 5000 },
+            ],
+          },
+        ],
+      }),
+    });
+    assert.equal(draftRes.status, 201);
+    const draftJson = await draftRes.json();
+    assert.equal(draftJson.drafts.length, 1);
+    assert.equal(draftJson.failed.length, 3);
+    const validDraft = draftJson.drafts[0];
+    assert.equal(validDraft.orderId, 'EVX-9001');
+    assert.match(validDraft.ettn, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+
+    // 4. Bulk sign rejects invalid SMS code
+    const badSms = await fetch(`${baseUrl}/api/gib/batch-sign`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ smsCode: '123', drafts: [{ orderId: 'EVX-9001', ettn: validDraft.ettn, customerName: 'Mehmet Kaya' }] }),
+    });
+    assert.equal(badSms.status, 400);
+
+    // 5. Bulk sign blocks mismatched customerName (customer isolation lock)
+    const mismatchSign = await fetch(`${baseUrl}/api/gib/batch-sign`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        smsCode: '123456',
+        drafts: [{ orderId: 'EVX-9001', ettn: validDraft.ettn, customerName: 'Başka Müşteri' }],
+      }),
+    });
+    assert.equal(mismatchSign.status, 200);
+    const mismatchJson = await mismatchSign.json();
+    assert.equal(mismatchJson.signedCount, 0);
+    assert.equal(mismatchJson.failed.length, 1);
+    assert.match(mismatchJson.failed[0].error, /izolasyon/i);
+
+    // 6. Bulk sign succeeds with exact ETTN + orderId + customerName
+    const goodSign = await fetch(`${baseUrl}/api/gib/batch-sign`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        smsCode: '654321',
+        drafts: [{ orderId: 'EVX-9001', ettn: validDraft.ettn, customerName: 'Mehmet Kaya' }],
+      }),
+    });
+    assert.equal(goodSign.status, 200);
+    const goodSignJson = await goodSign.json();
+    assert.equal(goodSignJson.signedCount, 1);
+    assert.match(goodSignJson.signed[0].gibInvoiceNo, /^EVX\d{4}\d{9}$/);
+
+    // 7. Cancel invoice records audit event and keeps hash chain valid
+    const cancelRes = await fetch(`${baseUrl}/api/gib/cancel-invoice`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderId: 'EVX-9001',
+        ettn: validDraft.ettn,
+        invoiceNumber: goodSignJson.signed[0].gibInvoiceNo,
+        reason: 'Müşteri talebi ile tutar düzeltmesi',
+      }),
+    });
+    assert.equal(cancelRes.status, 200);
+    assert.equal(store.verifyAuditChain().valid, true);
+  } finally {
+    if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+    delete require.cache[apiPath];
+    if (prevDataDir === undefined) delete process.env.EVOX_DATA_DIR;
+    else process.env.EVOX_DATA_DIR = prevDataDir;
+    if (prevToken === undefined) delete process.env.EVOX_API_TOKEN;
+    else process.env.EVOX_API_TOKEN = prevToken;
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
