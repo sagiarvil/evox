@@ -1,0 +1,617 @@
+/* ==========================================================================
+   EVOXGOLD — Dynamic Viewport-Fit Architectural Menu & V3.1 Mobile UX Layer
+   - Fits 100% inside 100dvh on desktop (1280x720..1920x1080) & mobile (320x568..430x932)
+   - Enforces V3.1 K17: >= 48x48px mobile touch targets, >= 16px inputs,
+     safe-area insets, zero horizontal overflow (320px & 150% scale), zero desktop regression
+   ========================================================================== */
+
+:root {
+  --evx-sat: env(safe-area-inset-top, 0px);
+  --evx-sab: env(safe-area-inset-bottom, 0px);
+  --evx-kb-offset: 0px;
+  --evx-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+a,
+button,
+summary,
+input,
+select,
+textarea,
+[role="button"],
+[role="tab"],
+[role="switch"] {
+  touch-action: manipulation;
+}
+
+/* ==========================================================================
+   1. DYNAMIC VIEWPORT-FIT FULL-SCREEN ARCHITECTURAL MENU (dialog#mnMenu)
+   ========================================================================== */
+dialog#mnMenu.mn-menu {
+  --mn-margin: clamp(16px, 5vw, 84px);
+  --mn-font-sans: "Manrope", "Inter", system-ui, -apple-system, sans-serif;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  padding: var(--evx-sat) 0 calc(var(--evx-sab) + var(--evx-kb-offset)) !important;
+  border: 0 !important;
+  background: #000000 !important;
+  color: #ffffff !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain !important;
+  box-sizing: border-box !important;
+  z-index: 950 !important;
+}
+
+dialog#mnMenu.mn-menu[open] {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+dialog#mnMenu.mn-menu :focus-visible {
+  outline: 2px solid #cfa04f !important;
+  outline-offset: 2px !important;
+}
+
+/* Top bar pinned cleanly */
+dialog#mnMenu.mn-menu .mn-menu-top {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  height: clamp(56px, 8.2dvh, 88px) !important;
+  padding: 0 var(--mn-margin) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  width: 100% !important;
+}
+
+dialog#mnMenu.mn-menu .mn-wordmark {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 48px !important;
+  min-width: 48px !important;
+  padding: 4px 0 !important;
+}
+
+dialog#mnMenu.mn-menu .mn-wordmark svg {
+  display: block !important;
+  width: clamp(148px, 16vw, 206px) !important;
+  height: auto !important;
+}
+
+dialog#mnMenu.mn-menu .mn-header-tools {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-bottom: 0 !important;
+}
+
+dialog#mnMenu.mn-menu .mn-tool {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #ffffff !important;
+  font-size: 16px !important;
+  transition: border-color 0.22s ease, background 0.22s ease, color 0.22s ease !important;
+}
+
+dialog#mnMenu.mn-menu .mn-tool:hover {
+  opacity: 1 !important;
+  border-color: #cfa04f !important;
+  background: rgba(207, 160, 79, 0.14) !important;
+  color: #cfa04f !important;
+}
+
+/* Main body: Desktop 2-column viewport-fit grid */
+@media (min-width: 900px) {
+  dialog#mnMenu.mn-menu .mn-menu-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    max-width: 1440px !important;
+    margin: 0 auto !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    column-gap: clamp(36px, 5.5vw, 96px) !important;
+    row-gap: clamp(12px, 2dvh, 22px) !important;
+    padding: clamp(16px, 2.8dvh, 36px) var(--mn-margin) clamp(14px, 2.2dvh, 26px) !important;
+    overflow: hidden !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-primary {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    align-self: center !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: clamp(2px, 0.75dvh, 10px) !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    width: 100% !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-primary a {
+    font-size: clamp(24px, min(3.15vw, 5.0dvh), 46px) !important;
+    line-height: 1.12 !important;
+    min-height: clamp(44px, 6.2dvh, 56px) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 2px 0 !important;
+    letter-spacing: -0.03em !important;
+    transition: color 0.22s ease, transform 0.22s var(--evx-ease-spring) !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-primary a:hover {
+    opacity: 1 !important;
+    color: #cfa04f !important;
+    transform: translateX(8px) !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-right {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    align-self: center !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: clamp(12px, 2dvh, 22px) !important;
+    padding-right: 4px !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-groups summary {
+    min-height: clamp(48px, 6dvh, 54px) !important;
+    padding: 10px 0 !important;
+    font-size: clamp(16px, 1.25vw, 18px) !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-sublinks {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 2px 18px !important;
+    padding: 4px 0 12px !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-sublinks a {
+    min-height: 40px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    font-size: 14.5px !important;
+    padding: 4px 0 !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-search {
+    margin-top: 4px !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-search-field input {
+    min-height: 48px !important;
+    height: 48px !important;
+    font-size: clamp(16px, 1.35vw, 19px) !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-search-results {
+    max-height: clamp(130px, 24dvh, 230px) !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-foot {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px 28px !important;
+    padding-top: clamp(10px, 1.5dvh, 16px) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-foot a {
+    min-height: 36px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    font-size: 13.5px !important;
+  }
+}
+
+/* Main body: Mobile & Tablet dynamic viewport-fit layout (< 900px) */
+@media (max-width: 899px) {
+  dialog#mnMenu.mn-menu {
+    --mn-margin: clamp(14px, 4vw, 24px);
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-top {
+    height: 56px !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: clamp(6px, 1.1dvh, 14px) !important;
+    padding: clamp(8px, 1.4dvh, 16px) var(--mn-margin) clamp(8px, 1.2dvh, 14px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-primary {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px 8px !important;
+    width: 100% !important;
+    align-items: stretch !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-primary a {
+    min-height: 48px !important;
+    min-width: 48px !important;
+    width: 100% !important;
+    padding: 8px 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    font-size: clamp(14px, 3.8vw, 17px) !important;
+    font-weight: 400 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.015em !important;
+    background: rgba(255, 255, 255, 0.055) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 6px !important;
+    overflow-wrap: anywhere !important;
+    transition: background 0.18s ease, border-color 0.18s ease !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-primary a:last-child:nth-child(odd) {
+    grid-column: 1 / -1 !important;
+    justify-content: center !important;
+    background: rgba(207, 160, 79, 0.14) !important;
+    border-color: rgba(207, 160, 79, 0.44) !important;
+    color: #f6e7c7 !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-right {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: clamp(6px, 1.1dvh, 12px) !important;
+    width: 100% !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-groups details {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-groups summary {
+    min-height: 48px !important;
+    padding: 8px 2px !important;
+    font-size: clamp(14.5px, 3.9vw, 16.5px) !important;
+    line-height: 1.25 !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-sublinks {
+    grid-template-columns: 1fr !important;
+    gap: 2px !important;
+    padding: 2px 0 8px !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-sublinks a {
+    min-height: 48px !important;
+    min-width: 48px !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 6px 4px !important;
+    font-size: 15px !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-search {
+    margin-top: 0 !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-search-field input {
+    min-height: 48px !important;
+    height: 48px !important;
+    font-size: 16px !important;
+    padding: 8px 40px 8px 0 !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-search-meta:empty {
+    display: none !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-search-results {
+    grid-template-columns: 1fr !important;
+    max-height: 36dvh !important;
+    margin-top: 4px !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-search-results:empty {
+    display: none !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-search-results a {
+    min-height: 48px !important;
+    padding: 8px 0 !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-foot {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4px 10px !important;
+    padding-top: 6px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-foot a {
+    min-height: 48px !important;
+    min-width: 48px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    font-size: clamp(12px, 3.3vw, 13.5px) !important;
+    overflow-wrap: anywhere !important;
+  }
+}
+
+/* Ultra-short mobile viewports (e.g. 320x568, 375x667, landscape) — 2x2 compact accordions fit 100% in 100dvh */
+@media (max-width: 899px) and (max-height: 700px) {
+  dialog#mnMenu.mn-menu .mn-menu-groups {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 10px !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-groups details[open] {
+    grid-column: 1 / -1 !important;
+  }
+
+  dialog#mnMenu.mn-menu .mn-menu-groups summary {
+    font-size: 13.5px !important;
+  }
+}
+
+/* ==========================================================================
+   2. SITE-WIDE V3.1 K17 MOBILE ERGONOMICS LAYER (<= 767px ONLY — ZERO DESKTOP DRIFT)
+   ========================================================================== */
+@media (max-width: 767px) {
+  /* Prevent iOS auto-zoom on every input/select/textarea */
+  input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: max(16px, 1rem) !important;
+  }
+
+  /* Safe-area & skip link */
+  .skip-link {
+    min-height: 48px !important;
+    min-width: 48px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+
+  /* Homepage header, hero, catalog, modal & cookie ergonomics */
+  .header__menu-toggle,
+  .header__menu-toggle.header__aside {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+  }
+
+  .header__logo-link {
+    min-height: 48px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+
+  .swiper-pagination__bullet {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+  }
+
+  .announcement__title a,
+  a.arrow-link,
+  .evx-tab,
+  .evx-btn-primary,
+  .evx-btn-ghost,
+  .evx-legal-bar__links a,
+  .cookie__button {
+    min-height: 48px !important;
+    min-width: 48px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .evx-modal:not(.is-open) {
+    visibility: hidden !important;
+  }
+
+  .evx-modal__close,
+  .evx-modal__nav,
+  .evx-modal__wa,
+  .evx-modal__legal-links a {
+    min-height: 50px !important;
+    min-width: 50px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .cookie {
+    padding: 14px 16px calc(14px + var(--evx-sab)) !important;
+    gap: 10px !important;
+  }
+
+  .cookie__paragraph {
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+    margin: 0 !important;
+  }
+
+  .cookie__paragraph a {
+    display: inline !important;
+    min-height: auto !important;
+    min-width: auto !important;
+    padding: 0 !important;
+    border-bottom: 0 !important;
+    text-decoration: underline !important;
+    text-underline-offset: 3px !important;
+  }
+
+  .evx-catalog__search {
+    min-height: 48px !important;
+    font-size: max(16px, 1rem) !important;
+  }
+
+  .evx-wa-concierge {
+    min-height: 48px !important;
+    min-width: 48px !important;
+    bottom: calc(16px + var(--evx-sab)) !important;
+  }
+
+  /* Contact page (/iletisim/) ergonomics */
+  .evx-menu-btn {
+    min-width: 48px !important;
+    min-height: 48px !important;
+  }
+
+  .evx-brand {
+    min-height: 48px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+
+  .input-box {
+    min-height: 76px !important;
+    padding-top: 10px !important;
+    padding-bottom: 6px !important;
+  }
+
+  .input-box input,
+  .input-box select {
+    min-height: 48px !important;
+    height: 48px !important;
+    font-size: max(16px, 1rem) !important;
+  }
+
+  .contact-info-list a,
+  .info-phone-row a,
+  .info-sub-link,
+  .contact-legal-note a,
+  .evx-enter a,
+  .base-btn,
+  span > a[href^="/yasal/"] {
+    min-height: 48px !important;
+    min-width: 48px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+
+  /* Legal center (/yasal/*) ergonomics */
+  .yl-brand {
+    min-height: 48px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+
+  .yl-nav {
+    gap: 4px !important;
+    row-gap: 4px !important;
+  }
+
+  .yl-nav a {
+    min-height: 48px !important;
+    min-width: 48px !important;
+    padding: 0 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .yl-crumb a,
+  .yl-more a.yl-pill {
+    min-height: 48px !important;
+    min-width: 48px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .yl-doc table {
+    display: block !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Shared luxury footer (all 18 pages) mobile ergonomics */
+  .evx-lux-footer {
+    padding-bottom: calc(32px + var(--evx-sab)) !important;
+  }
+
+  .evx-lux-footer__logo,
+  .evx-lux-footer__direct-row a,
+  .evx-lux-footer__ctas a,
+  .evx-lux-footer__col li a {
+    min-height: 48px !important;
+    min-width: 48px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+
+  .evx-lux-footer__col li {
+    margin: 0 !important;
+  }
+
+  .evx-lux-top-btn {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+  }
+}
+
+@media (max-width: 359px) {
+  .evx-lux-footer__ctas {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Overflow protection under 150% user font scaling */
+h1, h2, h3, p, a, summary {
+  overflow-wrap: break-word;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog#mnMenu.mn-menu,
+  dialog#mnMenu.mn-menu * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
