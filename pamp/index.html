@@ -325,6 +325,94 @@ body.noscroll .evx-wa-concierge{opacity:0;pointer-events:none}
 .cookie.cookie--hidden{transform:translateY(220px);opacity:0;pointer-events:none}
 .cookie.cookie--removed{display:none}
 
+/* === ARCHITECTURAL FULL-SCREEN OVERLAY MENU (dialog#mnMenu.mn-menu) === */
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("./assets/fonts/inter-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("./assets/fonts/inter-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Roboto Condensed";font-style:normal;font-weight:300 700;font-display:swap;src:url("./assets/fonts/roboto-condensed-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Roboto Condensed";font-style:normal;font-weight:300 700;font-display:swap;src:url("./assets/fonts/roboto-condensed-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+dialog#mnMenu.mn-menu{
+  --mn-font-sans:"Helvetica Neue","Inter",ui-sans-serif,system-ui,-apple-system,sans-serif;
+  --mn-font-condensed:"Roboto Condensed",ui-sans-serif,system-ui,sans-serif;
+  --mn-ease-out:cubic-bezier(.33,1,.68,1);
+  --mn-ease-std:cubic-bezier(.4,0,.2,1);
+  --mn-margin:100px;
+  --mn-header-h:128px;
+  position:fixed;
+  inset:0;
+  width:100vw;
+  max-width:100vw;
+  height:100dvh;
+  max-height:100dvh;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:#000000;
+  color:#ffffff;
+  font-family:var(--mn-font-sans);
+  font-size:16px;
+  line-height:1.5;
+  letter-spacing:.02em;
+  font-weight:300;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  z-index:9000;
+  box-sizing:border-box;
+}
+@media screen and (max-width:1279px){dialog#mnMenu.mn-menu{--mn-margin:60px}}
+@media screen and (max-width:1023px){dialog#mnMenu.mn-menu{--mn-margin:30px}}
+@media screen and (max-width:767px){dialog#mnMenu.mn-menu{--mn-margin:20px;--mn-header-h:86px}}
+dialog#mnMenu.mn-menu[open]{display:flex;flex-direction:column;animation:mnMenuIn .32s var(--mn-ease-out)}
+@keyframes mnMenuIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+dialog#mnMenu::backdrop{background:rgba(0,0,0,.75)}
+body:has(dialog#mnMenu[open]){overflow:hidden!important}
+dialog#mnMenu.mn-menu *{box-sizing:border-box}
+dialog#mnMenu.mn-menu :focus-visible{outline:1.5px solid #ffffff;outline-offset:4px}
+
+.mn-menu-top{display:flex;align-items:flex-end;justify-content:space-between;height:var(--mn-header-h);padding:16px var(--mn-margin);flex-shrink:0}
+.mn-menu-top .mn-wordmark{display:inline-flex;align-items:center;color:#ffffff!important;text-decoration:none!important;transition:opacity .25s var(--mn-ease-std)}
+.mn-menu-top .mn-wordmark:hover{opacity:.55}
+.mn-menu-top .mn-wordmark svg{display:block;width:210px;height:34px}
+@media screen and (max-width:767px){.mn-menu-top .mn-wordmark svg{width:170px;height:28px}}
+.mn-header-tools{display:flex;align-items:center;gap:4px;flex-shrink:0;margin-bottom:-10px}
+.mn-tool{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 8px;border:0;background:transparent;color:#ffffff!important;font-family:var(--mn-font-sans);font-size:14px;font-weight:400;letter-spacing:.03em;cursor:pointer;text-decoration:none!important;transition:opacity .3s var(--mn-ease-std)}
+.mn-tool:hover{opacity:.5}
+
+.mn-menu-body{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:36px var(--mn-margin) 40px;gap:32px;max-width:1200px;width:100%}
+.mn-menu-primary{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.mn-menu-primary a{color:#ffffff!important;text-decoration:none!important;font-family:var(--mn-font-sans)!important;font-size:clamp(32px,4.2vw,52px)!important;font-weight:400!important;line-height:1.12!important;letter-spacing:-.035em!important;text-transform:none!important;transition:opacity .28s var(--mn-ease-std)}
+.mn-menu-primary a:hover{opacity:.5}
+
+.mn-menu-groups{display:flex;flex-direction:column;width:100%}
+.mn-menu-groups details{border-bottom:1px solid rgba(255,255,255,.30)}
+.mn-menu-groups summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:14px 0;cursor:pointer;color:#ffffff;font-family:var(--mn-font-sans)!important;font-size:18px;font-weight:300;line-height:1.4;letter-spacing:.01em;transition:opacity .25s}
+.mn-menu-groups summary::-webkit-details-marker{display:none}
+.mn-menu-groups summary:hover{opacity:.65}
+.mn-menu-groups summary span.mn-arrow{font-size:16px;transition:transform .28s var(--mn-ease-out)}
+.mn-menu-groups details[open] summary span.mn-arrow{transform:rotate(90deg)}
+.mn-menu-sublinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 24px;padding:4px 0 20px}
+.mn-menu-sublinks a{color:#cccccc!important;text-decoration:none!important;font-family:var(--mn-font-sans)!important;font-size:15px!important;font-weight:300!important;line-height:1.45!important;letter-spacing:.01em;padding:4px 0;transition:color .2s}
+.mn-menu-sublinks a:hover{color:#ffffff!important}
+
+.mn-menu-search{width:100%;margin-top:8px}
+.mn-search-field{position:relative;display:flex;align-items:center;border-bottom:1px solid rgba(255,255,255,.30);transition:border-color .2s}
+.mn-search-field:focus-within{border-bottom-color:#ffffff}
+.mn-search-field input{width:100%;height:48px;padding:8px 44px 8px 0;background:transparent;border:0;color:#ffffff;font-family:var(--mn-font-sans)!important;font-size:20px;font-weight:300;letter-spacing:.01em}
+.mn-search-field input::placeholder{color:#777777}
+dialog#mnMenu.mn-menu .mn-search-field input:focus,dialog#mnMenu.mn-menu .mn-search-field input:focus-visible{outline:none!important}
+.mn-search-field svg{position:absolute;right:4px;color:#cccccc;pointer-events:none}
+.mn-search-meta{display:block;margin-top:10px;font-family:var(--mn-font-condensed);font-size:12.8px;letter-spacing:.05em;color:#b2b2b2}
+.mn-search-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 24px;margin-top:10px;max-height:280px;overflow-y:auto}
+.mn-search-results a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.14);color:#ffffff!important;text-decoration:none!important;font-family:var(--mn-font-sans)!important;font-size:15px!important;font-weight:300!important;line-height:1.4!important}
+.mn-search-results a:hover{opacity:.65}
+.mn-search-results small{font-family:var(--mn-font-condensed);font-size:11.5px;letter-spacing:.05em;color:#9a9a9a;white-space:nowrap}
+
+.mn-menu-foot{display:flex;flex-wrap:wrap;align-items:center;gap:20px;padding-top:16px;font-size:13px;line-height:1.5;color:#b2b2b2}
+.mn-menu-foot a{color:#cccccc!important;text-decoration:none!important;font-family:var(--mn-font-sans)!important;font-size:13px!important;font-weight:300!important;transition:color .2s}
+.mn-menu-foot a:hover{color:#ffffff!important}
+@media (prefers-reduced-motion:reduce){dialog#mnMenu.mn-menu[open]{animation:none}}
+
   </style>
 </head>
 <body class="path-frontpage page-node-type-component-homepage">
@@ -333,7 +421,7 @@ body.noscroll .evx-wa-concierge{opacity:0;pointer-events:none}
       <!-- ==================== SABİT ÜST MENÜ (ŞEFFAF -> BEYAZ + ALTIN EVOXGOLD LOGOSU) ==================== -->
       <header class="header header--visible" id="evoxHeader">
         <nav class="header__nav" aria-label="Ana gezinme menüsü">
-          <button class="header__menu-toggle header__aside" type="button" id="menuOpenBtn" aria-label="Menüyü aç" aria-expanded="false" aria-controls="evoxNavDrawer">
+          <button class="header__menu-toggle header__aside" type="button" id="menuOpenBtn" aria-label="Menüyü aç" aria-expanded="false" aria-controls="mnMenu">
             <i class="header__menu-toggle-icon" aria-hidden="true"></i>
           </button>
 
@@ -351,42 +439,92 @@ body.noscroll .evx-wa-concierge{opacity:0;pointer-events:none}
         </nav>
       </header>
 
-      <!-- ==================== YANDAN AÇILIR ÇEKMECE MENÜ VE ARKA PLAN KATMANI ==================== -->
-      <div class="navigation__overlay" id="evoxNavOverlay" aria-hidden="true"></div>
-      <div class="navigation navigation--hidden" id="evoxNavDrawer" role="dialog" aria-modal="true" aria-label="Site haritası menüsü" aria-hidden="true">
-        <button class="navigation__menu-toggle" type="button" id="menuCloseBtn" aria-label="Menüyü kapat">
-          <i class="navigation__menu-toggle-icon" aria-hidden="true"></i>
-          <span class="navigation__menu-toggle-span">KAPAT</span>
-        </button>
-        <div class="navigation__scroll-area">
-          <menu class="navigation__menu">
-            <li class="navigation__menu-item">
-              <a href="#mucevherat-koleksiyonu" data-open-cat="all" title="Koleksiyonlar">Koleksiyonlar</a>
-              <ul>
-                <li class="navigation__sub-menu"><a href="#mucevherat-koleksiyonu" data-open-cat="kulce-gram" title="Külçe &amp; Gram Altın">Külçe &amp; Gram Altın <span class="nav-cat-count">16</span></a></li>
-                <li class="navigation__sub-menu"><a href="#mucevherat-koleksiyonu" data-open-cat="ziynet-ata" title="Ziynet &amp; Ata Altın">Ziynet &amp; Ata Altın <span class="nav-cat-count">18</span></a></li>
-                <li class="navigation__sub-menu"><a href="#mucevherat-koleksiyonu" data-open-cat="ipli-takilar" title="İpli Altın Takılar">İpli Altın Takılar <span class="nav-cat-count">9</span></a></li>
-                <li class="navigation__sub-menu"><a href="#mucevherat-koleksiyonu" data-open-cat="ajda-22k" title="22 Ayar Ajda Bilezikler">22 Ayar Ajda Bilezikler <span class="nav-cat-count">7</span></a></li>
-                <li class="navigation__sub-menu"><a href="#mucevherat-koleksiyonu" data-open-cat="burma-22k" title="22 Ayar Burma Bilezikler">22 Ayar Burma Bilezikler <span class="nav-cat-count">5</span></a></li>
-                <li class="navigation__sub-menu"><a href="#mucevherat-koleksiyonu" data-open-cat="kombin-setler" title="22 Ayar Kombin Setler">22 Ayar Kombin Setler <span class="nav-cat-count">14</span></a></li>
-                <li class="navigation__sub-menu"><a href="#mucevherat-koleksiyonu" data-open-cat="bilezik-14k" title="14 Ayar Altın Bilezikler">14 Ayar Altın Bilezikler <span class="nav-cat-count">8</span></a></li>
-              </ul>
-            </li>
-            <li class="navigation__menu-item">
-              <a href="#hakkimizda" title="Kurumsal">Kurumsal</a>
-              <ul>
-                <li class="navigation__sub-menu"><a href="#hakkimizda" title="Hakkımızda">Hakkımızda</a></li>
-                <li class="navigation__sub-menu"><a href="#misyonumuz" title="Misyonumuz">Misyonumuz</a></li>
-                <li class="navigation__sub-menu"><a href="/yasal/islem-rehberi.html" title="İşlem Rehberi">İşlem Rehberi</a></li>
-                <li class="navigation__sub-menu"><a href="/yasal/" title="Yasal ve Uyum Belgeleri">Yasal &amp; Uyum <span class="nav-cat-count">15</span></a></li>
-              </ul>
-            </li>
-            <li class="navigation__menu-item">
-              <a href="/iletisim/" title="İletişim">İletişim</a>
-            </li>
-          </menu>
+      <!-- ==================== TAM EKRAN MİMARİ AÇILIR MENÜ (dialog#mnMenu) ==================== -->
+      <dialog id="mnMenu" class="mn-menu" aria-label="Ana menü">
+        <div class="mn-menu-top">
+          <a class="mn-wordmark" href="#top" data-mn-close aria-label="EVOXGOLD Ana Sayfa">
+            <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="210" height="34" viewBox="0 0 268 44" aria-hidden="true">
+              <text x="0" y="32" text-anchor="start" fill="#FFFFFF" font-family="Marcellus, Georgia, 'Times New Roman', serif" font-size="40" font-weight="400" letter-spacing="3.0">EVOXGOLD<tspan font-family="Inter, sans-serif" font-size="8" letter-spacing="0" dx="-1" dy="0.2">&#174;</tspan></text>
+            </svg>
+          </a>
+          <div class="mn-header-tools">
+            <a class="mn-tool" href="#mucevherat-koleksiyonu" data-open-cat="all" aria-label="Tüm koleksiyon">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="10" y="1" width="5" height="5" rx="1"/><rect x="1" y="10" width="5" height="5" rx="1"/><rect x="10" y="10" width="5" height="5" rx="1"/></svg>
+            </a>
+            <button type="button" id="menuCloseBtn" class="mn-tool" data-mn-close aria-label="Menüyü kapat">&#10005;</button>
+          </div>
         </div>
-      </div>
+        <div class="mn-menu-body">
+          <nav id="primary-nav" class="mn-menu-primary" aria-label="Ana menü">
+            <a href="#mucevherat-koleksiyonu" data-open-cat="kulce-gram">Külçe &amp; Gram Altın</a>
+            <a href="#mucevherat-koleksiyonu" data-open-cat="ziynet-ata">Ziynet &amp; Ata Altın</a>
+            <a href="#mucevherat-koleksiyonu" data-open-cat="kombin-setler">22 Ayar Bilezikler</a>
+            <a href="#mucevherat-koleksiyonu" data-open-cat="all">Tüm Koleksiyon</a>
+            <a href="#hakkimizda" data-mn-close>Hakkımızda</a>
+            <a href="#misyonumuz" data-mn-close>Misyonumuz</a>
+            <a href="/iletisim/">İletişim</a>
+          </nav>
+          <div class="mn-menu-groups">
+            <details>
+              <summary><span>Koleksiyonlar</span><span class="mn-arrow" aria-hidden="true">&rarr;</span></summary>
+              <div class="mn-menu-sublinks">
+                <a href="#mucevherat-koleksiyonu" data-open-cat="kulce-gram">Külçe &amp; Gram Altın (16)</a>
+                <a href="#mucevherat-koleksiyonu" data-open-cat="ziynet-ata">Ziynet &amp; Ata Altın (18)</a>
+                <a href="#mucevherat-koleksiyonu" data-open-cat="ipli-takilar">İpli Altın Takılar (9)</a>
+                <a href="#mucevherat-koleksiyonu" data-open-cat="ajda-22k">22 Ayar Ajda Bilezikler (7)</a>
+                <a href="#mucevherat-koleksiyonu" data-open-cat="burma-22k">22 Ayar Burma Bilezikler (5)</a>
+                <a href="#mucevherat-koleksiyonu" data-open-cat="kombin-setler">22 Ayar Kombin Setler (14)</a>
+                <a href="#mucevherat-koleksiyonu" data-open-cat="bilezik-14k">14 Ayar Altın Bilezikler (8)</a>
+              </div>
+            </details>
+            <details>
+              <summary><span>Kurumsal</span><span class="mn-arrow" aria-hidden="true">&rarr;</span></summary>
+              <div class="mn-menu-sublinks">
+                <a href="#hakkimizda" data-mn-close>Hakkımızda (1997 İzmir)</a>
+                <a href="#misyonumuz" data-mn-close>Misyonumuz</a>
+                <a href="#miras-atolye" data-mn-close>İzmir 1997 Mirası</a>
+                <a href="/yasal/islem-rehberi.html">İşlem Rehberi (W02)</a>
+                <a href="/yasal/banka-odemesi-ve-teslim.html">Banka &amp; Teslim (W04)</a>
+              </div>
+            </details>
+            <details>
+              <summary><span>Yasal &amp; Uyum</span><span class="mn-arrow" aria-hidden="true">&rarr;</span></summary>
+              <div class="mn-menu-sublinks">
+                <a href="/yasal/">Tüm Yasal Belgeler (15)</a>
+                <a href="/yasal/iletisim.html">İletişim &amp; Künye (W01)</a>
+                <a href="/yasal/musteri-kvkk.html">Müşteri KVKK (W09)</a>
+                <a href="/yasal/cerezler.html">Çerez Politikası (W10)</a>
+                <a href="/yasal/cayma-formu.html">Cayma Formu (W08)</a>
+                <a href="/yasal/kisisel-veri-haklari.html">Kişisel Veri Hakları (W11)</a>
+              </div>
+            </details>
+            <details>
+              <summary><span>İletişim &amp; Mağaza</span><span class="mn-arrow" aria-hidden="true">&rarr;</span></summary>
+              <div class="mn-menu-sublinks">
+                <a href="/iletisim/">İletişim Formu</a>
+                <a href="tel:+905419305372">+90 541 930 53 72</a>
+                <a href="mailto:info@evoxgold.com">info@evoxgold.com</a>
+                <a href="https://wa.me/905419305372?text=Merhaba%20EVOXGOLD%2C%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer">WhatsApp Bilgi Hattı</a>
+                <a href="https://www.google.com/maps/search/?api=1&amp;query=Efeler+Mahallesi+Menderes+Caddesi+No+231+Buca+%C4%B0zmir" target="_blank" rel="noopener noreferrer">Buca / İzmir Mağaza</a>
+              </div>
+            </details>
+          </div>
+          <div class="mn-menu-search">
+            <div class="mn-search-field">
+              <input type="search" id="mn-query" aria-label="Sitede ürün, ayar, kod veya sayfa ara" placeholder="Ürün, ayar, kod veya sayfa ara...">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m16.5 16.5 5 5"/></svg>
+            </div>
+            <output id="mn-count" class="mn-search-meta"></output>
+            <nav id="mn-results" class="mn-search-results" aria-label="Arama sonuçları"></nav>
+          </div>
+          <div class="mn-menu-foot">
+            <a href="tel:+905419305372">+90 541 930 53 72</a>
+            <a href="mailto:info@evoxgold.com">info@evoxgold.com</a>
+            <a href="https://wa.me/905419305372?text=Merhaba%20EVOXGOLD%2C%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer">WhatsApp &#8599;</a>
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=Efeler+Mahallesi+Menderes+Caddesi+No+231+Buca+%C4%B0zmir" target="_blank" rel="noopener noreferrer">Buca / İzmir</a>
+          </div>
+        </div>
+      </dialog>
 
       <!-- ==================== SABİT SONRAKİ BÖLÜM OK BUTONU ==================== -->
       <button type="button" class="next-screen" id="nextScreenBtn" aria-label="Sonraki bölüme geç">
@@ -1111,22 +1249,30 @@ body.noscroll .evx-wa-concierge{opacity:0;pointer-events:none}
     updateHeaderOnScroll();
 
     /* ----------------------------------------------------------------------
-       2. YANDAN AÇILIR ÇEKMECE MENÜ (MENÜ / KAPAT / KATMAN / ESC)
+       2. TAM EKRAN MİMARİ MENÜ (dialog#mnMenu + ESC + ANLIK ARAMA)
        ---------------------------------------------------------------------- */
     const menuOpenBtn = document.getElementById("menuOpenBtn");
     const menuCloseBtn = document.getElementById("menuCloseBtn");
-    const navDrawer = document.getElementById("evoxNavDrawer");
-    const navOverlay = document.getElementById("evoxNavOverlay");
+    const mnMenu = document.getElementById("mnMenu");
     let drawerOpen = false;
 
     function setDrawerState(open) {
       drawerOpen = Boolean(open);
-      navDrawer.classList.toggle("navigation--hidden", !drawerOpen);
-      navOverlay.classList.toggle("navigation__overlay--visible", drawerOpen);
-      document.body.classList.toggle("noscroll", drawerOpen);
-      menuOpenBtn.setAttribute("aria-expanded", String(drawerOpen));
-      navDrawer.setAttribute("aria-hidden", String(!drawerOpen));
-      navOverlay.setAttribute("aria-hidden", String(!drawerOpen));
+      if (drawerOpen) {
+        if (mnMenu && !mnMenu.open) {
+          if (typeof mnMenu.showModal === "function") mnMenu.showModal();
+          else mnMenu.setAttribute("open", "");
+        }
+        document.body.classList.add("noscroll");
+        menuOpenBtn.setAttribute("aria-expanded", "true");
+      } else {
+        if (mnMenu && mnMenu.open) {
+          if (typeof mnMenu.close === "function") mnMenu.close();
+          else mnMenu.removeAttribute("open");
+        }
+        document.body.classList.remove("noscroll");
+        menuOpenBtn.setAttribute("aria-expanded", "false");
+      }
     }
 
     menuOpenBtn.addEventListener("click", function (e) {
@@ -1134,26 +1280,31 @@ body.noscroll .evx-wa-concierge{opacity:0;pointer-events:none}
       setDrawerState(!drawerOpen);
     });
 
-    menuCloseBtn.addEventListener("click", function (e) {
-      e.currentTarget.blur();
-      setDrawerState(false);
-    });
-
-    navOverlay.addEventListener("click", function () {
-      setDrawerState(false);
-    });
-
-    navDrawer.querySelectorAll('a[href^="#"]').forEach(function (link) {
-      link.addEventListener("click", function () {
+    if (menuCloseBtn) {
+      menuCloseBtn.addEventListener("click", function (e) {
+        e.currentTarget.blur();
         setDrawerState(false);
       });
-    });
+    }
 
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && drawerOpen) {
-        setDrawerState(false);
-      }
-    });
+    if (mnMenu) {
+      mnMenu.addEventListener("close", function () {
+        drawerOpen = false;
+        document.body.classList.remove("noscroll");
+        menuOpenBtn.setAttribute("aria-expanded", "false");
+      });
+      mnMenu.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          setDrawerState(false);
+        }
+      });
+      mnMenu.querySelectorAll("[data-mn-close]").forEach(function (el) {
+        el.addEventListener("click", function () {
+          setDrawerState(false);
+        });
+      });
+    }
 
     /* ----------------------------------------------------------------------
        3. ANA VİTRİN FADE KARUSELİ (3 SLAYT, 1200ms GEÇİŞ, 8000ms OTO OYNATMA)
@@ -1635,8 +1786,12 @@ body.noscroll .evx-wa-concierge{opacity:0;pointer-events:none}
     }
 
     function openProductModalById(pid) {
-      const list = currentFiltered.length ? currentFiltered : EVOX_DATA.products;
-      const found = list.findIndex(function (p) { return p.id === pid; });
+      let list = currentFiltered.length ? currentFiltered : EVOX_DATA.products;
+      let found = list.findIndex(function (p) { return p.id === pid; });
+      if (found < 0) {
+        list = EVOX_DATA.products;
+        found = list.findIndex(function (p) { return p.id === pid; });
+      }
       modalIdx = found >= 0 ? found : 0;
       populateModal(list[modalIdx]);
       modalOpen = true;
@@ -1690,6 +1845,94 @@ body.noscroll .evx-wa-concierge{opacity:0;pointer-events:none}
 
     renderCategoryTabs();
     renderCatalogGrid();
+
+    // URL ?cat= parametresi ile doğrudan kategori aktivasyonu (ör. /iletisim/ menüsünden geçiş)
+    try {
+      const initCat = new URLSearchParams(window.location.search).get("cat");
+      if (initCat && (initCat === "all" || EVOX_DATA.categories.some(function (c) { return c.id === initCat; }))) {
+        selectCatalogCategory(initCat, false);
+      }
+    } catch (_e) {}
+
+    // Menü İçi Anlık Arama Motoru (77 Ürün + 7 Kategori + Kurumsal & Yasal Sayfalar)
+    (function initMenuSearch() {
+      const qInput = document.getElementById("mn-query");
+      const qCount = document.getElementById("mn-count");
+      const qResults = document.getElementById("mn-results");
+      if (!qInput || !qCount || !qResults) return;
+
+      const staticEntries = [
+        { title: "Hakkımızda (1997 İzmir Mirası)", meta: "Kurumsal", href: "#hakkimizda" },
+        { title: "Misyonumuz", meta: "Kurumsal", href: "#misyonumuz" },
+        { title: "İletişim & Mağaza", meta: "İletişim", href: "/iletisim/" },
+        { title: "İşlem Rehberi (W02)", meta: "Yasal & Uyum", href: "/yasal/islem-rehberi.html" },
+        { title: "Banka Ödemesi ve Fiziki Teslim (W04)", meta: "Yasal & Uyum", href: "/yasal/banka-odemesi-ve-teslim.html" },
+        { title: "İletişim ve Satıcı Bilgileri (W01)", meta: "Yasal & Uyum", href: "/yasal/iletisim.html" },
+        { title: "Müşteri KVKK Aydınlatma (W09)", meta: "Yasal & Uyum", href: "/yasal/musteri-kvkk.html" },
+        { title: "Çerez Politikası (W10)", meta: "Yasal & Uyum", href: "/yasal/cerezler.html" },
+        { title: "Cayma Formu (W08)", meta: "Yasal & Uyum", href: "/yasal/cayma-formu.html" },
+        { title: "Tüm Yasal Belgeler (15)", meta: "Yasal & Uyum", href: "/yasal/" }
+      ];
+
+      function normTr(s) {
+        return String(s || "").toLocaleLowerCase("tr-TR");
+      }
+
+      qInput.addEventListener("input", function () {
+        const raw = qInput.value.trim();
+        qResults.innerHTML = "";
+        if (!raw) {
+          qCount.textContent = "";
+          return;
+        }
+        const q = normTr(raw);
+        const hits = [];
+
+        EVOX_DATA.categories.forEach(function (c) {
+          if (normTr(c.name + " " + c.subtitle).indexOf(q) !== -1) {
+            hits.push({ title: c.name, meta: "Koleksiyon", catId: c.id });
+          }
+        });
+
+        EVOX_DATA.products.forEach(function (p) {
+          if (normTr(p.title + " " + p.code + " " + p.ayar + " " + p.gram + " " + p.catName).indexOf(q) !== -1) {
+            hits.push({ title: p.title, meta: p.code + " · " + p.ayar, pid: p.id });
+          }
+        });
+
+        staticEntries.forEach(function (st) {
+          if (normTr(st.title + " " + st.meta).indexOf(q) !== -1) {
+            hits.push(st);
+          }
+        });
+
+        qCount.textContent = hits.length ? (hits.length + " sonuç bulundu") : "Eşleşen sonuç bulunamadı";
+        hits.slice(0, 24).forEach(function (h) {
+          const a = document.createElement("a");
+          a.href = h.href || "#mucevherat-koleksiyonu";
+          const span = document.createElement("span");
+          span.textContent = h.title;
+          const sm = document.createElement("small");
+          sm.textContent = h.meta;
+          a.appendChild(span);
+          a.appendChild(sm);
+          a.addEventListener("click", function (ev) {
+            if (h.pid) {
+              ev.preventDefault();
+              setDrawerState(false);
+              openProductModalById(h.pid);
+            } else if (h.catId) {
+              ev.preventDefault();
+              setDrawerState(false);
+              selectCatalogCategory(h.catId, true);
+            } else if (h.href && h.href.charAt(0) === "#") {
+              setDrawerState(false);
+            }
+          });
+          qResults.appendChild(a);
+        });
+      });
+    })();
 
     /* ----------------------------------------------------------------------
        9. ÇEREZ BİLDİRİM BANDI (KALICI ONAY)
