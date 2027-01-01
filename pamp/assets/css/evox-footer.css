@@ -63,7 +63,7 @@
   --ef-muted: rgba(245, 242, 235, 0.64);
   --ef-faint: rgba(245, 242, 235, 0.44);
   --ef-line: rgba(255, 255, 255, 0.09);
-  --ef-sans: "Helvetica Neue", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --ef-sans: "Manrope", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --ef-cond: "Roboto Condensed", ui-sans-serif, system-ui, sans-serif;
   --ef-serif: "Marcellus", Georgia, "Times New Roman", serif;
   --ef-pad-x: clamp(20px, 6vw, 100px);
