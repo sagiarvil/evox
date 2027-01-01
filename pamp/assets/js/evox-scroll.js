@@ -165,7 +165,7 @@
       document.querySelectorAll('.contact-form .form-row, .form-submit-row, .info-contact li, .evx-trust-bar, .mn-footer-col').forEach(function (el) {
         el.classList.add('evx-enter');
       });
-      var mnFooter = document.querySelector('footer.mn-footer');
+      var mnFooter = document.querySelector('footer.mn-footer, footer.evx-lux-footer');
       if (mnFooter) {
         mnFooter.setAttribute('data-evx-shade', 'footer');
         ensureVeil(mnFooter);
@@ -187,11 +187,21 @@
       ylMain.querySelectorAll('.yl-safe, .yl-card, .yl-sheet article h2, .yl-sheet article p, .yl-sheet article blockquote, .yl-sheet article ul, .yl-sheet article table, .yl-more').forEach(function (el) {
         el.classList.add('evx-enter');
       });
-      var ylFooter = document.querySelector('footer.yl-footer');
+      var ylFooter = document.querySelector('footer.yl-footer, footer.evx-lux-footer');
       if (ylFooter) {
         ylFooter.setAttribute('data-evx-shade', 'footer');
         ensureVeil(ylFooter);
       }
+    }
+
+    // 3b. Unified Luxury Footer across all pages (including Homepage)
+    var luxFooter = document.querySelector('footer.evx-lux-footer');
+    if (luxFooter) {
+      luxFooter.setAttribute('data-evx-shade', 'footer');
+      ensureVeil(luxFooter);
+      luxFooter.querySelectorAll('.evx-lux-footer__brand-block, .evx-lux-footer__concierge, .evx-lux-footer__col, .evx-lux-footer__ribbon').forEach(function (el) {
+        el.classList.add('evx-enter');
+      });
     }
 
     // 4. Masked heading reveals (DOM-only, zero inline style attributes for strict CSP)
@@ -535,8 +545,14 @@
       resizeObs.observe(document.body);
     }
 
-    // Intercept smooth hash anchor clicks with Lenis expoInOut glide
+    // Intercept smooth hash anchor clicks & [data-evx-top] back-to-top buttons with Lenis expoInOut glide
     document.addEventListener('click', function (ev) {
+      var topBtn = ev.target && ev.target.closest ? ev.target.closest('[data-evx-top]') : null;
+      if (topBtn) {
+        ev.preventDefault();
+        scrollToTarget(0, 1300);
+        return;
+      }
       var link = ev.target && ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
       if (!link || link.hasAttribute('data-open-cat')) return;
       var href = link.getAttribute('href');

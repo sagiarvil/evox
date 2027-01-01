@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://p.typekit.net" crossorigin>
   <link rel="stylesheet" href="https://use.typekit.net/zeq4quq.css">
   <link rel="stylesheet" href="./assets/css/evox-scroll.css">
+  <link rel="stylesheet" href="./assets/css/evox-footer.css">
   <style id="evoxgold-verbatim-styles">
 svelte-scroller-outer.svelte-xdbafy{display:block;position:relative}svelte-scroller-background.svelte-xdbafy{display:block;position:relative;width:100%}svelte-scroller-foreground.svelte-xdbafy{display:block;position:relative;z-index:2}svelte-scroller-foreground.svelte-xdbafy:after{content:" ";display:block;clear:both}svelte-scroller-background-container.svelte-xdbafy{display:block;position:absolute;width:100%;max-width:100%;pointer-events:none;will-change:transform}
 @font-face{font-family:swiper-icons;src:url(data:application/font-woff;charset=utf-8;base64,\ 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);font-weight:400;font-style:normal}:root{--swiper-theme-color:#007aff}.swiper{margin-left:auto;margin-right:auto;position:relative;overflow:hidden;list-style:none;padding:0;z-index:1}.swiper-vertical>.swiper-wrapper{flex-direction:column}.swiper-wrapper{position:relative;width:100%;height:100%;z-index:1;display:flex;transition-property:transform;box-sizing:content-box}.swiper-android .swiper-slide,.swiper-wrapper{transform:translate(0)}.swiper-pointer-events{touch-action:pan-y}.swiper-pointer-events.swiper-vertical{touch-action:pan-x}.swiper-slide{flex-shrink:0;width:100%;height:100%;position:relative;transition-property:transform}.swiper-slide-invisible-blank{visibility:hidden}.swiper-autoheight,.swiper-autoheight .swiper-slide{height:auto}.swiper-autoheight .swiper-wrapper{align-items:flex-start;transition-property:transform,height}.swiper-3d,.swiper-3d.swiper-css-mode .swiper-wrapper{perspective:1200px}.swiper-3d .swiper-cube-shadow,.swiper-3d .swiper-slide,.swiper-3d .swiper-slide-shadow,.swiper-3d .swiper-slide-shadow-bottom,.swiper-3d .swiper-slide-shadow-left,.swiper-3d .swiper-slide-shadow-right,.swiper-3d .swiper-slide-shadow-top,.swiper-3d .swiper-wrapper{transform-style:preserve-3d}.swiper-3d .swiper-slide-shadow,.swiper-3d .swiper-slide-shadow-bottom,.swiper-3d .swiper-slide-shadow-left,.swiper-3d .swiper-slide-shadow-right,.swiper-3d .swiper-slide-shadow-top{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:10}.swiper-3d .swiper-slide-shadow{background:rgba(0,0,0,.15)}.swiper-3d .swiper-slide-shadow-left{background-image:linear-gradient(to left,rgba(0,0,0,.5),rgba(0,0,0,0))}.swiper-3d .swiper-slide-shadow-right{background-image:linear-gradient(to right,rgba(0,0,0,.5),rgba(0,0,0,0))}.swiper-3d .swiper-slide-shadow-top{background-image:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0))}.swiper-3d .swiper-slide-shadow-bottom{background-image:linear-gradient(to bottom,rgba(0,0,0,.5),rgba(0,0,0,0))}.swiper-css-mode>.swiper-wrapper{overflow:auto;scrollbar-width:none;-ms-overflow-style:none}.swiper-css-mode>.swiper-wrapper::-webkit-scrollbar{display:none}.swiper-css-mode>.swiper-wrapper>.swiper-slide{scroll-snap-align:start start}.swiper-horizontal.swiper-css-mode>.swiper-wrapper{scroll-snap-type:x mandatory}.swiper-vertical.swiper-css-mode>.swiper-wrapper{scroll-snap-type:y mandatory}.swiper-centered>.swiper-wrapper:before{content:"";flex-shrink:0;order:9999}.swiper-centered.swiper-horizontal>.swiper-wrapper>.swiper-slide:first-child{margin-inline-start:var(--swiper-centered-offset-before)}.swiper-centered.swiper-horizontal>.swiper-wrapper:before{height:100%;min-height:1px;width:var(--swiper-centered-offset-after)}.swiper-centered.swiper-vertical>.swiper-wrapper>.swiper-slide:first-child{margin-block-start:var(--swiper-centered-offset-before)}.swiper-centered.swiper-vertical>.swiper-wrapper:before{width:100%;min-width:1px;height:var(--swiper-centered-offset-after)}.swiper-centered>.swiper-wrapper>.swiper-slide{scroll-snap-align:center center}.swiper-pagination{position:absolute;text-align:center;transition:.3s opacity;transform:translate(0);z-index:10}.swiper-pagination.swiper-pagination-hidden{opacity:0}.swiper-horizontal>.swiper-pagination-bullets,.swiper-pagination-bullets.swiper-pagination-horizontal,.swiper-pagination-custom,.swiper-pagination-fraction{bottom:10px;left:0;width:100%}.swiper-pagination-bullets-dynamic{overflow:hidden;font-size:0}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{transform:scale(.33);position:relative}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active,.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-main{transform:scale(1)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-prev{transform:scale(.66)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-prev-prev{transform:scale(.33)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-next{transform:scale(.66)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-next-next{transform:scale(.33)}.swiper-pagination-bullet{width:var(--swiper-pagination-bullet-width,var(--swiper-pagination-bullet-size,8px));height:var(--swiper-pagination-bullet-height,var(--swiper-pagination-bullet-size,8px));display:inline-block;border-radius:50%;background:var(--swiper-pagination-bullet-inactive-color,#000);opacity:var(--swiper-pagination-bullet-inactive-opacity, .2)}button.swiper-pagination-bullet{border:none;margin:0;padding:0;box-shadow:none;-webkit-appearance:none;appearance:none}.swiper-pagination-clickable .swiper-pagination-bullet{cursor:pointer}.swiper-pagination-bullet:only-child{display:none!important}.swiper-pagination-bullet-active{opacity:var(--swiper-pagination-bullet-opacity, 1);background:var(--swiper-pagination-color,var(--swiper-theme-color))}.swiper-pagination-vertical.swiper-pagination-bullets,.swiper-vertical>.swiper-pagination-bullets{right:10px;top:50%;transform:translateY(-50%)}.swiper-pagination-vertical.swiper-pagination-bullets .swiper-pagination-bullet,.swiper-vertical>.swiper-pagination-bullets .swiper-pagination-bullet{margin:var(--swiper-pagination-bullet-vertical-gap,6px) 0;display:block}.swiper-pagination-vertical.swiper-pagination-bullets.swiper-pagination-bullets-dynamic,.swiper-vertical>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic{top:50%;transform:translateY(-50%);width:8px}.swiper-pagination-vertical.swiper-pagination-bullets.swiper-pagination-bullets-dynamic .swiper-pagination-bullet,.swiper-vertical>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{display:inline-block;transition:.2s transform,.2s top}.swiper-horizontal>.swiper-pagination-bullets .swiper-pagination-bullet,.swiper-pagination-horizontal.swiper-pagination-bullets .swiper-pagination-bullet{margin:0 var(--swiper-pagination-bullet-horizontal-gap,4px)}.swiper-horizontal>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic,.swiper-pagination-horizontal.swiper-pagination-bullets.swiper-pagination-bullets-dynamic{left:50%;transform:translate(-50%);white-space:nowrap}.swiper-horizontal>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic .swiper-pagination-bullet,.swiper-pagination-horizontal.swiper-pagination-bullets.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{transition:.2s transform,.2s left}.swiper-horizontal.swiper-rtl>.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{transition:.2s transform,.2s right}.swiper-pagination-progressbar{background:rgba(0,0,0,.25);position:absolute}.swiper-pagination-progressbar .swiper-pagination-progressbar-fill{background:var(--swiper-pagination-color,var(--swiper-theme-color));position:absolute;left:0;top:0;width:100%;height:100%;transform:scale(0);transform-origin:left top}.swiper-rtl .swiper-pagination-progressbar .swiper-pagination-progressbar-fill{transform-origin:right top}.swiper-horizontal>.swiper-pagination-progressbar,.swiper-pagination-progressbar.swiper-pagination-horizontal,.swiper-pagination-progressbar.swiper-pagination-vertical.swiper-pagination-progressbar-opposite,.swiper-vertical>.swiper-pagination-progressbar.swiper-pagination-progressbar-opposite{width:100%;height:4px;left:0;top:0}.swiper-horizontal>.swiper-pagination-progressbar.swiper-pagination-progressbar-opposite,.swiper-pagination-progressbar.swiper-pagination-horizontal.swiper-pagination-progressbar-opposite,.swiper-pagination-progressbar.swiper-pagination-vertical,.swiper-vertical>.swiper-pagination-progressbar{width:4px;height:100%;left:0;top:0}.swiper-pagination-lock{display:none}:root{--swiper-navigation-size:44px}.swiper-button-next,.swiper-button-prev{position:absolute;top:50%;width:calc(var(--swiper-navigation-size)/ 44 * 27);height:var(--swiper-navigation-size);margin-top:calc(0px - (var(--swiper-navigation-size)/ 2));z-index:10;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--swiper-navigation-color,var(--swiper-theme-color))}.swiper-button-next.swiper-button-disabled,.swiper-button-prev.swiper-button-disabled{opacity:.35;cursor:auto;pointer-events:none}.swiper-button-next:after,.swiper-button-prev:after{font-family:swiper-icons;font-size:var(--swiper-navigation-size);text-transform:none!important;letter-spacing:0;text-transform:none;font-variant:initial;line-height:1}.swiper-button-prev,.swiper-rtl .swiper-button-next{left:10px;right:auto}.swiper-button-prev:after,.swiper-rtl .swiper-button-next:after{content:"prev"}.swiper-button-next,.swiper-rtl .swiper-button-prev{right:10px;left:auto}.swiper-button-next:after,.swiper-rtl .swiper-button-prev:after{content:"next"}.swiper-button-lock{display:none}
@@ -222,7 +223,7 @@ html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abb
 .evx-modal__wa:hover,.evx-modal__wa:focus-visible{background:#cfa04f;border-color:#cfa04f;color:#1b1d1f;transform:translateY(-2px);outline:none}
 .evx-modal__wa:hover svg,.evx-modal__wa:focus-visible svg{fill:#1b1d1f}
 
-/* === EVOXGOLD Kurumsal WhatsApp Concierge Butonu (Obsidyen + Altın · Sıfır Standart Yeşil) === */
+/* === EVOXGOLD Kurumsal WhatsApp Danışma Butonu (Obsidyen + Altın · Sıfır Standart Yeşil) === */
 .evx-wa-concierge{position:fixed;right:2.8rem;bottom:2.8rem;z-index:940;display:inline-flex;align-items:center;gap:1.3rem;padding:.95rem 2.1rem .95rem 1.05rem;background:linear-gradient(135deg,rgba(34,36,38,.96) 0%,rgba(22,24,26,.98) 100%);border:1px solid rgba(207,160,79,.58);border-radius:999px;color:#f6f5f2;text-decoration:none;box-shadow:0 16px 40px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .32s cubic-bezier(.22,1,.36,1),border-color .28s ease,box-shadow .32s ease}
 .evx-wa-concierge:hover,.evx-wa-concierge:focus-visible{transform:translateY(-3px);border-color:#cfa04f;box-shadow:0 22px 48px rgba(0,0,0,.44),0 0 0 1px rgba(207,160,79,.32);outline:none}
 .evx-wa-concierge__icon{position:relative;width:4rem;height:4rem;border-radius:50%;background:rgba(207,160,79,.13);border:1px solid rgba(207,160,79,.55);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .28s ease,border-color .28s ease}
@@ -1013,103 +1014,129 @@ dialog#mnMenu.mn-menu .mn-search-field input:focus,dialog#mnMenu.mn-menu .mn-sea
       </main>
 
       <!-- ==================== YUKARI ÇIK BUTONU VE ALT BİLGİ (FOOTER) ==================== -->
-      <div class="footer__arrow">
-        <button class="arrow-up" id="scrollTopBtn" type="button" aria-label="Yukarı çık">
-          <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="67px" height="67px" viewBox="0 0 67 67" preserveAspectRatio="xMaxYMax"><defs><filter x="-24.5%" y="-24.5%" width="149.0%" height="149.0%" filterUnits="objectBoundingBox" id="filter-1"><feoffset dx="0" dy="2" in="SourceAlpha" result="shadowOffsetOuter1"></feoffset><fegaussianblur stdDeviation="2" in="shadowOffsetOuter1" result="shadowBlurOuter1"></fegaussianblur><fecolormatrix values="0 0 0 0 0   0 0 0 0 0   0 0 0 0 0  0 0 0 0.2 0" type="matrix" in="shadowBlurOuter1" result="shadowMatrixOuter1"></fecolormatrix><femerge><femergenode in="shadowMatrixOuter1"></femergenode><femergenode in="SourceGraphic"></femergenode></femerge></filter></defs>
-    <g id="Desktop" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g id="EVOXGOLD_Homepage" transform="translate(-1502.000000, -7040.000000)"><g id="Arrow_Carousel_UP" transform="translate(1511.000000, 7049.000000)" filter="url(#filter-1)"><circle id="Oval" fill="#333E48" cx="24.5" cy="24.5" r="24.5"></circle><path d="M24.102044,15.1687508 L20.1809875,18.9687728 C19.9570967,19.1926008 19.9310904,19.5558755 20.1583723,19.8172067 C20.3607783,20.0504097 20.7565412,20.0562718 20.9770335,19.8406443 L23.9211156,16.9874266 L23.9211156,33.3999972 C23.9211156,33.7316488 24.1800587,34 24.5000634,34 C24.8200682,34 25.0790113,33.7316398 25.0790113,33.3999972 L25.0790113,16.9874266 L28.0230934,19.8406443 C28.2435914,20.0562703 28.6291938,20.0410362 28.8417545,19.8172067 C29.0656452,19.5804876 29.0464213,19.1890638 28.8191394,18.9687728 L24.8980828,15.1687508 C24.7646527,15.0281251 24.6357471,15.002343 24.5000562,15 C24.3666406,15 24.1879888,15.0843754 24.102044,15.1687508 Z" id="Path" fill="#cfa04f" fill-rule="nonzero"></path></g></g></g></svg>
-        </button>
-      </div>
-
-      <footer class="footer" id="iletisim">
-        <div class="footer__container">
-          <div class="footer__logo-container">
-            <a class="footer__logo" href="#top" id="footerLogoLink" aria-label="EVOXGOLD Ana Sayfa">
-              <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="232px" height="38px" viewBox="0 0 232 38" aria-hidden="true"><text x="116" y="26.6" text-anchor="middle" fill="#CFA04F" font-family="Marcellus, Georgia, 'Times New Roman', serif" font-size="36.7" font-weight="400" letter-spacing="2.8">EVOXGOLD<tspan font-family="aktiv-grotesk, sans-serif" font-size="7.1" letter-spacing="0" dx="-1.2" dy="0.2">&#174;</tspan></text><text x="116" y="35.6" text-anchor="middle" fill="#FEFEFE" font-family="aktiv-grotesk, San Francisco, Verdana, sans-serif" font-size="8.6" font-weight="400" letter-spacing="0.3">K&#305;ymetli Madenler &amp; Sanat K&#252;l&#231;eleri</text></svg>
+      <footer class="evx-lux-footer" id="iletisim" aria-label="EVOXGOLD Kurumsal Alt Bilgi">
+      <div class="evx-lux-footer__watermark" aria-hidden="true">EVOXGOLD</div>
+      <div class="evx-lux-footer__wrap">
+        <div class="evx-lux-footer__top">
+          <div class="evx-lux-footer__brand-block">
+            <a class="evx-lux-footer__logo" href="#top" aria-label="EVOXGOLD Ana Sayfa">
+              <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="264" height="44" viewBox="0 0 268 44" aria-hidden="true">
+                <text x="0" y="30.8" text-anchor="start" fill="#CFA04F" font-family="Marcellus, Georgia, 'Times New Roman', serif" font-size="40.5" font-weight="400" letter-spacing="3.2">EVOXGOLD<tspan font-family="Inter, sans-serif" font-size="8.2" letter-spacing="0" dx="-1.2" dy="0.2">&#174;</tspan></text>
+                <text x="2" y="41.4" text-anchor="start" fill="#F5F2EB" font-family="Inter, Helvetica Neue, sans-serif" font-size="9.2" font-weight="300" letter-spacing="1.35">KIYMETLİ MADENLER &amp; SANAT KÜLÇELERİ</text>
+              </svg>
             </a>
+            <p class="evx-lux-footer__eyebrow">İzmir · 1997&#8217;den Bugüne · Babadan Oğula İki Kuşak Miras</p>
+            <p class="evx-lux-footer__manifesto">24 ayar 999,9 milyem uluslararası külçe altından T.C. Darphane darplı ziynet ve 22/14 ayar seçkin mücevherata uzanan değişmeyen güven, hassas ayar disiplini ve mağazada kontrollü teslim standardı.</p>
+            <div class="evx-lux-footer__metrics" aria-label="EVOXGOLD Kurumsal Ölçek">
+              <div class="evx-lux-footer__metric">
+                <strong>1997</strong>
+                <span>İzmir Kuruluş</span>
+              </div>
+              <div class="evx-lux-footer__metric">
+                <strong>999,9</strong>
+                <span>Küresel Saflık</span>
+              </div>
+              <div class="evx-lux-footer__metric">
+                <strong>77 Eser</strong>
+                <span>Özgün Koleksiyon</span>
+              </div>
+            </div>
           </div>
 
-          <div class="footer__navigation">
-            <div class="footer__menu" id="footerMenu">
-              <ul class="footer__navigation-group footer__navigation-group--hidden-small">
-                <li class="footer__navigation-item">
-                  <a href="#hakkimizda">Kurumsal</a>
-                  <ul class="footer__navigation-subgroup">
-                    <li class="footer__navigation-subitem"><a href="#hakkimizda">Hakkımızda</a></li>
-                    <li class="footer__navigation-subitem"><a href="#misyonumuz">Misyonumuz</a></li>
-                    <li class="footer__navigation-subitem"><a href="#miras-atolye">İzmir 1997 Mirası</a></li>
-                    <li class="footer__navigation-subitem"><a href="/iletisim/">İletişim</a></li>
-                  </ul>
-                </li>
-              </ul>
-
-              <ul class="footer__navigation-group footer__navigation-group--hidden-small">
-                <li class="footer__navigation-item">
-                  <a href="#mucevherat-koleksiyonu" data-open-cat="all">Koleksiyonlar</a>
-                  <ul class="footer__navigation-subgroup">
-                    <li class="footer__navigation-subitem"><a href="#mucevherat-koleksiyonu" data-open-cat="kulce-gram">Külçe &amp; Gram Altın</a></li>
-                    <li class="footer__navigation-subitem"><a href="#mucevherat-koleksiyonu" data-open-cat="ziynet-ata">Ziynet &amp; Ata Altın</a></li>
-                    <li class="footer__navigation-subitem"><a href="#mucevherat-koleksiyonu" data-open-cat="ipli-takilar">İpli Altın Takılar</a></li>
-                    <li class="footer__navigation-subitem"><a href="#mucevherat-koleksiyonu" data-open-cat="ajda-22k">22 Ayar Ajda Bilezikler</a></li>
-                    <li class="footer__navigation-subitem"><a href="#mucevherat-koleksiyonu" data-open-cat="burma-22k">22 Ayar Burma Bilezikler</a></li>
-                    <li class="footer__navigation-subitem"><a href="#mucevherat-koleksiyonu" data-open-cat="kombin-setler">22 Ayar Kombin Setler</a></li>
-                    <li class="footer__navigation-subitem"><a href="#mucevherat-koleksiyonu" data-open-cat="bilezik-14k">14 Ayar Altın Bilezikler</a></li>
-                  </ul>
-                </li>
-              </ul>
-
-              <ul class="footer__navigation-group footer__navigation-group--hidden-small">
-                <li class="footer__navigation-item">
-                  <a href="/yasal/islem-rehberi.html">İşlem &amp; Güvenlik</a>
-                  <ul class="footer__navigation-subgroup">
-                    <li class="footer__navigation-subitem"><a href="/yasal/islem-rehberi.html">İşlem Rehberi (W02)</a></li>
-                    <li class="footer__navigation-subitem"><a href="/yasal/urun-fiyat-tedarik.html">Ürün, Fiyat &amp; Tedarik (W03)</a></li>
-                    <li class="footer__navigation-subitem"><a href="/yasal/banka-odemesi-ve-teslim.html">Banka &amp; Teslim (W04)</a></li>
-                    <li class="footer__navigation-subitem"><a href="/yasal/kimlik-ve-temsil.html">Kimlik &amp; Temsil (W05)</a></li>
-                  </ul>
-                </li>
-              </ul>
-
-              <ul class="footer__navigation-group footer__navigation-group--hidden-small">
-                <li class="footer__navigation-item">
-                  <a href="/yasal/cayma-ve-geri-odeme.html">Tüketici &amp; Sözleşme</a>
-                  <ul class="footer__navigation-subgroup">
-                    <li class="footer__navigation-subitem"><a href="/yasal/cayma-ve-geri-odeme.html">Cayma &amp; Geri Ödeme (W06)</a></li>
-                    <li class="footer__navigation-subitem"><a href="/yasal/ayip-gecikme-basvuru.html">Ayıp &amp; Başvuru (W07)</a></li>
-                    <li class="footer__navigation-subitem"><a href="/yasal/cayma-formu.html">Cayma Formu (W08)</a></li>
-                    <li class="footer__navigation-subitem"><a href="/yasal/on-bilgilendirme.html">Ön Bilgilendirme (S01)</a></li>
-                    <li class="footer__navigation-subitem"><a href="/yasal/mesafeli-satis-sozlesmesi.html">Mesafeli Satış (S02)</a></li>
-                    <li class="footer__navigation-subitem"><a href="/yasal/magaza-satis-sozlesmesi.html">Mağaza Satışı (S03)</a></li>
-                  </ul>
-                </li>
-              </ul>
-
-              <ul class="footer__navigation-group footer__navigation-group--hidden-small">
-                <li class="footer__navigation-item">
-                  <a href="/yasal/">KVKK &amp; Yasal</a>
-                  <ul class="footer__navigation-subgroup">
-                    <li class="footer__navigation-subitem"><a href="/yasal/">Tüm Yasal Belgeler (15)</a></li>
-                    <li class="footer__navigation-subitem"><a href="/yasal/iletisim.html">İletişim &amp; Künye (W01)</a></li>
-                    <li class="footer__navigation-subitem"><a href="/yasal/musteri-kvkk.html">Müşteri KVKK (W09)</a></li>
-                    <li class="footer__navigation-subitem"><a href="/yasal/cerezler.html">Çerez Politikası (W10)</a></li>
-                    <li class="footer__navigation-subitem"><a href="/yasal/kisisel-veri-haklari.html">Kişisel Veri Hakları (W11)</a></li>
-                    <li class="footer__navigation-subitem"><a href="/yasal/site-kullanimi.html">Site Kullanımı (W12)</a></li>
-                  </ul>
-                </li>
-              </ul>
+          <div class="evx-lux-footer__concierge">
+            <div>
+              <p class="evx-lux-footer__concierge-kicker">Özel Müşteri Masası &amp; Teslim Noktası</p>
+              <h2 class="evx-lux-footer__concierge-title">İzmir Buca Merkez Mağaza</h2>
+              <p class="evx-lux-footer__address">
+                <a href="https://www.google.com/maps/search/?api=1&amp;query=Efeler+Mahallesi+Menderes+Caddesi+No+231+Buca+%C4%B0zmir" target="_blank" rel="noopener noreferrer">Efeler Mahallesi, Menderes Caddesi No: 231/B, Buca / İZMİR &#8599;</a>
+              </p>
             </div>
 
-            <button class="footer__toggle" id="footerToggleBtn" type="button" aria-label="Alt menüyü aç veya kapat" aria-expanded="false"></button>
-          </div>
+            <div class="evx-lux-footer__direct-row">
+              <a href="tel:+905419305372">+90 541 930 53 72</a>
+              <a href="mailto:info@evoxgold.com">info@evoxgold.com</a>
+              <a href="mailto:destek@evoxgold.com">destek@evoxgold.com</a>
+            </div>
 
-          <div class="footer__info footer__info--clean" id="yasal">
-            <p class="footer__entity"><strong>EVOX KIYMETLİ MADENLER TİCARET LİMİTED ŞİRKETİ</strong> · Efeler Mahallesi, Menderes Caddesi No: 231/B, Buca / İZMİR</p>
-            <div class="footer__copyright">
-              <p class="footer__copyright-text">© EVOXGOLD 2027</p>
-              <p class="footer__copyright-text">Tüm Hakları Saklıdır</p>
+            <div class="evx-lux-footer__ctas">
+              <a class="evx-lux-btn evx-lux-btn--gold" href="https://wa.me/905419305372?text=Merhaba%20EVOXGOLD%2C%20kurumsal%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer">WhatsApp Danışma &#8599;</a>
+              <a class="evx-lux-btn evx-lux-btn--ghost" href="/iletisim/">İletişim &amp; Randevu &rarr;</a>
             </div>
           </div>
         </div>
-      </footer>
+
+        <nav class="evx-lux-footer__grid" aria-label="Alt bilgi site haritası">
+          <div class="evx-lux-footer__col">
+            <h3 class="evx-lux-footer__col-head"><span class="evx-lux-footer__col-num">01</span><span>Koleksiyonlar</span></h3>
+            <ul class="evx-lux-footer__list">
+              <li><a href="#mucevherat-koleksiyonu" data-open-cat="kulce-gram">Külçe &amp; Gram Altın</a></li>
+              <li><a href="#mucevherat-koleksiyonu" data-open-cat="ziynet-ata">Ziynet &amp; Ata Altın</a></li>
+              <li><a href="#mucevherat-koleksiyonu" data-open-cat="ipli-takilar">İpli Altın Takılar</a></li>
+              <li><a href="#mucevherat-koleksiyonu" data-open-cat="ajda-22k">22 Ayar Ajda Bilezikler</a></li>
+              <li><a href="#mucevherat-koleksiyonu" data-open-cat="burma-22k">22 Ayar Burma Bilezikler</a></li>
+              <li><a href="#mucevherat-koleksiyonu" data-open-cat="kombin-setler">22 Ayar Kombin Setler</a></li>
+              <li><a href="#mucevherat-koleksiyonu" data-open-cat="bilezik-14k">14 Ayar Altın Bilezikler</a></li>
+            </ul>
+          </div>
+
+          <div class="evx-lux-footer__col">
+            <h3 class="evx-lux-footer__col-head"><span class="evx-lux-footer__col-num">02</span><span>Kurumsal</span></h3>
+            <ul class="evx-lux-footer__list">
+              <li><a href="#top">Ana Sayfa</a></li>
+              <li><a href="#hakkimizda">Hakkımızda</a></li>
+              <li><a href="#misyonumuz">Misyonumuz</a></li>
+              <li><a href="#miras-atolye">İzmir 1997 Mirası</a></li>
+              <li><a href="/iletisim/">İletişim &amp; Randevu</a></li>
+              <li><a href="/yasal/iletisim.html">İletişim &amp; Künye (W01)</a></li>
+              <li><a href="/yasal/site-kullanimi.html">Site Kullanımı (W12)</a></li>
+            </ul>
+          </div>
+
+          <div class="evx-lux-footer__col">
+            <h3 class="evx-lux-footer__col-head"><span class="evx-lux-footer__col-num">03</span><span>İşlem &amp; Sözleşme</span></h3>
+            <ul class="evx-lux-footer__list">
+              <li><a href="/yasal/islem-rehberi.html">İşlem Rehberi (W02)</a></li>
+              <li><a href="/yasal/urun-fiyat-tedarik.html">Ürün, Fiyat &amp; Tedarik (W03)</a></li>
+              <li><a href="/yasal/banka-odemesi-ve-teslim.html">Banka &amp; Teslim (W04)</a></li>
+              <li><a href="/yasal/kimlik-ve-temsil.html">Kimlik &amp; Temsil (W05)</a></li>
+              <li><a href="/yasal/on-bilgilendirme.html">Ön Bilgilendirme (S01)</a></li>
+              <li><a href="/yasal/mesafeli-satis-sozlesmesi.html">Mesafeli Satış (S02)</a></li>
+              <li><a href="/yasal/magaza-satis-sozlesmesi.html">Mağaza Satışı (S03)</a></li>
+            </ul>
+          </div>
+
+          <div class="evx-lux-footer__col">
+            <h3 class="evx-lux-footer__col-head"><span class="evx-lux-footer__col-num">04</span><span>KVKK &amp; Yasal</span></h3>
+            <ul class="evx-lux-footer__list">
+              <li><a href="/yasal/">Tüm Yasal Belgeler (15)</a></li>
+              <li><a href="/yasal/cayma-ve-geri-odeme.html">Cayma &amp; Geri Ödeme (W06)</a></li>
+              <li><a href="/yasal/ayip-gecikme-basvuru.html">Ayıp &amp; Başvuru (W07)</a></li>
+              <li><a href="/yasal/cayma-formu.html">Cayma Formu (W08)</a></li>
+              <li><a href="/yasal/musteri-kvkk.html">Müşteri KVKK (W09)</a></li>
+              <li><a href="/yasal/cerezler.html">Çerez Politikası (W10)</a></li>
+              <li><a href="/yasal/kisisel-veri-haklari.html">Kişisel Veri Hakları (W11)</a></li>
+            </ul>
+          </div>
+        </nav>
+
+        <div class="evx-lux-footer__ribbon" role="note" aria-label="Mağazada kontrollü teslim ve tahsilat standardı">
+          <p><strong>KONTROLLÜ MAĞAZA TESLİM STANDARDI:</strong> Tüm kıymetli maden ve mücevherat teslimatları kargo veya kurye kapalı olarak yalnızca Efeler Mah. Menderes Cad. No: 231/B, Buca / İZMİR mağazamızda müşteriyle birlikte tartılarak ve kontrol edilerek elden gerçekleştirilir. Tahsilat yalnızca şirket ticari banka hesaplarına Havale / EFT / FAST ile yapılır.</p>
+        </div>
+
+        <div class="evx-lux-footer__bottom">
+          <div class="evx-lux-footer__legal-meta">
+            <p class="evx-lux-footer__copy">&copy; 2027 EVOXGOLD&#174; &middot; EVOX KIYMETLİ MADENLER TİCARET LİMİTED ŞİRKETİ</p>
+            <p class="evx-lux-footer__registry">İzmir Ticaret Odası (İZTO) &middot; NACE 47.77.01 &middot; KVKK Başvuru: kvkk@evoxgold.com</p>
+          </div>
+          <div class="evx-lux-footer__bottom-right">
+            <span class="evx-lux-footer__origin">İzmir &middot; 1997&#8217;den Bugüne</span>
+            <button type="button" class="evx-lux-top-btn" id="scrollTopBtn" data-evx-top aria-label="Yukarı çık">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
 
       <!-- ==================== EVOXGOLD LÜKS ÜRÜN İNCELEME MODALI (SIFIR FİYAT · OPTİK BÜYÜTEÇLİ) ==================== -->
       <div class="evx-modal" id="evxProductModal" role="dialog" aria-modal="true" aria-labelledby="evxModalTitle" aria-hidden="true">
@@ -1558,7 +1585,7 @@ dialog#mnMenu.mn-menu .mn-search-field input:focus,dialog#mnMenu.mn-menu .mn-sea
     const footerGroups = Array.from(document.querySelectorAll("#footerMenu .footer__navigation-group"));
     let footerMobileOpen = false;
 
-    footerToggleBtn.addEventListener("click", function () {
+    if (footerToggleBtn) footerToggleBtn.addEventListener("click", function () {
       footerMobileOpen = !footerMobileOpen;
       footerToggleBtn.classList.toggle("footer__toggle--active", footerMobileOpen);
       footerToggleBtn.setAttribute("aria-expanded", String(footerMobileOpen));
