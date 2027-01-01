@@ -456,3 +456,110 @@ test('EVOX API serves admin.html & hukuki-evrak-yazdir.html and enforces GİB bu
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('EVOX Admin scrypt password auth, HttpOnly session cookie, logout revocation and brute-force rate limit', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'evox-auth-test-'));
+  const prevDataDir = process.env.EVOX_DATA_DIR;
+  const prevToken = process.env.EVOX_API_TOKEN;
+  const prevHash = process.env.EVOX_ADMIN_PASSWORD_HASH;
+  const prevSecret = process.env.EVOX_SESSION_SECRET;
+  const apiPath = require.resolve('../evox-api');
+
+  const crypto = require('crypto');
+  const salt = crypto.randomBytes(16).toString('hex');
+  const testSecret = crypto.randomBytes(32).toString('hex');
+  const testPass = 'evox-unit-test-pin-987654';
+  const testHash = `scrypt$${salt}$${crypto.scryptSync(testPass, salt, 64).toString('hex')}`;
+
+  delete require.cache[apiPath];
+  process.env.EVOX_DATA_DIR = tmpDir;
+  process.env.EVOX_API_TOKEN = '';
+  process.env.EVOX_ADMIN_PASSWORD_HASH = testHash;
+  process.env.EVOX_SESSION_SECRET = testSecret;
+
+  const { server, store, verifyAdminPassword } = require('../evox-api');
+  assert.equal(verifyAdminPassword(testPass, testHash), true);
+  assert.equal(verifyAdminPassword('000000', testHash), false);
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  try {
+    // 1. Health reveals authRequired=true, authenticated=false
+    const h0 = await (await fetch(`${baseUrl}/api/health`)).json();
+    assert.equal(h0.ok, true);
+    assert.equal(h0.authRequired, true);
+    assert.equal(h0.authenticated, false);
+
+    // 2. Unauthenticated workspace call is strictly 401
+    const unauthWs = await fetch(`${baseUrl}/api/workspace`);
+    assert.equal(unauthWs.status, 401);
+
+    // 3. Wrong password returns 401
+    const badLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Real-IP': '198.51.100.10' },
+      body: JSON.stringify({ password: 'wrong' }),
+    });
+    assert.equal(badLogin.status, 401);
+
+    // 4. Correct password returns 200 and sets HttpOnly SameSite=Strict cookie
+    const goodLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Real-IP': '198.51.100.10' },
+      body: JSON.stringify({ password: testPass }),
+    });
+    assert.equal(goodLogin.status, 200);
+    const setCookie = goodLogin.headers.get('set-cookie') || '';
+    assert.match(setCookie, /evox_admin_session=v1\./);
+    assert.match(setCookie, /HttpOnly/i);
+    assert.match(setCookie, /SameSite=Strict/i);
+    const cookiePair = setCookie.split(';')[0];
+
+    // 5. Authenticated session accesses /api/workspace & /api/health reports authenticated=true
+    const authWs = await fetch(`${baseUrl}/api/workspace`, { headers: { Cookie: cookiePair } });
+    assert.equal(authWs.status, 200);
+    const h1 = await (await fetch(`${baseUrl}/api/health`, { headers: { Cookie: cookiePair } })).json();
+    assert.equal(h1.authenticated, true);
+
+    // 6. Logout revokes token nonce so replaying old cookie fails with 401
+    const logoutRes = await fetch(`${baseUrl}/api/auth/logout`, {
+      method: 'POST',
+      headers: { Cookie: cookiePair },
+    });
+    assert.equal(logoutRes.status, 200);
+    const replayWs = await fetch(`${baseUrl}/api/workspace`, { headers: { Cookie: cookiePair } });
+    assert.equal(replayWs.status, 401);
+
+    // 7. Brute-force rate limiter blocks after 8 consecutive wrong attempts
+    for (let i = 0; i < 8; i++) {
+      const r = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Real-IP': '198.51.100.99' },
+        body: JSON.stringify({ password: `bad-${i}` }),
+      });
+      assert.equal(r.status, 401);
+    }
+    const blocked = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Real-IP': '198.51.100.99' },
+      body: JSON.stringify({ password: testPass }),
+    });
+    assert.equal(blocked.status, 429);
+    assert.equal(store.verifyAuditChain().valid, true);
+  } finally {
+    if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+    delete require.cache[apiPath];
+    if (prevDataDir === undefined) delete process.env.EVOX_DATA_DIR;
+    else process.env.EVOX_DATA_DIR = prevDataDir;
+    if (prevToken === undefined) delete process.env.EVOX_API_TOKEN;
+    else process.env.EVOX_API_TOKEN = prevToken;
+    if (prevHash === undefined) delete process.env.EVOX_ADMIN_PASSWORD_HASH;
+    else process.env.EVOX_ADMIN_PASSWORD_HASH = prevHash;
+    if (prevSecret === undefined) delete process.env.EVOX_SESSION_SECRET;
+    else process.env.EVOX_SESSION_SECRET = prevSecret;
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

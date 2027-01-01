@@ -716,15 +716,51 @@ async function createVault(){
  }catch(e){toast('Şifreleme kaydedilemedi. '+e.message,true)}finally{busy=false}
 }
 const EVOX_SERVER_ENABLED=location.protocol==='http:'||location.protocol==='https:';
-let serverMode=false,serverClockOffsetMs=0;
+let serverMode=false,serverAuthRequired=false,serverAuthenticated=false,serverClockOffsetMs=0;
 async function evoxApiFetch(path,opts={}){
  const headers={'Content-Type':'application/json',...(opts.headers||{})};
  const tok=sessionStorage.getItem('evox_api_token')||'';
  if(tok)headers['Authorization']='Bearer '+tok;
- const res=await fetch(path,{...opts,headers});
+ const res=await fetch(path,{credentials:'same-origin',...opts,headers});
  const data=await res.json().catch(()=>({}));
- if(!res.ok)throw Error(data.error||('Sunucu hatası: HTTP '+res.status));
+ if(!res.ok){
+  const err=Error(data.error||('Sunucu hatası: HTTP '+res.status));
+  err.status=res.status;
+  if(res.status===401&&serverAuthRequired&&!String(path).startsWith('/api/auth/')){
+   serverAuthenticated=false;
+   showServerLogin('Oturum süreniz doldu. Yeniden giriş yapın.');
+  }
+  throw err
+ }
  return data
+}
+function showServerLogin(msg=''){
+ locked=true;
+ $('#root').innerHTML='<div class="entrywrap"><form id="evoxAdminLoginForm" class="panel entry form" autocomplete="off"><div class="brand">'+logo+'<div><div class="brandname">EVOX</div><span class="brandline">KIYMETLİ MADENLER</span></div></div><h2>Yönetim Paneli Girişi</h2><p class="sub">EVOXGOLD canlı sunucu oturumu korumalıdır. Devam etmek için yönetici şifresini girin.</p>'+field('pass','Yönetici şifresi','','required autocomplete="current-password" inputmode="numeric" placeholder="Şifrenizi girin"','password')+'<p class="red sub" role="status">'+esc(msg)+'</p><button class="btn primary" type="submit">Giriş Yap</button></form></div>';
+ const form=$('#evoxAdminLoginForm'),passEl=$('input[name="pass"]',form),errEl=$('.red',form),btn=$('button[type="submit"]',form);
+ if(passEl)setTimeout(()=>passEl.focus(),20);
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const pw=String(passEl?.value||'').trim();
+  if(!pw){errEl.textContent='Lütfen yönetici şifresini girin.';passEl?.focus();return}
+  btn.disabled=true;errEl.textContent='';
+  try{
+   await evoxApiFetch('/api/auth/login',{method:'POST',body:JSON.stringify({password:pw})});
+   serverAuthenticated=true;locked=false;
+   if(passEl)passEl.value='';
+   await init();
+  }catch(err){
+   errEl.textContent=err.message||'Hatalı şifre. Tekrar deneyin.';
+   if(passEl){passEl.value='';passEl.focus()}
+   btn.disabled=false
+  }
+ };
+}
+async function serverLogout(){
+ if(busy||importing)return;
+ try{await evoxApiFetch('/api/auth/logout',{method:'POST'})}catch{}
+ serverAuthenticated=false;state=null;
+ showServerLogin('Güvenli çıkış yapıldı.');
 }
 function evoxStripBlobs(val){
  if(val instanceof Blob)return null;
@@ -745,7 +781,7 @@ async function evoxUploadSource(blob,meta={}){
 async function evoxFetchSource(sha){
  if(!serverMode||!/^[0-9a-f]{64}$/i.test(String(sha||'')))return null;
  const headers={};const tok=sessionStorage.getItem('evox_api_token')||'';if(tok)headers['Authorization']='Bearer '+tok;
- const res=await fetch('/api/evidence/source/'+sha,{headers});
+ const res=await fetch('/api/evidence/source/'+sha,{credentials:'same-origin',headers});
  if(!res.ok)return null;
  return res.blob()
 }
@@ -786,7 +822,10 @@ async function init(){
    const health=await evoxApiFetch('/api/health');
    if(health&&health.ok&&health.storageBackend==='EVOX_SERVER_APPEND_ONLY'){
     serverMode=true;
+    serverAuthRequired=Boolean(health.authRequired);
+    serverAuthenticated=Boolean(health.authenticated);
     if(health.serverUtc){const st=Date.parse(health.serverUtc);if(Number.isFinite(st))serverClockOffsetMs=st-Date.now()}
+    if(serverAuthRequired&&!serverAuthenticated){return showServerLogin()}
     const ws=await evoxApiFetch('/api/workspace');
     const serverEmpty=!ws.exists||!ws.workspace||(Number(ws.workspace.rev||0)===0&&(!Array.isArray(ws.workspace.rows)||ws.workspace.rows.length===0));
     if(serverEmpty&&localVal&&!localVal.vault&&Array.isArray(localVal.rows)&&localVal.rows.length){
@@ -801,7 +840,10 @@ async function init(){
      val=saved.workspace
     }
    }
-  }catch(e){console.warn('evox-api erişilemedi, yerel moda geçiliyor:',e.message);serverMode=false}
+  }catch(e){
+   if(e&&e.status===401){serverMode=true;serverAuthRequired=true;serverAuthenticated=false;return showServerLogin('Devam etmek için yönetici şifresini girin.')}
+   console.warn('evox-api erişilemedi, yerel moda geçiliyor:',e.message);serverMode=false
+  }
  }
  if(!serverMode){
   try{val=localVal;if(!val)val=await transaction(s=>s||seed())}
@@ -887,7 +929,7 @@ function bankLogo(b){
 function render(){
  hidePop();document.title='EVOX · '+title();
  const nav=([k,t,i])=>'<button class="nav '+(tab===k?'on':'')+'" data-act="nav" data-id="'+k+'" title="'+t+'">'+I(i)+'<span>'+t+'</span></button>';
- $('#root').innerHTML='<aside><div class="brand">'+logo+'<div><div class="brandname">EVOX</div><span class="brandline">KIYMETLİ MADENLER</span></div></div><div class="grouplabel">İŞLEMLER</div>'+menu.slice(0,6).map(nav).join('')+'<div class="sep"></div><div class="grouplabel">YÖNETİM</div>'+menu.slice(6).map(nav).join('')+'<div class="spacer"></div><button data-act="help" class="nav">'+I('help')+'<span>Yardım</span></button><button class="org" data-act="nav" data-id="settings"><span class="sq">'+I('building')+'</span><span class="trunc"><b>EVOX Merkez</b><small>Buca, İzmir</small></span>'+I('right','sm')+'</button></aside><main><header><div class="crumb">'+icon('nav-toggle','panel','Menüyü aç veya daralt')+'<span class="vr"></span><span class="home">'+(menu.slice(0,6).some(m=>m[0]===tab)?'İşlemler':'Yönetim')+'</span>'+I('right','sm')+'<span class="now">'+title()+'</span></div><div class="row navright">'+(vaultKey?icon('lock','shield','Kasayı kilitle'):'')+'<button class="demo" data-act="help"><i class="dot"></i>'+(serverMode?'EVOX Sunucu Aktif':'Yerel Mod')+'</button><span class="vr bigonly"></span><span class="row bigonly">'+I('calendar')+longDate()+'</span><span class="vr"></span><button data-act="profile" class="row" aria-label="Kullanıcı menüsü"><span class="user">EV</span>'+I('down','sm bigonly')+'</button></div></header>'+(volatile?'<div class="notice">Tarayıcı yerel depolamayı engelledi. Bu oturumdaki değişiklikler sayfa kapanınca kaybolur.</div>':'')+'<div class="content"><div class="spread pagehead"><h1>'+title()+'</h1><div class="actions">'+(tab!=='settings'&&tab!=='ongoru'?B('export','<span>CSV İndir</span>','tray','export','','title="CSV olarak dışa aktar"'):'')+(tab==='inv'?B('export-xls','<span>Excel (.xls)</span>','excel','out')+B('acc-whatsapp','<span>Muhasebe WA</span>','whatsapp','out')+B('batch','Toplu Fatura Sistemi','stack','primary'):many()?B('add','Havale ekle','plus','primary'):tab==='kokpit'?B('batch','Toplu Fatura','stack','out')+B('add','Havale ekle','plus','primary'):'')+'</div></div>'+(tab==='pay'?'<div id="market">'+marketStrip()+'</div>':'')+'<div id="stats"></div><div id="mainsection"></div></div></main>';
+ $('#root').innerHTML='<aside><div class="brand">'+logo+'<div><div class="brandname">EVOX</div><span class="brandline">KIYMETLİ MADENLER</span></div></div><div class="grouplabel">İŞLEMLER</div>'+menu.slice(0,6).map(nav).join('')+'<div class="sep"></div><div class="grouplabel">YÖNETİM</div>'+menu.slice(6).map(nav).join('')+'<div class="spacer"></div><button data-act="help" class="nav">'+I('help')+'<span>Yardım</span></button><button class="org" data-act="nav" data-id="settings"><span class="sq">'+I('building')+'</span><span class="trunc"><b>EVOX Merkez</b><small>Buca, İzmir</small></span>'+I('right','sm')+'</button></aside><main><header><div class="crumb">'+icon('nav-toggle','panel','Menüyü aç veya daralt')+'<span class="vr"></span><span class="home">'+(menu.slice(0,6).some(m=>m[0]===tab)?'İşlemler':'Yönetim')+'</span>'+I('right','sm')+'<span class="now">'+title()+'</span></div><div class="row navright">'+(vaultKey?icon('lock','shield','Kasayı kilitle'):'')+(serverAuthRequired?icon('server-logout','shield','Oturumu kapat'):'')+'<button class="demo" data-act="help"><i class="dot"></i>'+(serverMode?'EVOX Sunucu Aktif':'Yerel Mod')+'</button><span class="vr bigonly"></span><span class="row bigonly">'+I('calendar')+longDate()+'</span><span class="vr"></span><button data-act="profile" class="row" aria-label="Kullanıcı menüsü"><span class="user">EV</span>'+I('down','sm bigonly')+'</button></div></header>'+(volatile?'<div class="notice">Tarayıcı yerel depolamayı engelledi. Bu oturumdaki değişiklikler sayfa kapanınca kaybolur.</div>':'')+'<div class="content"><div class="spread pagehead"><h1>'+title()+'</h1><div class="actions">'+(tab!=='settings'&&tab!=='ongoru'?B('export','<span>CSV İndir</span>','tray','export','','title="CSV olarak dışa aktar"'):'')+(tab==='inv'?B('export-xls','<span>Excel (.xls)</span>','excel','out')+B('acc-whatsapp','<span>Muhasebe WA</span>','whatsapp','out')+B('batch','Toplu Fatura Sistemi','stack','primary'):many()?B('add','Havale ekle','plus','primary'):tab==='kokpit'?B('batch','Toplu Fatura','stack','out')+B('add','Havale ekle','plus','primary'):'')+'</div></div>'+(tab==='pay'?'<div id="market">'+marketStrip()+'</div>':'')+'<div id="stats"></div><div id="mainsection"></div></div></main>';
  if(tab==='settings')return settings();
  if(tab==='kokpit')return renderKokpit();
  if(tab==='ongoru')return renderFeasibility();
@@ -2458,7 +2500,7 @@ async function act(btn){
  case 'nav-toggle': if(matchMedia('(max-width:1050px)').matches){if(document.body.classList.contains('openNav'))navClose();else{document.body.classList.add('openNav');$('#root').insertAdjacentHTML('beforeend','<div class="veil" data-act="nav-close"></div>')}}else document.body.classList.toggle('collapsed');break;
  case 'nav-close':navClose();break;
  case 'nav':go(id);break;
- case 'profile':showPop(btn,'<div style="padding:12px"><b>EVOX Yönetimi</b><small class="block">EVOX · Demo kullanıcısı</small></div><div class="sep"></div>'+choice('nav','Ayarlar','gear','settings')+choice('help','Yardım','help'));break;
+ case 'profile':showPop(btn,'<div style="padding:12px"><b>EVOX Yönetimi</b><small class="block">'+(serverMode?'EVOXGOLD · Canlı Sunucu':'EVOX · Yerel Mod')+'</small></div><div class="sep"></div>'+choice('nav','Ayarlar','gear','settings')+choice('help','Yardım','help')+(serverAuthRequired?'<div class="sep"></div>'+choice('server-logout','Güvenli çıkış','shield'):''));break;
  case 'help':navClose();help();break;
  case 'help-doc':modal('Yasal dosya içeriği','EVOX · Havale',note('İşlem tarafları, ürünler, gramaj, havale, teslim beyanı, fatura, işlem geçmişi ve evrakların tam sayfa kopyaları aynı dosyada yer alır.')+note('Evrak yükle → Kontrol kaydı adımında yalnızca yaptığınız kontrolleri kaydedin. Sürümü kilitle ile PDF ve kaynak evrakları sabitleyin. Harici zaman kanıtını ayrıca isteyebilirsiniz.'),B('close','Tamam','check','primary'));break;
  case 'close':if($('#record.invoice-lines'))invoice(find(editId));else closeModal();break;
@@ -2516,6 +2558,7 @@ async function act(btn){
  case 'vault':enableVault();break;
  case 'vault-confirm':await createVault();break;
  case 'lock':if(!busy&&!importing)location.reload();break;
+ case 'server-logout':await serverLogout();break;
  case 'download-file':{let f=find(activeFile).files[id];saveAs(f.blob,f.name);break}
  case 'delete-file':confirmBox('Ek kaldırılsın mı?','Evrak çalışma kopyasından kaldırılacak. Kilitli sürümler korunur.','Eki kaldır','delete-file-yes',id,true);break;
  case 'delete-file-yes':if(await commit(s=>{let x=find(activeFile,s);const old=x.files[id];delete x.files[id];delete x.review;audit(x,'Evrak kaldırıldı · '+old.name+' · '+(old.sha||'').slice(0,16))})){paint();files(find(activeFile));toast('Ek kaldırıldı.')}break;

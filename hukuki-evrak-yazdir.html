@@ -751,9 +751,13 @@
     const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
     const tok = sessionStorage.getItem('evox_api_token') || '';
     if (tok) headers['Authorization'] = 'Bearer ' + tok;
-    const res = await fetch(path, { ...opts, headers });
+    const res = await fetch(path, { credentials: 'same-origin', ...opts, headers });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+    if (!res.ok) {
+      const err = new Error(data.error || ('HTTP ' + res.status));
+      err.status = res.status;
+      throw err;
+    }
     return data;
   }
 
@@ -831,7 +835,7 @@
             const headers = {};
             const tok = sessionStorage.getItem('evox_api_token') || '';
             if (tok) headers['Authorization'] = 'Bearer ' + tok;
-            const res = await fetch('/api/evidence/source/' + f.sha, { headers });
+            const res = await fetch('/api/evidence/source/' + f.sha, { credentials: 'same-origin', headers });
             if (res.ok) blob = await res.blob();
           } catch {}
         }
@@ -2783,6 +2787,10 @@
       if (isHttp) {
         try {
           this.serverHealth = await apiFetch('/api/health');
+          if (this.serverHealth && this.serverHealth.authRequired && !this.serverHealth.authenticated) {
+            location.replace('/admin');
+            return;
+          }
           this.compliance = await apiFetch('/api/compliance/config');
           const wsRes = await apiFetch('/api/workspace');
           if (wsRes.exists && wsRes.workspace && Array.isArray(wsRes.workspace.rows) && wsRes.workspace.rows.length) {

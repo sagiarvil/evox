@@ -43,11 +43,148 @@ const HOST = process.env.EVOX_HOST || '127.0.0.1';
 const PORT = Number(process.env.EVOX_PORT || 8785);
 const MAX_BODY_BYTES = Number(process.env.EVOX_MAX_BODY_BYTES || 32 * 1024 * 1024);
 const API_TOKEN = process.env.EVOX_API_TOKEN || '';
+const ADMIN_PASSWORD_HASH = process.env.EVOX_ADMIN_PASSWORD_HASH || '';
+const SESSION_SECRET = process.env.EVOX_SESSION_SECRET
+  || crypto.createHash('sha256').update(`evox-sess:${ADMIN_PASSWORD_HASH}:${API_TOKEN}:${HOST}:${PORT}`).digest('hex');
+const SESSION_TTL_SEC = Math.max(300, Number(process.env.EVOX_SESSION_TTL_SEC || 43200));
+const SESSION_COOKIE_NAME = 'evox_admin_session';
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_FAILS = 8;
 const ALLOWED_ORIGINS = (process.env.EVOX_ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
 const STATIC_DIR = path.resolve(process.env.EVOX_STATIC_DIR || path.join(__dirname, '..'));
 
 const store = new EvidenceStore(process.env.EVOX_DATA_DIR || path.join(__dirname, '..', 'vps-data'));
 const engine = new BankTransferEngine();
+const revokedNonces = new Map();
+const loginFailures = new Map();
+
+function hashAdminPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(String(password ?? ''), salt, 64).toString('hex');
+  return `scrypt$${salt}$${derived}`;
+}
+
+function verifyAdminPassword(password, storedHash) {
+  const raw = String(storedHash || '');
+  const parts = raw.split('$');
+  if (parts.length !== 3 || parts[0] !== 'scrypt' || !parts[1] || !parts[2]) return false;
+  try {
+    const expected = Buffer.from(parts[2], 'hex');
+    if (expected.length !== 64) return false;
+    const actual = crypto.scryptSync(String(password ?? ''), parts[1], 64);
+    if (actual.length !== expected.length) return false;
+    return crypto.timingSafeEqual(actual, expected);
+  } catch {
+    return false;
+  }
+}
+
+function parseCookies(req) {
+  const out = {};
+  const header = String(req.headers.cookie || '');
+  if (!header) return out;
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (k) out[k] = decodeURIComponent(v);
+  }
+  return out;
+}
+
+function pruneRevokedNonces(nowSec) {
+  for (const [nonce, exp] of revokedNonces.entries()) {
+    if (exp <= nowSec) revokedNonces.delete(nonce);
+  }
+}
+
+function createSessionToken() {
+  const expSec = Math.floor(Date.now() / 1000) + SESSION_TTL_SEC;
+  const nonce = crypto.randomBytes(16).toString('hex');
+  const payload = `v1.${expSec}.${nonce}`;
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('hex');
+  return {
+    token: `${payload}.${sig}`,
+    expSec,
+    expiresAtUtc: new Date(expSec * 1000).toISOString(),
+  };
+}
+
+function verifySessionToken(token) {
+  const raw = String(token || '');
+  const parts = raw.split('.');
+  if (parts.length !== 4 || parts[0] !== 'v1') return null;
+  const expSec = Number(parts[1]);
+  const nonce = parts[2];
+  const sigHex = parts[3];
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!Number.isFinite(expSec) || expSec <= nowSec || !/^[0-9a-f]{32}$/.test(nonce) || !/^[0-9a-f]{64}$/.test(sigHex)) {
+    return null;
+  }
+  pruneRevokedNonces(nowSec);
+  if (revokedNonces.has(nonce)) return null;
+  const payload = `${parts[0]}.${parts[1]}.${nonce}`;
+  const expected = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest();
+  const actual = Buffer.from(sigHex, 'hex');
+  if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return null;
+  return { expSec, nonce, expiresAtUtc: new Date(expSec * 1000).toISOString() };
+}
+
+function getClientIp(req) {
+  const cfIp = String(req.headers['cf-connecting-ip'] || '').trim();
+  if (cfIp) return cfIp.slice(0, 64);
+  const realIp = String(req.headers['x-real-ip'] || '').trim();
+  if (realIp) return realIp.slice(0, 64);
+  const xff = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  if (xff) return xff.slice(0, 64);
+  return String(req.socket?.remoteAddress || 'unknown').slice(0, 64);
+}
+
+function isSecureRequest(req) {
+  const xfProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  return xfProto === 'https' || Boolean(req.socket?.encrypted);
+}
+
+function buildSessionCookie(token, maxAgeSec, secure) {
+  const parts = [
+    `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Strict',
+    `Max-Age=${Math.max(0, Math.floor(maxAgeSec))}`,
+  ];
+  if (secure) parts.push('Secure');
+  return parts.join('; ');
+}
+
+function getLoginRateState(ip) {
+  const now = Date.now();
+  const rec = loginFailures.get(ip);
+  if (!rec || now - rec.firstAt > LOGIN_WINDOW_MS) {
+    return { count: 0, retryAfterSec: 0 };
+  }
+  const retryAfterSec = Math.max(1, Math.ceil((LOGIN_WINDOW_MS - (now - rec.firstAt)) / 1000));
+  return { count: rec.count, retryAfterSec };
+}
+
+function recordLoginFailure(ip) {
+  const now = Date.now();
+  const rec = loginFailures.get(ip);
+  if (!rec || now - rec.firstAt > LOGIN_WINDOW_MS) {
+    loginFailures.set(ip, { count: 1, firstAt: now });
+  } else {
+    rec.count += 1;
+  }
+}
+
+function clearLoginFailures(ip) {
+  loginFailures.delete(ip);
+}
+
+function isAuthRequired() {
+  return Boolean(ADMIN_PASSWORD_HASH || API_TOKEN);
+}
 
 function setSecurityHeaders(res, reqOrigin) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -57,6 +194,7 @@ function setSecurityHeaders(res, reqOrigin) {
   res.setHeader('X-EVOX-Server-Time-Utc', serverNow().utc);
   if (reqOrigin && (ALLOWED_ORIGINS.length === 0 || ALLOWED_ORIGINS.includes(reqOrigin))) {
     res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,X-EVOX-Actor');
@@ -103,14 +241,27 @@ async function readJsonBody(req) {
   }
 }
 
+function getAuthorizedSession(req) {
+  if (!isAuthRequired()) return { ok: true, method: 'OPEN', expiresAtUtc: null };
+  const cookies = parseCookies(req);
+  if (cookies[SESSION_COOKIE_NAME]) {
+    const sess = verifySessionToken(cookies[SESSION_COOKIE_NAME]);
+    if (sess) return { ok: true, method: 'COOKIE', ...sess };
+  }
+  if (API_TOKEN) {
+    const auth = String(req.headers.authorization || '');
+    const expected = `Bearer ${API_TOKEN}`;
+    const a = Buffer.from(auth);
+    const b = Buffer.from(expected);
+    if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+      return { ok: true, method: 'BEARER', expiresAtUtc: null };
+    }
+  }
+  return null;
+}
+
 function isAuthorized(req) {
-  if (!API_TOKEN) return true;
-  const auth = String(req.headers.authorization || '');
-  const expected = `Bearer ${API_TOKEN}`;
-  const a = Buffer.from(auth);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
+  return Boolean(getAuthorizedSession(req));
 }
 
 function getActor(req) {
@@ -134,6 +285,7 @@ async function handleApi(req, res, urlObj) {
     const now = serverNow();
     const cfg = getComplianceConfig(now.utc);
     const chain = store.verifyAuditChain();
+    const authSession = getAuthorizedSession(req);
     sendJson(res, 200, {
       ok: true,
       service: 'evox-api',
@@ -149,13 +301,91 @@ async function handleApi(req, res, urlObj) {
       auditChainValid: chain.valid,
       auditEntries: chain.totalEntries,
       storageBackend: 'EVOX_SERVER_APPEND_ONLY',
+      authRequired: isAuthRequired(),
+      authenticated: Boolean(authSession),
     }, origin);
     return;
   }
 
-  // Protected endpoints when EVOX_API_TOKEN is set
+  // GET /api/auth/session
+  if (method === 'GET' && pathname === '/api/auth/session') {
+    const authSession = getAuthorizedSession(req);
+    sendJson(res, 200, {
+      ok: true,
+      authRequired: isAuthRequired(),
+      authenticated: Boolean(authSession),
+      expiresAtUtc: authSession?.expiresAtUtc || null,
+    }, origin);
+    return;
+  }
+
+  // POST /api/auth/login
+  if (method === 'POST' && pathname === '/api/auth/login') {
+    const ip = getClientIp(req);
+    const rate = getLoginRateState(ip);
+    if (rate.count >= LOGIN_MAX_FAILS) {
+      res.setHeader('Retry-After', String(rate.retryAfterSec));
+      sendJson(res, 429, {
+        ok: false,
+        error: `Çok fazla hatalı deneme. ${Math.ceil(rate.retryAfterSec / 60)} dakika sonra tekrar deneyin.`,
+        code: 'TOO_MANY_ATTEMPTS',
+        retryAfterSec: rate.retryAfterSec,
+      }, origin);
+      return;
+    }
+
+    const body = await readJsonBody(req);
+    const password = String(body.password ?? '').trim();
+    if (!isAuthRequired()) {
+      sendJson(res, 200, { ok: true, authRequired: false, authenticated: true, expiresAtUtc: null }, origin);
+      return;
+    }
+
+    let matched = false;
+    if (ADMIN_PASSWORD_HASH) {
+      matched = verifyAdminPassword(password, ADMIN_PASSWORD_HASH);
+    } else if (API_TOKEN) {
+      const a = Buffer.from(password);
+      const b = Buffer.from(API_TOKEN);
+      matched = a.length === b.length && crypto.timingSafeEqual(a, b);
+    }
+
+    if (!matched) {
+      recordLoginFailure(ip);
+      store.appendAuditEvent('ADMIN_LOGIN_FAILED', { ip }, 'AUTH');
+      sendJson(res, 401, { ok: false, error: 'Hatalı şifre. Tekrar deneyin.', code: 'INVALID_CREDENTIALS' }, origin);
+      return;
+    }
+
+    clearLoginFailures(ip);
+    const sess = createSessionToken();
+    res.setHeader('Set-Cookie', buildSessionCookie(sess.token, SESSION_TTL_SEC, isSecureRequest(req)));
+    store.appendAuditEvent('ADMIN_LOGIN_SUCCESS', { ip, expiresAtUtc: sess.expiresAtUtc }, 'ADMIN');
+    sendJson(res, 200, {
+      ok: true,
+      authRequired: true,
+      authenticated: true,
+      expiresAtUtc: sess.expiresAtUtc,
+    }, origin);
+    return;
+  }
+
+  // POST /api/auth/logout
+  if (method === 'POST' && pathname === '/api/auth/logout') {
+    const cookies = parseCookies(req);
+    if (cookies[SESSION_COOKIE_NAME]) {
+      const sess = verifySessionToken(cookies[SESSION_COOKIE_NAME]);
+      if (sess) revokedNonces.set(sess.nonce, sess.expSec);
+    }
+    res.setHeader('Set-Cookie', buildSessionCookie('', 0, isSecureRequest(req)));
+    store.appendAuditEvent('ADMIN_LOGOUT', { ip: getClientIp(req) }, 'ADMIN');
+    sendJson(res, 200, { ok: true, authenticated: false }, origin);
+    return;
+  }
+
+  // Protected endpoints when EVOX_ADMIN_PASSWORD_HASH or EVOX_API_TOKEN is set
   if (!isAuthorized(req)) {
-    sendJson(res, 401, { ok: false, error: 'UNAUTHORIZED' }, origin);
+    sendJson(res, 401, { ok: false, error: 'UNAUTHORIZED', authRequired: true }, origin);
     return;
   }
 
@@ -714,4 +944,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { server, store, engine };
+module.exports = { server, store, engine, hashAdminPassword, verifyAdminPassword };
