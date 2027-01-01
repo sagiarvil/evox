@@ -17,6 +17,7 @@
   var revealObserver = null;
   var maskObserver = null;
   var resizeObs = null;
+  var pendingEnters = [];
 
   var cache = {
     vh: window.innerHeight || 900,
@@ -184,7 +185,7 @@
         grp.setAttribute('data-evx-shade', 'subpage');
         ensureVeil(grp);
       });
-      ylMain.querySelectorAll('.yl-safe, .yl-card, .yl-sheet article h2, .yl-sheet article p, .yl-sheet article blockquote, .yl-sheet article ul, .yl-sheet article table, .yl-more').forEach(function (el) {
+      ylMain.querySelectorAll('.yl-safe, .yl-card, .yl-sheet article > .yl-alert, .yl-sheet article > h2, .yl-sheet article > p, .yl-sheet article > blockquote, .yl-sheet article > ul, .yl-sheet article > ol, .yl-sheet article > table, .yl-more').forEach(function (el) {
         el.classList.add('evx-enter');
       });
       var ylFooter = document.querySelector('footer.yl-footer, footer.evx-lux-footer');
@@ -246,11 +247,13 @@
       });
     }, { rootMargin: '0px 0px -4% 0px', threshold: 0.01 });
 
+    pendingEnters = [];
     document.querySelectorAll('.evx-enter').forEach(function (el) {
       var r = el.getBoundingClientRect();
       if (r.top < window.innerHeight * 0.98 && r.bottom > 0) {
         el.classList.add('evx-arrived');
       } else {
+        pendingEnters.push(el);
         revealObserver.observe(el);
       }
     });
@@ -356,9 +359,23 @@
     var vh = cache.vh;
     var maxY = typeof rawLimit === 'number' && rawLimit > 0 ? rawLimit : cache.maxY;
 
-    // 1. Legal sticky header scroll shadow
+    // 1. Legal sticky header scroll shadow + guaranteed scroll-reveal sweep
     if (cache.ylHeader) {
       cache.ylHeader.classList.toggle('evx-header--shaded', y > 14);
+    }
+    if (pendingEnters.length) {
+      var nextPending = [];
+      for (var pe = 0; pe < pendingEnters.length; pe++) {
+        var pel = pendingEnters[pe];
+        if (pel.classList.contains('evx-arrived')) continue;
+        if (pel.getBoundingClientRect().top <= vh * 1.02) {
+          pel.classList.add('evx-arrived');
+          if (revealObserver) revealObserver.unobserve(pel);
+        } else {
+          nextPending.push(pel);
+        }
+      }
+      pendingEnters = nextPending;
     }
 
     if (!reduced.matches) {

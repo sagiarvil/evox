@@ -534,6 +534,11 @@ dialog#mnMenu.mn-menu .mn-tool:hover {
   }
 
   /* Legal center (/yasal/*) ergonomics */
+  .yl-header__in {
+    padding: 8px 16px 6px !important;
+    gap: 4px !important;
+  }
+
   .yl-brand {
     min-height: 48px !important;
     display: inline-flex !important;
@@ -541,14 +546,24 @@ dialog#mnMenu.mn-menu .mn-tool:hover {
   }
 
   .yl-nav {
+    width: 100% !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch;
     gap: 4px !important;
-    row-gap: 4px !important;
+  }
+
+  .yl-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .yl-nav a {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
     min-height: 48px !important;
     min-width: 48px !important;
-    padding: 0 12px !important;
+    padding: 0 10px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
